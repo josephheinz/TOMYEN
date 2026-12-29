@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "SWF",
+    " S "
+  ],
+  "key": {
+    "G": "minecraft:amethyst_shard",
+    "S": "tomyen:steel_ingot",
+    "W": "tomyen:silicon_wafer",
+    "F": "tomyen:fiber_cable"
+  },
+  "result": {
+    "id": "tomyen:orbital_scanner",
+    "count": 1
+  }
+}

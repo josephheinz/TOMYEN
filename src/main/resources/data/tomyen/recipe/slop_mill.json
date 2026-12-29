@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "tomyen:steel_ingot",
+    "W": "tomyen:cpu_node",
+    "P": "minecraft:paper",
+    "B": "minecraft:book",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "SWS",
+    "PBP",
+    "SRS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:slop_mill"
+  }
+}

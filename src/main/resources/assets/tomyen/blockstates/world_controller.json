@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "tomyen:block/world_controller_off"
+    },
+    "active=true": {
+      "model": "tomyen:block/world_controller_on"
+    }
+  }
+}

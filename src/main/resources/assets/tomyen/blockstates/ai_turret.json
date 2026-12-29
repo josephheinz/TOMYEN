@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "firing=false": {
+      "model": "tomyen:block/ai_turret_off"
+    },
+    "firing=true": {
+      "model": "tomyen:block/ai_turret_on"
+    }
+  }
+}

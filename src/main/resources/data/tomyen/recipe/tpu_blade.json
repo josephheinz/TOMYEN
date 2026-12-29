@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": "minecraft:diamond",
+    "G": "tomyen:gpu_blade",
+    "T": "minecraft:amethyst_shard",
+    "A": "tomyen:aluminium_ingot",
+    "B": "minecraft:blaze_rod"
+  },
+  "pattern": [
+    "DDD",
+    "GTG",
+    "ABA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:tpu_blade"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "tomyen:steel_ingot",
+    "G": "minecraft:glass_pane",
+    "C": "tomyen:cpu_node",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "SGS",
+    "GCG",
+    "SRS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:cluster_terminal"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "R": "minecraft:redstone",
+    "W": "tomyen:silicon_wafer",
+    "S": "minecraft:copper_ingot",
+    "C": "minecraft:comparator"
+  },
+  "pattern": [
+    "IRI",
+    "WSW",
+    "ICI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:cpu_node"
+  }
+}

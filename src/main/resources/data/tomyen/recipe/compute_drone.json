@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "tomyen:aluminium_ingot",
+    "C": "tomyen:cpu_node",
+    "G": "tomyen:gpu_blade"
+  },
+  "pattern": [
+    "I I",
+    "CGC",
+    "I I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:compute_drone"
+  }
+}

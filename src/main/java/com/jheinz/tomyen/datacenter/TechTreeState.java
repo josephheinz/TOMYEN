@@ -1,0 +1,183 @@
+package com.jheinz.tomyen.datacenter;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
+
+import com.jheinz.tomyen.MyMod;
+
+/**
+ * World-persisted Computing Tech Tree progress. All online Data Center clusters feed their Compute Points (multiplied
+ * by AI Research Acceleration!) into the active research node, unlocking advanced GPUs, AI Training, and machines.
+ */
+public final class TechTreeState extends SavedData {
+	public static final Codec<TechTreeState> CODEC = RecordCodecBuilder.create(i -> i.group(
+			Codec.INT.optionalFieldOf("unlocked_mask", 0).forGetter(s -> s.unlockedMask),
+			Codec.INT.optionalFieldOf("active_index", 0).forGetter(s -> s.activeNodeIndex),
+			Codec.INT.optionalFieldOf("progress", 0).forGetter(s -> s.progress),
+			Codec.INT.optionalFieldOf("highest_ai_tier", 0).forGetter(s -> s.highestAiTier))
+			.apply(i, TechTreeState::new));
+
+	public static final SavedDataType<TechTreeState> TYPE = new SavedDataType<>(
+			MyMod.id("datacenter_tech_tree"), TechTreeState::new, CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
+
+	private int unlockedMask;
+	private int activeNodeIndex = 0; // Default to first starter research (16 MB Voodoo 3D) so compute starts flowing immediately!
+	private int progress;
+	private int highestAiTier;
+
+	public TechTreeState() {
+	}
+
+	private TechTreeState(int unlockedMask, int activeNodeIndex, int progress, int highestAiTier) {
+		this.unlockedMask = unlockedMask;
+		this.activeNodeIndex = activeNodeIndex;
+		this.progress = progress;
+		this.highestAiTier = highestAiTier;
+	}
+
+	public static TechTreeState get(ServerLevel level) {
+		ServerLevel overworld = level.getServer().overworld();
+		return overworld.getDataStorage().computeIfAbsent(TYPE);
+	}
+
+	public int unlockedMask() {
+		return unlockedMask;
+	}
+
+	public int activeNodeIndex() {
+		return activeNodeIndex;
+	}
+
+	public int progress() {
+		return progress;
+	}
+
+	public int highestAiTier() {
+		return highestAiTier;
+	}
+
+	public boolean isUnlocked(String nodeId) {
+		return TechTree.isUnlocked(unlockedMask, nodeId);
+	}
+
+	public boolean isAiTrainingUnlocked() {
+		return isUnlocked(TechTree.AI_TRAINING_NODE);
+	}
+
+	public void recordAiTier(MinecraftServer server, int tier) {
+		if (tier > highestAiTier) {
+			highestAiTier = tier;
+			setDirty();
+			syncAll(server);
+		}
+	}
+
+	public boolean selectResearch(MinecraftServer server, int index) {
+		if (index < 0) {
+			activeNodeIndex = -1;
+			progress = 0;
+			setDirty();
+			syncAll(server);
+			return true;
+		}
+		TechTree.Node node = TechTree.byIndex(index);
+		if (node == null || !TechTree.canResearch(unlockedMask, node)) {
+			return false;
+		}
+		if (activeNodeIndex != index) {
+			activeNodeIndex = index;
+			progress = 0;
+			setDirty();
+			syncAll(server);
+		}
+		return true;
+	}
+
+	public void unlockAllCreative(MinecraftServer server) {
+		unlockedMask = TechTree.allUnlockedMask();
+		activeNodeIndex = -1;
+		progress = 0;
+		setDirty();
+		syncAll(server);
+	}
+
+	/** Feeds 1 second of cluster compute into the active research node, accelerated by trained AI models! */
+	public void feedCompute(ServerLevel level, int rawFlops, int clusterAiTier) {
+		if (rawFlops <= 0) {
+			return;
+		}
+		if (clusterAiTier > highestAiTier) {
+			highestAiTier = clusterAiTier;
+		}
+		TechTree.Node active = TechTree.byIndex(activeNodeIndex);
+		if (active == null || !TechTree.canResearch(unlockedMask, active)) {
+			activeNodeIndex = findNextAvailable();
+			progress = 0;
+			active = TechTree.byIndex(activeNodeIndex);
+			if (active == null) {
+				return;
+			}
+		}
+
+		double mult = TechTree.aiResearchMultiplier(Math.max(highestAiTier, clusterAiTier));
+		int gain = Math.max(1, (int) Math.round(rawFlops * mult));
+		progress += gain;
+		setDirty();
+
+		if (progress >= active.cost()) {
+			unlockedMask |= active.bit();
+			progress = 0;
+			String completedTitle = active.title();
+			boolean unlockedAi = TechTree.AI_TRAINING_NODE.equals(active.id());
+			activeNodeIndex = findNextAvailable();
+
+			MinecraftServer server = level.getServer();
+			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				player.level().playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.8f, 1.15f);
+				player.sendSystemMessage(Component.literal("[Tech Tree] Researched: " + completedTitle + "!")
+						.withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD));
+				if (unlockedAi) {
+					player.sendSystemMessage(Component.literal(
+							"[AI Unlocked] You can now Train AI in your Cluster Terminal to accelerate research (2x-20x) and optimize legacy GPUs!")
+							.withStyle(ChatFormatting.AQUA));
+				}
+			}
+		}
+		syncAll(level.getServer());
+	}
+
+	private int findNextAvailable() {
+		for (TechTree.Node n : TechTree.NODES) {
+			if (TechTree.canResearch(unlockedMask, n)) {
+				return n.index();
+			}
+		}
+		return -1;
+	}
+
+	public DataCenterNetworking.TechTreeSync toPayload() {
+		return new DataCenterNetworking.TechTreeSync(unlockedMask, activeNodeIndex, progress, highestAiTier);
+	}
+
+	public void syncTo(ServerPlayer player) {
+		DataCenterNetworking.sendSync(player, toPayload());
+	}
+
+	public void syncAll(MinecraftServer server) {
+		DataCenterNetworking.TechTreeSync payload = toPayload();
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			DataCenterNetworking.sendSync(p, payload);
+		}
+	}
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": "minecraft:redstone_torch",
+    "I": "minecraft:iron_ingot",
+    "W": "tomyen:silicon_wafer"
+  },
+  "pattern": [
+    " R ",
+    "IWI",
+    " I "
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:data_linker"
+  }
+}

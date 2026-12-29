@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "online=false": {
+      "model": "tomyen:block/storage_core_off"
+    },
+    "online=true": {
+      "model": "tomyen:block/storage_core_on"
+    }
+  }
+}

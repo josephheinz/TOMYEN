@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "tomyen:block/enchant_synthesizer_off"
+    },
+    "active=true": {
+      "model": "tomyen:block/enchant_synthesizer_on"
+    }
+  }
+}

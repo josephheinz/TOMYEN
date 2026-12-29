@@ -51,7 +51,9 @@
 		"PlayerInfusionMixin",
 		"PlayerRevenantMailMixin",
 		"EnchantmentHelperInfusionMixin",
-		"ItemStackInfusionMixin"
+		"ItemStackInfusionMixin",
+		"CraftingMenuTechTreeMixin",
+		"LivingEntityAiCopilotMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

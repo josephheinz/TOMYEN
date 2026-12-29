@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": "minecraft:emerald",
+    "G": "minecraft:glass",
+    "W": "tomyen:silicon_wafer",
+    "S": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "EGE",
+    "WSW",
+    "EGE"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:safety_chip"
+  }
+}

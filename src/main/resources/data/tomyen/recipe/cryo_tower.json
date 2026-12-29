@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "tomyen:steel_ingot",
+    "I": "minecraft:packed_ice",
+    "C": "tomyen:liquid_chiller",
+    "P": "minecraft:copper_ingot"
+  },
+  "pattern": [
+    "SIS",
+    "PCP",
+    "SIS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:cryo_tower"
+  }
+}

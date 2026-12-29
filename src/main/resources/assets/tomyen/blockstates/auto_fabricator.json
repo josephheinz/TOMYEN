@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "tomyen:block/auto_fabricator_off"
+    },
+    "active=true": {
+      "model": "tomyen:block/auto_fabricator_on"
+    }
+  }
+}

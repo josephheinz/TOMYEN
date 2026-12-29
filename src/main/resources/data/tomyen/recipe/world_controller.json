@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FBF",
+    "STS",
+    "SDS"
+  ],
+  "key": {
+    "F": "tomyen:fiber_cable",
+    "B": "minecraft:beacon",
+    "S": "tomyen:steel_ingot",
+    "T": "tomyen:tpu_blade",
+    "D": "minecraft:diamond_block"
+  },
+  "result": {
+    "id": "tomyen:world_controller",
+    "count": 1
+  }
+}

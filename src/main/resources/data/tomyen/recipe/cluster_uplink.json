@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": "tomyen:fiber_cable",
+    "Q": "tomyen:singularity_silicon",
+    "S": "tomyen:steel_ingot",
+    "G": "tomyen:gpu_blade"
+  },
+  "pattern": [
+    "FQF",
+    "SGS",
+    "FSF"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:cluster_uplink"
+  }
+}

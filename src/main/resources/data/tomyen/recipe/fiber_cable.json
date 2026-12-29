@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:glass",
+    "C": "minecraft:copper_ingot",
+    "W": "minecraft:redstone"
+  },
+  "pattern": [
+    "GGG",
+    "CWC",
+    "GGG"
+  ],
+  "result": {
+    "count": 8,
+    "id": "tomyen:fiber_cable"
+  }
+}

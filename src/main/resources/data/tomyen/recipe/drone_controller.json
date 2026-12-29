@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " R ",
+    "SWS",
+    " F "
+  ],
+  "key": {
+    "R": "minecraft:redstone_torch",
+    "S": "tomyen:steel_ingot",
+    "W": "tomyen:silicon_wafer",
+    "F": "tomyen:fiber_cable"
+  },
+  "result": {
+    "id": "tomyen:drone_controller",
+    "count": 1
+  }
+}

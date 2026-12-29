@@ -179,6 +179,7 @@ public class MyMod implements ModInitializer {
 		Isle.initialize();
 		com.jheinz.tomyen.fusion.melee.MeleeFusions.initialize();
 		FusionGear.initialize();
+		com.jheinz.tomyen.datacenter.DataCenters.initialize();
 		linkBlockItems();
 	}
 

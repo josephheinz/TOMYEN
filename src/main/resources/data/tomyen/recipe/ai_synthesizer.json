@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": "minecraft:diamond",
+    "G": "tomyen:gpu_blade",
+    "C": "minecraft:crafting_table",
+    "W": "tomyen:silicon_wafer",
+    "S": "tomyen:steel_ingot",
+    "R": "minecraft:redstone_block"
+  },
+  "pattern": [
+    "DGD",
+    "CWC",
+    "SRS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:ai_synthesizer"
+  }
+}

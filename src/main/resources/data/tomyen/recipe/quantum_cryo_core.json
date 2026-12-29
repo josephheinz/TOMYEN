@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:blue_ice",
+    "Q": "tomyen:singularity_silicon",
+    "T": "tomyen:cryo_tower",
+    "D": "minecraft:diamond_block"
+  },
+  "pattern": [
+    "BQB",
+    "TDT",
+    "BQB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:quantum_cryo_core"
+  }
+}

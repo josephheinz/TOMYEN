@@ -1,0 +1,35 @@
+{
+  "format_version": "26.3",
+  "credit": "Made with Blockbench",
+  "textures": {
+    "0": "tomyen:block/dc_dark_steel",
+    "1": "tomyen:block/dc_coolant_glass",
+    "2": "tomyen:block/dc_led_purple",
+    "3": "tomyen:block/dc_caution",
+    "4": "tomyen:block/dc_copper_fins",
+    "particle": "tomyen:block/dc_led_purple"
+  },
+  "elements": [
+    {"name": "canister_base", "from": [4.5, 2, 4.5], "to": [11.5, 3.6, 11.5], "faces": {"north": {"uv": [0, 0, 7, 1.6], "texture": "#0"}, "east": {"uv": [0, 0, 7, 1.6], "texture": "#0"}, "south": {"uv": [0, 0, 7, 1.6], "texture": "#0"}, "west": {"uv": [0, 0, 7, 1.6], "texture": "#0"}, "up": {"uv": [0, 0, 7, 7], "texture": "#0"}, "down": {"uv": [0, 0, 7, 7], "texture": "#0"}}},
+    {"name": "canister_top", "from": [4.8, 10.6, 4.8], "to": [11.2, 12, 11.2], "faces": {"north": {"uv": [0, 0, 6.4, 1.4], "texture": "#0"}, "east": {"uv": [0, 0, 6.4, 1.4], "texture": "#0"}, "south": {"uv": [0, 0, 6.4, 1.4], "texture": "#0"}, "west": {"uv": [0, 0, 6.4, 1.4], "texture": "#0"}, "up": {"uv": [0, 0, 6.4, 6.4], "texture": "#0"}, "down": {"uv": [0, 0, 6.4, 6.4], "texture": "#0"}}},
+    {"name": "canister_neck", "from": [6, 12, 6], "to": [10, 13.6, 10], "faces": {"north": {"uv": [0, 0, 4, 1.6], "texture": "#0"}, "east": {"uv": [0, 0, 4, 1.6], "texture": "#0"}, "south": {"uv": [0, 0, 4, 1.6], "texture": "#0"}, "west": {"uv": [0, 0, 4, 1.6], "texture": "#0"}, "up": {"uv": [0, 0, 4, 4], "texture": "#0"}, "down": {"uv": [0, 0, 4, 4], "texture": "#0"}}},
+    {"name": "strut_nw", "from": [4.8, 3.6, 4.8], "to": [5.8, 10.6, 5.8], "faces": {"north": {"uv": [0, 0, 1, 7], "texture": "#0"}, "east": {"uv": [0, 0, 1, 7], "texture": "#0"}, "south": {"uv": [0, 0, 1, 7], "texture": "#0"}, "west": {"uv": [0, 0, 1, 7], "texture": "#0"}, "up": {"uv": [0, 0, 1, 1], "texture": "#0"}, "down": {"uv": [0, 0, 1, 1], "texture": "#0"}}},
+    {"name": "strut_ne", "from": [10.2, 3.6, 4.8], "to": [11.2, 10.6, 5.8], "faces": {"north": {"uv": [0, 0, 1, 7], "texture": "#0"}, "east": {"uv": [0, 0, 1, 7], "texture": "#0"}, "south": {"uv": [0, 0, 1, 7], "texture": "#0"}, "west": {"uv": [0, 0, 1, 7], "texture": "#0"}, "up": {"uv": [0, 0, 1, 1], "texture": "#0"}, "down": {"uv": [0, 0, 1, 1], "texture": "#0"}}},
+    {"name": "strut_sw", "from": [4.8, 3.6, 10.2], "to": [5.8, 10.6, 11.2], "faces": {"north": {"uv": [0, 0, 1, 7], "texture": "#0"}, "east": {"uv": [0, 0, 1, 7], "texture": "#0"}, "south": {"uv": [0, 0, 1, 7], "texture": "#0"}, "west": {"uv": [0, 0, 1, 7], "texture": "#0"}, "up": {"uv": [0, 0, 1, 1], "texture": "#0"}, "down": {"uv": [0, 0, 1, 1], "texture": "#0"}}},
+    {"name": "strut_se", "from": [10.2, 3.6, 10.2], "to": [11.2, 10.6, 11.2], "faces": {"north": {"uv": [0, 0, 1, 7], "texture": "#0"}, "east": {"uv": [0, 0, 1, 7], "texture": "#0"}, "south": {"uv": [0, 0, 1, 7], "texture": "#0"}, "west": {"uv": [0, 0, 1, 7], "texture": "#0"}, "up": {"uv": [0, 0, 1, 1], "texture": "#0"}, "down": {"uv": [0, 0, 1, 1], "texture": "#0"}}},
+    {"name": "smoke_soot_core", "from": [6.3, 5.4, 6.3], "to": [9.7, 8.6, 9.7], "rotation": {"angle": -22.5, "axis": "y", "origin": [8, 7, 8]}, "faces": {"north": {"uv": [0, 0, 3.4, 3.2], "texture": "#0"}, "east": {"uv": [0, 0, 3.4, 3.2], "texture": "#0"}, "south": {"uv": [0, 0, 3.4, 3.2], "texture": "#0"}, "west": {"uv": [0, 0, 3.4, 3.2], "texture": "#0"}, "up": {"uv": [0, 0, 3.4, 3.4], "texture": "#0"}, "down": {"uv": [0, 0, 3.4, 3.4], "texture": "#0"}}},
+    {"name": "caution_band", "from": [4.3, 2.4, 4.3], "to": [11.7, 3.2, 11.7], "faces": {"north": {"uv": [0, 0, 7.4, 0.8], "texture": "#3"}, "east": {"uv": [0, 0, 7.4, 0.8], "texture": "#3"}, "south": {"uv": [0, 0, 7.4, 0.8], "texture": "#3"}, "west": {"uv": [0, 0, 7.4, 0.8], "texture": "#3"}, "up": {"uv": [0, 0, 7.4, 7.4], "texture": "#3"}, "down": {"uv": [0, 0, 7.4, 7.4], "texture": "#3"}}},
+    {"name": "smoke_vortex_low", "from": [5.8, 4.1, 5.8], "to": [10.2, 7.3, 10.2], "light_emission": 15, "rotation": {"angle": 45, "axis": "y", "origin": [8, 5.7, 8]}, "faces": {"north": {"uv": [0, 0, 4.4, 3.2], "texture": "#2"}, "east": {"uv": [0, 0, 4.4, 3.2], "texture": "#2"}, "south": {"uv": [0, 0, 4.4, 3.2], "texture": "#2"}, "west": {"uv": [0, 0, 4.4, 3.2], "texture": "#2"}, "up": {"uv": [0, 0, 4.4, 4.4], "texture": "#2"}, "down": {"uv": [0, 0, 4.4, 4.4], "texture": "#2"}}},
+    {"name": "smoke_vortex_high", "from": [6.1, 6.9, 6.1], "to": [9.9, 9.9, 9.9], "light_emission": 15, "rotation": {"angle": 22.5, "axis": "y", "origin": [8, 8.4, 8]}, "faces": {"north": {"uv": [0, 0, 3.8, 3], "texture": "#2"}, "east": {"uv": [0, 0, 3.8, 3], "texture": "#2"}, "south": {"uv": [0, 0, 3.8, 3], "texture": "#2"}, "west": {"uv": [0, 0, 3.8, 3], "texture": "#2"}, "up": {"uv": [0, 0, 3.8, 3.8], "texture": "#2"}, "down": {"uv": [0, 0, 3.8, 3.8], "texture": "#2"}}},
+    {"name": "cork_stopper", "from": [6.4, 13.6, 6.4], "to": [9.6, 15.3, 9.6], "faces": {"north": {"uv": [0, 0, 3.2, 1.7], "texture": "#4"}, "east": {"uv": [0, 0, 3.2, 1.7], "texture": "#4"}, "south": {"uv": [0, 0, 3.2, 1.7], "texture": "#4"}, "west": {"uv": [0, 0, 3.2, 1.7], "texture": "#4"}, "up": {"uv": [0, 0, 3.2, 3.2], "texture": "#4"}, "down": {"uv": [0, 0, 3.2, 3.2], "texture": "#4"}}},
+    {"name": "pressure_gauge", "from": [7, 10.9, 4.4], "to": [9, 11.8, 4.8], "light_emission": 8, "faces": {"north": {"uv": [0, 0, 2, 0.9], "texture": "#1"}, "east": {"uv": [0, 0, 0.4, 0.9], "texture": "#1"}, "south": {"uv": [0, 0, 2, 0.9], "texture": "#1"}, "west": {"uv": [0, 0, 0.4, 0.9], "texture": "#1"}, "up": {"uv": [0, 0, 2, 0.4], "texture": "#1"}, "down": {"uv": [0, 0, 2, 0.4], "texture": "#1"}}}
+  ],
+  "display": {
+    "gui": {"rotation": [24, 145, 0], "translation": [0, -0.5, 0], "scale": [0.95, 0.95, 0.95]},
+    "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
+    "fixed": {"rotation": [0, 180, 0], "translation": [0, -0.5, 0], "scale": [0.85, 0.85, 0.85]},
+    "thirdperson_righthand": {"rotation": [10, 45, 0], "translation": [0, 1.5, 1], "scale": [0.55, 0.55, 0.55]},
+    "firstperson_righthand": {"rotation": [5, 45, 0], "translation": [1, 2, 0], "scale": [0.6, 0.6, 0.6]},
+    "firstperson_lefthand": {"rotation": [5, 45, 0], "translation": [1, 2, 0], "scale": [0.6, 0.6, 0.6]}
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DGD",
+    "TWT",
+    "SFS"
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "G": "tomyen:gpu_blade",
+    "T": "minecraft:totem_of_undying",
+    "W": "tomyen:safety_chip",
+    "S": "tomyen:steel_ingot",
+    "F": "tomyen:fiber_cable"
+  },
+  "result": {
+    "id": "tomyen:neural_copilot",
+    "count": 1
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:gold_nugget",
+    "W": "tomyen:silicon_wafer",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "GGG",
+    "WRW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:ram_module"
+  }
+}

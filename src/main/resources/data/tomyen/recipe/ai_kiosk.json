@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "tomyen:steel_ingot",
+    "G": "minecraft:glass_pane",
+    "E": "minecraft:emerald",
+    "C": "tomyen:cpu_node",
+    "R": "minecraft:chest"
+  },
+  "pattern": [
+    "SGS",
+    "ECE",
+    "SRS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:ai_kiosk"
+  }
+}

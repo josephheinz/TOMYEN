@@ -143,7 +143,7 @@ public final class NeuralCore {
 	}
 
 	static void addHeat(ServerPlayer player, State state, float amount) {
-		state.heat += amount;
+		state.heat += amount * com.jheinz.tomyen.datacenter.DataCenterSystems.neuralinkHeatMultiplier(player);
 		state.ticksSinceHeated = 0;
 		if (state.heat >= MAX_HEAT && !state.overheated) {
 			overheat(player, state);
@@ -206,13 +206,14 @@ public final class NeuralCore {
 			}
 
 			state.ticksSinceHeated++;
+			float coolMult = com.jheinz.tomyen.datacenter.DataCenterSystems.neuralinkCoolingMultiplier(player);
 			if (state.overheated) {
-				state.heat -= OVERHEATED_COOL_RATE;
+				state.heat -= OVERHEATED_COOL_RATE * coolMult;
 				if (state.heat <= RECOVERED_HEAT) {
 					state.overheated = false;
 				}
 			} else if (state.ticksSinceHeated > COOL_DELAY) {
-				state.heat -= COOL_RATE;
+				state.heat -= COOL_RATE * coolMult;
 			}
 			state.heat = Math.max(0.0f, state.heat);
 

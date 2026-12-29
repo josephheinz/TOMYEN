@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": "minecraft:emerald_block",
+    "G": "minecraft:gold_ingot",
+    "C": "tomyen:gpu_blade",
+    "S": "tomyen:steel_ingot",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "EGE",
+    "GCG",
+    "SRS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:vc_terminal"
+  }
+}

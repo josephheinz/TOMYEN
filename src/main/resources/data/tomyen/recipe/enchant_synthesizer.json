@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DFD",
+    "OEO",
+    "SWS"
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "F": "tomyen:fiber_cable",
+    "O": "minecraft:obsidian",
+    "E": "minecraft:enchanting_table",
+    "S": "tomyen:steel_ingot",
+    "W": "tomyen:gpu_blade"
+  },
+  "result": {
+    "id": "tomyen:enchant_synthesizer",
+    "count": 1
+  }
+}

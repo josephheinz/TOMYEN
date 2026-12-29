@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "tomyen:steel_ingot",
+    "G": "tomyen:gpu_blade",
+    "S": "minecraft:dispenser",
+    "R": "minecraft:redstone_block"
+  },
+  "pattern": [
+    " I ",
+    "IGI",
+    "SRS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:ai_turret"
+  }
+}

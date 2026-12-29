@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:glass_pane",
+    "W": "tomyen:gpu_blade",
+    "R": "minecraft:emerald"
+  },
+  "pattern": [
+    "GGG",
+    "GWG",
+    " R "
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:deepfake_mask"
+  }
+}

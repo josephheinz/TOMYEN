@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SFS",
+    "WCW",
+    "SRS"
+  ],
+  "key": {
+    "S": "tomyen:steel_ingot",
+    "F": "tomyen:fiber_cable",
+    "W": "tomyen:silicon_wafer",
+    "C": "minecraft:crafting_table",
+    "R": "tomyen:ram_module"
+  },
+  "result": {
+    "id": "tomyen:auto_fabricator",
+    "count": 1
+  }
+}
