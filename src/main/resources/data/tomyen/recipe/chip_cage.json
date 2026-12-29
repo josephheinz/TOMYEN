@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "GEG",
+    "PPP"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "E": "minecraft:emerald_block",
+    "P": "minecraft:dark_oak_planks"
+  },
+  "result": {
+    "id": "tomyen:chip_cage",
+    "count": 1
+  }
+}

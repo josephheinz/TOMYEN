@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RWR",
+    "WWW",
+    "D D"
+  ],
+  "key": {
+    "R": "minecraft:red_concrete",
+    "W": "minecraft:green_wool",
+    "D": "minecraft:dark_oak_planks"
+  },
+  "result": {
+    "id": "tomyen:craps_table",
+    "count": 1
+  }
+}

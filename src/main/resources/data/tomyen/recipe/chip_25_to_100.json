@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "tomyen:casino_chip_25",
+    "tomyen:casino_chip_25",
+    "tomyen:casino_chip_25",
+    "tomyen:casino_chip_25"
+  ],
+  "result": {
+    "id": "tomyen:casino_chip_100",
+    "count": 1
+  }
+}

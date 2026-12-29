@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GCG",
+    "WWW",
+    "P P"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "C": "minecraft:compass",
+    "W": "minecraft:green_wool",
+    "P": "minecraft:dark_oak_planks"
+  },
+  "result": {
+    "id": "tomyen:roulette_table",
+    "count": 1
+  }
+}

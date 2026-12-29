@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:emerald"
+  ],
+  "result": {
+    "id": "tomyen:casino_chip_1",
+    "count": 1
+  }
+}

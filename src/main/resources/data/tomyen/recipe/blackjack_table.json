@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "APA",
+    "WWW",
+    "D D"
+  ],
+  "key": {
+    "A": "minecraft:paper",
+    "P": "minecraft:gold_ingot",
+    "W": "minecraft:green_wool",
+    "D": "minecraft:dark_oak_planks"
+  },
+  "result": {
+    "id": "tomyen:blackjack_table",
+    "count": 1
+  }
+}
