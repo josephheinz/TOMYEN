@@ -3622,5 +3622,20 @@
   "message.tomyen.vending_mimic.jammed": "*CLUNK* The vending machine jammed... it's starting to rumble!",
   "message.tomyen.vending_mimic.shook": "You shook the vending machine — IT WOKE UP!",
   "advancements.tomyen.mobs.rogue_machines.title": "Scrap Heap Saboteur",
-  "advancements.tomyen.mobs.rogue_machines.description": "Dismantle all 4 Rogue Machines: Rust Crawler, Vending Mimic, Roomba, and Drone Hornet"
+  "advancements.tomyen.mobs.rogue_machines.description": "Dismantle all 4 Rogue Machines: Rust Crawler, Vending Mimic, Roomba, and Drone Hornet",
+  "entity.tomyen.grey_scout": "Grey Scout",
+  "entity.tomyen.crystal_mite": "Crystal Mite",
+  "entity.tomyen.probe_drone": "Probe Drone",
+  "entity.tomyen.stun_bolt": "Stun Bolt",
+  "item.tomyen.grey_scout_spawn_egg": "Grey Scout Spawn Egg",
+  "item.tomyen.crystal_mite_spawn_egg": "Crystal Mite Spawn Egg",
+  "item.tomyen.probe_drone_spawn_egg": "Probe Drone Spawn Egg",
+  "item.tomyen.alien_stun_wand": "Alien Stun Wand",
+  "item.tomyen.alien_stun_wand.hint": "Right-Click: Fire a cyan stun bolt inflicting Slowness II, Weakness & Mining Fatigue",
+  "message.tomyen.probe_drone.scanning": "\u26a0 Alien Probe Scanning: %s%% \u2014 Move out of the beam!",
+  "message.tomyen.probe_drone.escaped": "\u2713 Escaped Alien Probe scanning beam!",
+  "message.tomyen.probe_drone.interrupted": "Alien Probe destroyed \u2014 scan aborted!",
+  "message.tomyen.probe_drone.summoned": "\u26a1 Alien Probe Signal Transmitted! A UFO is inbound!",
+  "advancements.tomyen.mobs.alien_encounters.title": "Close Encounters",
+  "advancements.tomyen.mobs.alien_encounters.description": "Defeat a Grey Scout, a Crystal Mite, and a Probe Drone"
 }

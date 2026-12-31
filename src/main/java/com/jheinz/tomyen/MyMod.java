@@ -197,6 +197,7 @@ public class MyMod implements ModInitializer {
 		com.jheinz.tomyen.boss.scrap.ScrapKingBoss.initialize();
 		com.jheinz.tomyen.mobs.fae.FaeMobs.initialize();
 		com.jheinz.tomyen.mobs.machines.RogueMachines.initialize();
+		com.jheinz.tomyen.mobs.alien.AlienMobs.initialize();
 		linkBlockItems();
 	}
 
