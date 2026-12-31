@@ -119,47 +119,47 @@ def mix(c1: tuple[int, int, int, int], c2: tuple[int, int, int, int], t: float) 
     )
 
 
-# Dread Catfish Matriarch Jappa Palette (matched to approved concept art)
-SLATE_DEEP   = hex_rgba("#1E2A2B")  # Deep plate crevices / shadows
-SLATE_DARK   = hex_rgba("#2C3D3E")  # Dark armored plate base
-SLATE_MID    = hex_rgba("#3F5453")  # Mid slate-green armor
-SLATE_LIGHT  = hex_rgba("#556E6A")  # Highlighted beveled armor ridge
-SLATE_BRIGHT = hex_rgba("#6E8880")  # Top bevel sheen
+# Dread Catfish Matriarch Calm Mojang Jappa Palette (Guardian / Axolotl / Fish painterly ramps)
+SLATE_DEEP   = hex_rgba("#243435")  # Nostrils, deep lip line, subtle accents
+SLATE_DARK   = hex_rgba("#314546")  # Shaded mid-lower dorsal plating
+SLATE_MID    = hex_rgba("#3F5756")  # Calm primary slate-green body (~70% surface)
+SLATE_LIGHT  = hex_rgba("#506B68")  # Soft upper dorsal highlight
+SLATE_BRIGHT = hex_rgba("#627F7A")  # Gentle top spine catchlight
 
-MOSS_DARK    = hex_rgba("#2F441E")  # Deep riverbank moss
-MOSS_MID     = hex_rgba("#4C692B")  # Vibrant mossy olive patch
-MOSS_LIGHT   = hex_rgba("#6B8B3B")  # Sunlit moss highlight
-MOSS_BRIGHT  = hex_rgba("#8AA94E")  # Bright moss tips
+MOSS_DARK    = hex_rgba("#3C5529")  # Cohesive moss patch edge
+MOSS_MID     = hex_rgba("#527034")  # Calm riverbank olive moss
+MOSS_LIGHT   = hex_rgba("#6C8C42")  # Sunlit moss highlight
+MOSS_BRIGHT  = hex_rgba("#80A150")  # Top moss catchlight
 
-BELLY_DARK   = hex_rgba("#5B6E5B")  # Lower flank transition
-BELLY_MID    = hex_rgba("#7E937B")  # Pale sage belly plate
-BELLY_LIGHT  = hex_rgba("#9CB096")  # Underbelly highlight
+BELLY_DARK   = hex_rgba("#687C68")  # Smooth flank-to-belly contour
+BELLY_MID    = hex_rgba("#849880")  # Calm pale sage underbelly
+BELLY_LIGHT  = hex_rgba("#9BB095")  # Soft central belly highlight
 
-FIN_DARK     = hex_rgba("#283932")  # Fin spine dark
-FIN_MID      = hex_rgba("#455C45")  # Fin membrane olive-slate
-FIN_LIGHT    = hex_rgba("#677E53")  # Fin ray olive highlight
-FIN_TIP      = hex_rgba("#889E68")  # Fin outer edge highlight
+FIN_DARK     = hex_rgba("#2F433C")  # Fin base shadow
+FIN_MID      = hex_rgba("#445C4B")  # Calm fin membrane
+FIN_LIGHT    = hex_rgba("#5E7855")  # Smooth fin ray highlight
+FIN_TIP      = hex_rgba("#7B9565")  # Fin outer edge highlight
 
-MAW_DARK     = hex_rgba("#2C1116")  # Deep throat
-MAW_MID      = hex_rgba("#4B1D24")  # Fleshy mouth roof / tongue
-MAW_LIGHT    = hex_rgba("#6E2D35")  # Gumline
+MAW_DARK     = hex_rgba("#2C1217")  # Deep throat
+MAW_MID      = hex_rgba("#4A1E25")  # Fleshy mouth roof / tongue
+MAW_LIGHT    = hex_rgba("#6A2E36")  # Gumline
 
-FANG_SHADOW  = hex_rgba("#B9B199")
+FANG_SHADOW  = hex_rgba("#C2BA9F")
 FANG_MID     = hex_rgba("#E4DEC9")
 FANG_TIP     = hex_rgba("#FCF9EC")
 
-IRON_DARK    = hex_rgba("#252D30")
-IRON_MID     = hex_rgba("#3F4B4F")
-IRON_LIGHT   = hex_rgba("#647478")
+IRON_DARK    = hex_rgba("#2B3438")
+IRON_MID     = hex_rgba("#435055")
+IRON_LIGHT   = hex_rgba("#617177")
 
 CYAN_DEEP    = hex_rgba("#127B96")
 CYAN_MID     = hex_rgba("#29C9DE")
 CYAN_BRIGHT  = hex_rgba("#7CF7FF")
 CYAN_CORE    = hex_rgba("#E2FFFF")
 
-BARBEL_DARK  = hex_rgba("#2A3B31")
-BARBEL_MID   = hex_rgba("#465D49")
-BARBEL_LIGHT = hex_rgba("#6D8468")
+BARBEL_DARK  = hex_rgba("#2E4137")
+BARBEL_MID   = hex_rgba("#445B4B")
+BARBEL_LIGHT = hex_rgba("#5F7864")
 
 
 # --- Exact UV Map matching DreadCatfishMatriarchModel.java --------------------
@@ -267,69 +267,82 @@ def paint_armored_face(
     is_top: bool = False,
     is_bottom: bool = False,
 ) -> None:
+    """Calm Mojang Guardian/Axolotl painterly scales: broad slate-green plating, smooth belly, cohesive moss, zero static."""
     fx, fy, fw, fh = rect
     if fw <= 0 or fh <= 0:
         return
     for ly in range(fh):
+        v_frac = ly / max(1, fh - 1)
         for lx in range(fw):
             if is_bottom:
-                # Pale armored sage belly with plate seams
-                seam = (lx == 0 or lx == fw - 1 or ly == 0 or ly == fh - 1 or (fw >= 6 and lx == fw // 2) or (fh >= 5 and ly % 4 == 0))
-                n = smooth_noise(lx, ly, 2.5, seed + 99)
-                if seam:
+                # Smooth, calm pale sage underbelly (zero waffle grid, zero jitter!)
+                edge = (lx == 0 or lx == fw - 1) and fw >= 5
+                center_hi = (fw >= 6 and fw // 4 <= lx < fw - fw // 4 and 1 <= ly < fh - 1)
+                if edge:
                     col = BELLY_DARK
-                elif n > 0.62:
+                elif center_hi:
                     col = BELLY_LIGHT
                 else:
                     col = BELLY_MID
-                img.set(fx + lx, fy + ly, jitter(col, rng, 5))
+                img.set(fx + lx, fy + ly, col)
                 continue
 
-            # Armored slate-green plate grid with beveled ridges
-            px_step = max(3, fw // max(1, plate_cols))
-            py_step = max(3, fh // max(1, plate_rows))
-            in_x = lx % px_step
-            in_y = ly % py_step
-
-            is_border = lx == 0 or lx == fw - 1 or ly == 0 or ly == fh - 1
-            is_seam = (in_x == 0 and lx > 0) or (in_y == 0 and ly > 0)
-            is_bevel_hi = (in_x == 1 or in_y == 1) and not is_border
-
-            # Belly fade at lower third of side faces
-            v_frac = ly / max(1, fh - 1)
+            # Clean soft pale underbelly along lower flank of side/front/back faces
             if belly_bottom and v_frac > 0.72:
-                if v_frac > 0.86:
-                    col = BELLY_LIGHT if not is_seam else BELLY_DARK
+                if v_frac > 0.85:
+                    col = BELLY_LIGHT
+                elif v_frac > 0.78:
+                    col = BELLY_MID
                 else:
-                    col = BELLY_MID if not is_seam else SLATE_DARK
-                img.set(fx + lx, fy + ly, jitter(col, rng, 5))
+                    col = BELLY_DARK
+                img.set(fx + lx, fy + ly, col)
                 continue
 
-            n1 = smooth_noise(lx, ly, 3.0, seed)
-            n2 = smooth_noise(lx, ly, 2.2, seed + 37)
+            # Broad, calm painterly slate-green scales (gentle 4x2 overlapping scale clusters, no dark grid lines!)
+            scale_x = (lx + (ly // 2) * 2) // 4
+            scale_y = ly // 2
+            n_scale = value_noise(scale_x, scale_y, seed + 13)
+            # Large, smooth organic riverbank moss patches (scale=5.2 -> cohesive multi-pixel drapes!)
+            n_moss = smooth_noise(lx, ly, 5.2, seed + 37)
 
-            if is_border or is_seam:
-                col = SLATE_DEEP
-            elif is_bevel_hi and (is_top or ly < fh // 2):
-                col = SLATE_BRIGHT if is_top else SLATE_LIGHT
-            elif n1 > 0.66:
-                col = SLATE_LIGHT
-            elif n1 < 0.30:
-                col = SLATE_DARK
+            if is_top:
+                # Subtle sunlit dorsal spine down center of back
+                cx = abs(lx - (fw - 1) * 0.5) / max(1.0, fw * 0.5)
+                if cx < 0.25 and n_scale > 0.35:
+                    col = SLATE_BRIGHT
+                elif n_scale > 0.72:
+                    col = SLATE_LIGHT
+                elif n_scale < 0.18:
+                    col = SLATE_DARK
+                else:
+                    col = SLATE_MID
             else:
-                col = SLATE_MID
+                # Smooth vertical fish/reptile contour shading
+                if ly == 0 and fh >= 3:
+                    col = SLATE_LIGHT
+                elif v_frac < 0.28:
+                    col = SLATE_LIGHT if n_scale > 0.45 else SLATE_MID
+                elif v_frac > 0.60 and not belly_bottom:
+                    col = SLATE_DARK
+                else:
+                    if n_scale > 0.82:
+                        col = SLATE_LIGHT
+                    elif n_scale < 0.20:
+                        col = SLATE_DARK
+                    else:
+                        col = SLATE_MID
 
-            # Draping mossy olive patches (heavier on top & upper sides)
-            moss_bias = moss_strength * (1.15 if is_top else (1.0 - 0.55 * v_frac))
-            if n2 < moss_bias * 0.52 and not is_border:
-                if n2 < moss_bias * 0.18:
-                    col = MOSS_BRIGHT if is_top else MOSS_LIGHT
-                elif n2 < moss_bias * 0.34:
+            # Cohesive draping riverbank moss patches on top & upper flanks
+            moss_bias = moss_strength * (1.05 if is_top else max(0.0, 0.90 - 1.35 * v_frac))
+            if moss_bias > 0.15 and n_moss < moss_bias * 0.48:
+                if n_moss < moss_bias * 0.22:
+                    col = MOSS_LIGHT if is_top else MOSS_MID
+                elif n_moss < moss_bias * 0.38:
                     col = MOSS_MID
                 else:
                     col = MOSS_DARK
 
-            img.set(fx + lx, fy + ly, jitter(col, rng, 5))
+            img.set(fx + lx, fy + ly, col)
 
 
 def paint_box_armored(
@@ -344,31 +357,30 @@ def paint_box_armored(
 ) -> None:
     u, v, w, h, d = BOXES[name]
     f = face_rects(u, v, w, h, d)
-    paint_armored_face(img, f["top"],    rng, seed + 1, moss_strength=moss + 0.18, is_top=True,  plate_cols=plate_cols, plate_rows=plate_rows)
+    paint_armored_face(img, f["top"],    rng, seed + 1, moss_strength=moss + 0.15, is_top=True,  plate_cols=plate_cols, plate_rows=plate_rows)
     paint_armored_face(img, f["bottom"], rng, seed + 2, moss_strength=0.0,         is_bottom=belly)
     paint_armored_face(img, f["right"],  rng, seed + 3, moss_strength=moss,        belly_bottom=belly, plate_cols=plate_rows, plate_rows=2)
     paint_armored_face(img, f["left"],   rng, seed + 4, moss_strength=moss,        belly_bottom=belly, plate_cols=plate_rows, plate_rows=2)
-    paint_armored_face(img, f["front"],  rng, seed + 5, moss_strength=moss * 0.6,  belly_bottom=belly, plate_cols=plate_cols, plate_rows=2)
-    paint_armored_face(img, f["back"],   rng, seed + 6, moss_strength=moss * 0.5,  belly_bottom=belly, plate_cols=plate_cols, plate_rows=2)
+    paint_armored_face(img, f["front"],  rng, seed + 5, moss_strength=moss * 0.55, belly_bottom=belly, plate_cols=plate_cols, plate_rows=2)
+    paint_armored_face(img, f["back"],   rng, seed + 6, moss_strength=moss * 0.45, belly_bottom=belly, plate_cols=plate_cols, plate_rows=2)
 
 
 def paint_head_and_jaw(img: Canvas, rng: random.Random) -> None:
     # Head cranium
     paint_box_armored(img, "head", rng, seed=101, moss=0.62, plate_cols=4, plate_rows=2, belly=False)
-    # Paint dark fleshy roof of mouth on bottom of head
+    # Smooth fleshy roof of mouth on bottom of head
     f_head = face_rects(*BOXES["head"])
     bx, by, bw, bh = f_head["bottom"]
     for ly in range(bh):
         for lx in range(bw):
             edge = lx <= 1 or lx >= bw - 2 or ly <= 1 or ly >= bh - 1
             col = MAW_LIGHT if edge else (MAW_DARK if (3 < lx < bw - 4 and ly > 3) else MAW_MID)
-            img.set(bx + lx, by + ly, jitter(col, rng, 4))
-    # Nostrils + brow moss on front of head
+            img.set(bx + lx, by + ly, col)
+    # Clean nostrils & soft dark upper lip rim on front of head
     fx, fy, fw, fh = f_head["front"]
     for nx in (5, 6, fw - 7, fw - 6):
         img.set(fx + nx, fy + 2, SLATE_DEEP)
         img.set(fx + nx, fy + 3, SLATE_DARK)
-    # Dark lip rim along bottom edge of head front
     for lx in range(fw):
         img.set(fx + lx, fy + fh - 1, SLATE_DEEP)
 
@@ -377,8 +389,8 @@ def paint_head_and_jaw(img: Canvas, rng: random.Random) -> None:
     paint_box_armored(img, "brow_l", rng, seed=125, moss=0.45, plate_cols=1, plate_rows=1, belly=False)
 
     # Lower jaw
-    paint_box_armored(img, "jaw", rng, seed=140, moss=0.25, plate_cols=4, plate_rows=1, belly=True)
-    # Fleshy mouth floor & tongue on TOP of lower jaw!
+    paint_box_armored(img, "jaw", rng, seed=140, moss=0.20, plate_cols=4, plate_rows=1, belly=True)
+    # Smooth fleshy mouth floor & tongue on TOP of lower jaw
     f_jaw = face_rects(*BOXES["jaw"])
     tx, ty, tw, th = f_jaw["top"]
     for ly in range(th):
@@ -391,16 +403,14 @@ def paint_head_and_jaw(img: Canvas, rng: random.Random) -> None:
                 col = MAW_LIGHT if (6 <= lx <= tw - 7 and ly < th - 4) else MAW_MID
             else:
                 col = MAW_DARK
-            img.set(tx + lx, ty + ly, jitter(col, rng, 4))
+            img.set(tx + lx, ty + ly, col)
 
-    # Upper serrated teeth rim (alpha=0 gaps between sharp ivory fangs!)
+    # Upper serrated teeth rim (alpha=0 gaps between crisp ivory fangs!)
     f_ut = face_rects(*BOXES["upper_teeth"])
-    # Keep top/bottom/back transparent so no stray solid cap hides the maw
     for face_key in ("front", "left", "right"):
         rx, ry, rw, rh = f_ut[face_key]
         for ly in range(rh):
             for lx in range(rw):
-                # Alternating tall sharp fangs (pointing downward: solid at top ly=0, jagged tips at ly=1)
                 tooth_slot = lx % 3
                 if face_key == "front":
                     if tooth_slot == 0:
@@ -443,22 +453,21 @@ def paint_eyes_and_lantern(base: Canvas, glow: Canvas, rng: random.Random) -> No
                     base.set(rx + lx, ry + ly, bcol)
                     glow.set(rx + lx, ry + ly, gcol)
 
-    # Angler stalk (mossy dark slate-iron)
+    # Smooth mossy dark slate angler stalk (zero jitter)
     for sname, sseed in (("stalk_base", 201), ("stalk_mid", 202), ("stalk_tip", 203)):
         f = face_rects(*BOXES[sname])
         for fname, (rx, ry, rw, rh) in f.items():
             for ly in range(rh):
                 for lx in range(rw):
-                    n = smooth_noise(lx, ly, 2.0, sseed)
-                    if ly % 3 == 0:
-                        col = SLATE_DEEP
-                    elif n > 0.62:
+                    if ly in (2, 3) and sname == "stalk_base":
                         col = MOSS_MID
+                    elif lx == 0:
+                        col = SLATE_MID
                     else:
-                        col = SLATE_MID if lx == 0 else SLATE_DARK
-                    base.set(rx + lx, ry + ly, jitter(col, rng, 4))
+                        col = SLATE_DARK
+                    base.set(rx + lx, ry + ly, col)
 
-    # Lantern iron/mossy top & bottom caps
+    # Clean dark-iron lantern top & bottom caps (zero jitter)
     for cname, cseed in (("lantern_top", 210), ("lantern_bot", 211)):
         f = face_rects(*BOXES[cname])
         for fname, (rx, ry, rw, rh) in f.items():
@@ -467,23 +476,19 @@ def paint_eyes_and_lantern(base: Canvas, glow: Canvas, rng: random.Random) -> No
                     edge = lx == 0 or lx == rw - 1 or ly == 0 or ly == rh - 1
                     if edge:
                         col = IRON_DARK
-                    elif (lx + ly) % 3 == 0:
-                        col = MOSS_DARK
                     else:
                         col = IRON_LIGHT if fname == "top" else IRON_MID
-                    base.set(rx + lx, ry + ly, jitter(col, rng, 4))
-                    # Faint cyan reflection on underside of top cap & top of bottom cap
+                    base.set(rx + lx, ry + ly, col)
                     if (cname == "lantern_top" and fname == "bottom") or (cname == "lantern_bot" and fname == "top"):
                         if not edge:
                             glow.set(rx + lx, ry + ly, hex_rgba("#29C9DE", 160))
 
-    # Glowing Cyan Lantern Core (with thin iron corner cage bars!)
+    # Glowing Cyan Lantern Core (with clean iron corner cage bars!)
     f_core = face_rects(*BOXES["lantern_core"])
     for fname, (rx, ry, rw, rh) in f_core.items():
         for ly in range(rh):
             for lx in range(rw):
                 if fname in ("front", "back", "left", "right"):
-                    # Corner vertical cage bars in dark iron
                     if (lx == 0 or lx == rw - 1) and (ly == 0 or ly == rh - 1):
                         base.set(rx + lx, ry + ly, IRON_DARK)
                         glow.set(rx + lx, ry + ly, hex_rgba("#127B96", 90))
@@ -499,33 +504,29 @@ def paint_eyes_and_lantern(base: Canvas, glow: Canvas, rng: random.Random) -> No
 
 
 def paint_dorsal_fin(img: Canvas, name: str, rng: random.Random, seed: int) -> None:
-    """Paints a tall spiky serrated dorsal crest fin with alpha=0 cutout silhouette."""
+    """Paints a crisp spiky dorsal crest fin with smooth painterly fin rays & alpha=0 cutout silhouette."""
     u, v, w, h, d = BOXES[name]
     f = face_rects(u, v, w, h, d)
-    # Paint side planes ("left" and "right", dimensions d x h)
     for fname in ("left", "right"):
         rx, ry, rw, rh = f[fname]
         for ly in range(rh):
             for lx in range(rw):
-                # In MC, right face has front(-Z) at lx=rw-1, left face has front(-Z) at lx=0
                 z_idx = lx if fname == "left" else (rw - 1 - lx)
                 z_frac = z_idx / max(1, rw - 1)
-                # Arch crest silhouette peaking around z_frac = 0.30, tapering back with jagged spines!
                 peak = math.sin(math.pow(z_frac, 0.72) * math.pi)
                 spine_spike = 1.6 if (z_idx % 2 == 0) else 0.0
                 fin_height = max(1.0, peak * (rh - 1.5) + spine_spike)
                 dist_from_bottom = (rh - 1) - ly
                 if dist_from_bottom > fin_height:
-                    continue  # Transparent cutout!
+                    continue
                 is_spine = (z_idx % 2 == 0)
                 if dist_from_bottom >= fin_height - 1.1:
                     col = FIN_TIP if is_spine else FIN_LIGHT
                 elif is_spine:
-                    col = FIN_DARK if dist_from_bottom < rh * 0.45 else FIN_LIGHT
+                    col = FIN_DARK if dist_from_bottom < rh * 0.38 else FIN_LIGHT
                 else:
-                    col = FIN_MID if dist_from_bottom > rh * 0.3 else SLATE_DARK
-                img.set(rx + lx, ry + ly, jitter(col, rng, 5))
-    # Fill thin spine edges subtly only along lower base so no solid floating box cap shows
+                    col = FIN_MID if dist_from_bottom > rh * 0.25 else SLATE_DARK
+                img.set(rx + lx, ry + ly, col)
     for fname in ("front", "back", "bottom"):
         rx, ry, rw, rh = f[fname]
         for ly in range(rh):
@@ -535,7 +536,7 @@ def paint_dorsal_fin(img: Canvas, name: str, rng: random.Random, seed: int) -> N
 
 
 def paint_caudal_fin(img: Canvas, rng: random.Random) -> None:
-    """Paints a sweeping forked crescent caudal tail fin with alpha=0 cutout silhouette."""
+    """Paints a sweeping forked crescent caudal tail fin with smooth painterly rays & alpha=0 cutout."""
     u, v, w, h, d = BOXES["caudal_fin"]
     f = face_rects(u, v, w, h, d)
     for fname in ("left", "right"):
@@ -543,63 +544,57 @@ def paint_caudal_fin(img: Canvas, rng: random.Random) -> None:
         cy = (rh - 1) * 0.5
         for ly in range(rh):
             for lx in range(rw):
-                # Distance back from tail peduncle (0 = attached to peduncle, 1 = trailing tip)
                 z_idx = lx if fname == "left" else (rw - 1 - lx)
                 zf = z_idx / max(1, rw - 1)
-                yd = abs(ly - cy) / (cy + 0.01)  # 0 at center, 1 at top/bottom tips
-                # Outer expanding fan curve
+                yd = abs(ly - cy) / (cy + 0.01)
                 outer_max_y = 0.28 + 0.76 * math.pow(zf, 0.72)
-                # Inner V-fork notch starting at zf > 0.38
                 inner_min_y = max(0.0, (zf - 0.36) * 1.18)
-                # Slight scalloped edge
                 scallop = 0.04 * math.sin(ly * 1.9)
                 if yd > outer_max_y + scallop or yd < inner_min_y:
-                    continue  # Transparent forked cutout!
-                # Outer armored border
+                    continue
                 if yd > outer_max_y - 0.14:
                     col = SLATE_DARK if zf < 0.6 else FIN_DARK
-                elif zf > 0.84:
+                elif zf > 0.80:
                     col = FIN_TIP
-                elif (ly + z_idx // 2) % 2 == 0:
+                elif ly % 2 == 0:
                     col = FIN_LIGHT
                 else:
                     col = FIN_MID
                 if zf < 0.22:
-                    col = mix(SLATE_MID, col, zf / 0.22)
-                img.set(rx + lx, ry + ly, jitter(col, rng, 5))
+                    col = SLATE_MID if zf < 0.12 else FIN_DARK
+                img.set(rx + lx, ry + ly, col)
 
 
 def paint_pectoral_fin(img: Canvas, name: str, rng: random.Random, seed: int, is_left: bool) -> None:
-    """Broad armored pectoral fins with notched mossy trailing edge."""
+    """Broad smooth armored pectoral fins with clean painterly rays & subtle moss."""
     u, v, w, h, d = BOXES[name]
     f = face_rects(u, v, w, h, d)
     for fname in ("top", "bottom"):
         rx, ry, rw, rh = f[fname]
         for ly in range(rh):
             for lx in range(rw):
-                # x_out: 0 at body attachment, 1 at outer wingtip
                 x_out = (lx / max(1, rw - 1)) if is_left else ((rw - 1 - lx) / max(1, rw - 1))
                 z_back = ly / max(1, rh - 1)
-                # Tapered swept-back wing silhouette
                 min_z = 0.22 * x_out
                 max_z = 1.0 - 0.32 * (x_out * x_out)
                 if z_back < min_z or z_back > max_z:
                     continue
-                if z_back < min_z + 0.20:
+                if z_back < min_z + 0.22:
                     col = SLATE_LIGHT if fname == "top" else BELLY_MID
-                elif (ly % 2 == 0) and x_out > 0.25:
+                elif x_out > 0.75:
+                    col = FIN_TIP if fname == "top" else BELLY_LIGHT
+                elif ly % 2 == 0 and x_out > 0.25:
                     col = FIN_LIGHT if fname == "top" else BELLY_MID
                 else:
                     col = FIN_MID if fname == "top" else BELLY_DARK
-                if fname == "top" and smooth_noise(lx, ly, 2.3, seed) < 0.34 and x_out < 0.6:
+                if fname == "top" and smooth_noise(lx, ly, 4.5, seed) < 0.36 and x_out < 0.55:
                     col = MOSS_MID
-                img.set(rx + lx, ry + ly, jitter(col, rng, 5))
-    # Leading edge armor
+                img.set(rx + lx, ry + ly, col)
     for fname in ("front",):
         rx, ry, rw, rh = f[fname]
         for ly in range(rh):
             for lx in range(rw):
-                img.set(rx + lx, ry + ly, jitter(SLATE_DARK, rng, 4))
+                img.set(rx + lx, ry + ly, SLATE_DARK)
 
 
 def paint_barbels_and_gills(img: Canvas, rng: random.Random) -> None:
@@ -613,19 +608,19 @@ def paint_barbels_and_gills(img: Canvas, rng: random.Random) -> None:
         for fname, (rx, ry, rw, rh) in f.items():
             for ly in range(rh):
                 for lx in range(rw):
-                    col = BARBEL_LIGHT if (fname == "top" or ly == 0) else (BARBEL_DARK if (lx + ly) % 3 == 0 else BARBEL_MID)
-                    img.set(rx + lx, ry + ly, jitter(col, rng, 4))
+                    col = BARBEL_LIGHT if (fname == "top" or ly == 0) else (BARBEL_DARK if fname == "bottom" else BARBEL_MID)
+                    img.set(rx + lx, ry + ly, col)
 
     for gname, s in (("gill_r", 310), ("gill_l", 311)):
         paint_box_armored(img, gname, rng, seed=s, moss=0.35, plate_cols=1, plate_rows=2, belly=True)
 
-    # Pelvic fins
+    # Smooth pelvic fins
     f_pel = face_rects(*BOXES["pelvic"])
     for fname, (rx, ry, rw, rh) in f_pel.items():
         for ly in range(rh):
             for lx in range(rw):
-                col = FIN_LIGHT if (lx + ly) % 2 == 0 else FIN_MID
-                img.set(rx + lx, ry + ly, jitter(col, rng, 4))
+                col = FIN_LIGHT if fname == "top" else FIN_MID
+                img.set(rx + lx, ry + ly, col)
 
 
 def build_entity_textures() -> None:

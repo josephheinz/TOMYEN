@@ -340,37 +340,38 @@ def verify_zfighting():
           f"y=[{min_y:.1f}, {max_y:.1f}] ({(GROUND - min_y) / 16.0:.2f} blocks tall)")
 
 
-# --------------------------------------------------------------------------- Jappa Color Palettes
+# --------------------------------------------------------------------------- Calm Mojang Jappa Color Palettes
+# Tight 4-step hue-shifted ramps (~12-18 RGB apart) — Iron Golem / Copper Golem readability, zero static!
 # Oxidized verdigris copper
-VERDIGRIS = [(110, 192, 165), (78, 158, 134), (56, 124, 106), (38, 88, 76), (26, 60, 54)]
-# Rusted copper / scrap bronze
-RUST = [(186, 122, 74), (154, 92, 54), (122, 68, 40), (88, 48, 30), (60, 32, 22)]
-# Weathered iron / steel plate
-STEEL = [(164, 170, 176), (130, 136, 144), (98, 104, 112), (70, 75, 82), (46, 50, 56)]
+VERDIGRIS = [(116, 176, 154), (96, 154, 134), (76, 132, 114), (58, 108, 94)]
+# Weathered rust / scrap bronze
+RUST = [(172, 112, 74), (150, 94, 60), (126, 76, 48), (102, 58, 38)]
+# Calm weathered iron / steel plate (primary armor)
+STEEL = [(156, 160, 166), (138, 142, 150), (120, 124, 132), (100, 106, 114)]
 # Dark gunmetal / iron frame
-DARK_IRON = [(96, 100, 106), (72, 76, 82), (52, 55, 62), (36, 38, 44), (24, 26, 30)]
+DARK_IRON = [(88, 92, 98), (72, 76, 82), (56, 60, 66), (42, 46, 52)]
 # Aged brass (crown & gears)
-BRASS = [(214, 168, 88), (182, 132, 62), (146, 98, 44), (108, 70, 32), (74, 46, 22)]
-# Bright steel wrench
-WRENCH = [(212, 220, 228), (174, 184, 194), (132, 142, 154), (88, 96, 108)]
-# Dark handle wood/iron
-HANDLE = [(114, 82, 54), (88, 62, 40), (64, 44, 28), (44, 30, 20)]
-# Furnace fire & glowing visor
-FIRE_WHITE = (255, 248, 188)
-FIRE_YELLOW = (255, 212, 66)
-FIRE_ORANGE = (255, 128, 22)
-FIRE_RED = (212, 58, 14)
-FIRE_DEEP = (132, 24, 10)
+BRASS = [(210, 168, 92), (186, 144, 72), (160, 118, 56), (130, 92, 42)]
+# Clean pale steel wrench
+WRENCH = [(206, 212, 220), (184, 192, 200), (160, 168, 178), (134, 142, 152)]
+# Dark handle wood
+HANDLE = [(110, 82, 58), (94, 68, 48), (78, 56, 38), (62, 44, 30)]
+# Furnace fire & glowing visor (clean focal contrast)
+FIRE_WHITE = (255, 248, 194)
+FIRE_YELLOW = (255, 214, 72)
+FIRE_ORANGE = (255, 132, 24)
+FIRE_RED = (212, 62, 18)
+FIRE_DEEP = (138, 30, 14)
 
 
 def face_shade(face):
     return {
-        "top": 1.12,
-        "front": 1.02,
-        "right": 0.94,
-        "left": 0.90,
-        "back": 0.84,
-        "bottom": 0.74,
+        "top": 1.06,
+        "front": 1.00,
+        "right": 0.96,
+        "left": 0.94,
+        "back": 0.90,
+        "bottom": 0.82,
     }[face]
 
 
@@ -381,39 +382,34 @@ def pick_ramp(ramp, val):
     return lerp(ramp[i], ramp[i + 1], idx - i)
 
 
-def scrap_plate(px, py, fw, fh, face, seed, verdigris_bias=0.35, rust_bias=0.40, rivet=True):
-    """Jappa-style patched oxidized-copper / rusted-iron / weathered-steel plate with bold panels & rivets."""
-    # Bold 5x4 welded scrap plates (instead of tiny checkerboard) for authentic Jappa painterly readability
-    cx, cy = (px + (seed % 2)) // 5, (py + ((seed // 2) % 2)) // 4
-    patch_val = hash2(cx, cy, seed)
-    micro = hash2(px, py, seed + 77)
-    if patch_val < verdigris_bias:
-        pal = VERDIGRIS
-    elif patch_val < verdigris_bias + rust_bias:
-        pal = RUST
-    else:
-        pal = STEEL
+def calm_plate(px, py, fw, fh, face, pal, seed, seam_y=None, seam_x=None):
+    """Calm Mojang Jappa metal plate: 70% smooth surface + gentle 3x2 brushed clusters + soft directional shading."""
+    # Coarse 3x2 painterly cluster (zero 1px salt-and-pepper noise!)
+    bx, by = px // 3, py // 2
+    cluster = hash2(bx, by, seed)
+    nudge = -0.10 if cluster < 0.16 else (0.10 if cluster > 0.84 else 0.0)
 
-    # Subtle rust oxidation bleed at bottom of verdigris/steel plates
-    if pal is not RUST and micro > 0.84 and py > fh // 2:
-        pal = RUST
+    # Gentle top-to-bottom lighting gradient
+    v_frac = py / max(1, fh - 1)
+    grad = 0.24 + 0.36 * v_frac + nudge
 
-    # Top-left Jappa lighting gradient + soft organic surface variation
-    grad = 0.24 + 0.34 * (py / max(1, fh - 1)) + 0.14 * (px / max(1, fw - 1)) + (micro - 0.5) * 0.16
-    if px == 0 or py == 0:
-        grad -= 0.18  # top-left highlight bevel
-    elif px == fw - 1 or py == fh - 1:
-        grad += 0.22  # bottom-right dark seam
-    elif (px > 0 and px % 5 == 0 and fw >= 9) or (py > 0 and py % 4 == 0 and fh >= 8):
-        grad += 0.18  # welded panel seam
+    # Soft directional edge lighting (NO dark picture-frame borders around every cube!)
+    if face != "top" and face != "bottom":
+        if py == 0 and fh >= 3:
+            grad -= 0.16
+        elif py == fh - 1 and fh >= 4:
+            grad += 0.15
+    elif face == "top":
+        if py == 0 or px == 0:
+            grad -= 0.10
 
-    # Corner rivets
-    if rivet and fw >= 5 and fh >= 5:
-        if (px in (1, fw - 2)) and (py in (1, fh - 2)):
-            return shade(DARK_IRON[2], face_shade(face))
+    # Optional single intentional mechanical panel seam (soft, never harsh black)
+    if seam_y is not None and py == seam_y:
+        grad += 0.24
+    elif seam_x is not None and px == seam_x:
+        grad += 0.22
 
-    col = pick_ramp(pal, grad)
-    return shade(col, face_shade(face))
+    return shade(pick_ramp(pal, grad), face_shade(face))
 
 
 def paint_scrap_king():
@@ -450,98 +446,85 @@ def paint_scrap_king():
 
 def paint_pixel(key, face, fx, fy, fw, fh, lx, ly, lz, size):
     dx, dy, dz = size
-    h = hash2(fx, fy, hash(key) & 0xFFFF)
 
-    # --- HEAD (caged iron visor + glowing orange eye slits!) ---
+    # --- HEAD (calm iron helmet + clean recessed visor cavity & blazing furnace eyes) ---
     if key == "head":
         if face == "front":
-            # In head front (dx=10, dy=9): lx goes 0..10 (model -x to +x), ly goes 0..9 (top to bottom)
             ix, iy = int(lx), int(ly)
-            # Outer iron rim
-            if ix in (0, 9) or iy in (0, 8):
-                c = pick_ramp(STEEL if (ix + iy) % 3 else RUST, 0.45 + 0.2 * (iy / 8.0))
-                if ix in (0, 9) and iy in (1, 7):
-                    c = DARK_IRON[3]  # rivets
-                return shade(c, 1.0), None
             # Recessed dark visor cavity around eyes (iy 2..4, ix 1..8)
             if 2 <= iy <= 4 and 1 <= ix <= 8:
-                # Left eye (viewer's right, ix 6..7, iy 2..4 — larger brighter furnace eye!)
+                # Left eye (viewer's right, ix 6..7, iy 2..4 — brighter furnace eye)
                 if ix in (6, 7) and iy in (2, 3, 4):
                     if iy == 3:
                         return FIRE_WHITE, FIRE_WHITE
                     return FIRE_ORANGE, FIRE_ORANGE
-                # Right eye (viewer's left, ix 2..3, iy 3 — glowing orange slit!)
+                # Right eye (viewer's left, ix 2..3, iy 3 — glowing orange slit)
                 if ix in (2, 3) and iy == 3:
                     return FIRE_YELLOW, FIRE_YELLOW
                 if ix in (2, 3) and iy in (2, 4):
                     return FIRE_RED, FIRE_RED
-                # Center nose bridge bar (ix 4..5)
+                # Clean center nose bridge bar
                 if ix in (4, 5):
                     return STEEL[2] if iy == 3 else DARK_IRON[1], None
-                return DARK_IRON[4], None
-            # Upper forehead & lower cheeks: weathered iron + subtle rust
-            return scrap_plate(ix, iy, 10, 9, face, 11, verdigris_bias=0.10, rust_bias=0.35, rivet=False), None
-        return scrap_plate(fx, fy, fw, fh, face, 12, verdigris_bias=0.15, rust_bias=0.38), None
+                return DARK_IRON[3], None
+            # Calm weathered iron helmet with cohesive subtle rust touch at lower-left jaw corner
+            pal = RUST if (iy >= 7 and ix <= 2) else STEEL
+            return calm_plate(ix, iy, 10, 9, face, pal, 11), None
+        # Cohesive oxidized copper patch on upper-right temple, calm weathered steel everywhere else
+        pal = VERDIGRIS if (face == "right" and fy <= 3 and fx <= 4) else (
+            RUST if (face == "back" and fy >= fh - 3 and fx >= fw - 4) else STEEL
+        )
+        return calm_plate(fx, fy, fw, fh, face, pal, 12, seam_y=5 if face in ("left", "right", "back") else None), None
 
     if key == "visor_brow":
-        c = pick_ramp(STEEL if fx % 4 != 0 else RUST, 0.25 + 0.35 * fy + h * 0.12)
-        if fx in (1, fw - 2) and fy == 0:
-            c = DARK_IRON[3]
-        return shade(c, face_shade(face)), None
+        return calm_plate(fx, fy, fw, fh, face, STEEL, 14), None
 
     if key == "visor_grill":
         if face == "front":
-            # Vertical dark iron grill bars (slotted mouthpiece from concept art!)
             if fy == 0 or fy == fh - 1 or fx == 0 or fx == fw - 1:
                 return STEEL[2], None
             if fx % 2 == 1:
-                return DARK_IRON[4], None
+                return DARK_IRON[3], None
             return STEEL[1], None
-        return shade(DARK_IRON[1], face_shade(face)), None
+        return calm_plate(fx, fy, fw, fh, face, DARK_IRON, 15), None
 
-    # --- RUSTED-BRASS GEAR & WRENCH CROWN ---
+    # --- AGED BRASS GEAR & WRENCH CROWN ---
     if key == "crown_band":
-        grad = 0.2 + 0.45 * (fy / max(1, fh - 1)) + (h - 0.5) * 0.18
-        pal = VERDIGRIS if hash2(fx // 2, fy, 404) < 0.16 else BRASS
-        if fy == fh - 1:
-            grad += 0.22
-        if fx % 3 == 1 and fy == 1:
-            return shade(DARK_IRON[2], face_shade(face)), None  # brass crown rivets
-        return shade(pick_ramp(pal, grad), face_shade(face)), None
+        # Clean aged brass band with 1 cohesive verdigris patina cluster on the side
+        has_patina = (face in ("left", "right") and 2 <= fx <= 5 and fy >= 1) or (face == "back" and 1 <= fx <= 3 and fy >= 1)
+        pal = VERDIGRIS if has_patina else BRASS
+        return calm_plate(fx, fy, fw, fh, face, pal, 404), None
 
     if key == "crown_gear":
         if face in ("front", "back"):
-            # 5x5 gear cog motif (corners dark/cut, rim brass teeth, dark axle center!)
             ix, iy = int(lx), int(ly)
-            if (ix in (0, 4) and iy in (0, 4)):
-                return DARK_IRON[4], None
+            if ix in (0, 4) and iy in (0, 4):
+                return DARK_IRON[3], None
             if ix == 2 and iy == 2:
-                return DARK_IRON[3], None  # gear axle hole
+                return DARK_IRON[2], None
             if ix in (0, 4) or iy in (0, 4):
-                return BRASS[0] if iy <= 2 else BRASS[2], None  # bright gear teeth
-            return BRASS[1] if iy <= 2 else RUST[1], None
+                return BRASS[0] if iy <= 2 else BRASS[2], None
+            return BRASS[1] if iy <= 2 else BRASS[2], None
         return shade(BRASS[2], face_shade(face)), None
 
     if key == "crown_spike":
-        grad = 0.15 + 0.55 * (fy / max(1, fh - 1)) + h * 0.1
+        grad = 0.12 + 0.55 * (fy / max(1, fh - 1))
         return shade(pick_ramp(BRASS, grad), face_shade(face)), None
 
     if key in ("wrench_shaft", "wrench_jaw", "wrench_prong"):
-        grad = 0.15 + 0.55 * (fy / max(1, fh - 1)) + h * 0.1
+        grad = 0.15 + 0.50 * (fy / max(1, fh - 1))
         return shade(pick_ramp(WRENCH, grad), face_shade(face)), None
 
-    # --- FURNACE GRATE BELLY (GLOWING MOLTEN CORE!) ---
+    # --- FURNACE GRATE BELLY (CLEAN GLOWING MOLTEN CORE) ---
     if key == "furnace_box":
         if face == "front":
             ix, iy = int(lx), int(ly)
-            # Riveted iron border around furnace opening (1 px frame)
+            # Clean cast-iron frame around furnace opening
             if ix == 0 or ix == dx - 1 or iy == 0 or iy == dy - 1:
-                if (ix in (0, dx - 1)) and (iy in (0, dy - 1)):
-                    return DARK_IRON[3], None
-                return STEEL[2] if iy == 0 else DARK_IRON[1], None
-            # Molten blazing furnace interior (ix 1..8, iy 1..5): hotter white-yellow at bottom-center, orange-red top!
-            dist_center = abs(ix - 4.5) / 4.0
-            heat = (iy / 5.0) * 0.72 + (1.0 - dist_center) * 0.42 + (h - 0.5) * 0.16
+                return STEEL[3] if iy == 0 else DARK_IRON[1], None
+            # Smooth blazing molten furnace gradient (zero per-pixel static!)
+            dist_center = abs(ix - 4.5) / 4.2
+            heat = (iy / 5.0) * 0.72 + (1.0 - dist_center) * 0.42
             if heat > 0.84:
                 return FIRE_WHITE, FIRE_WHITE
             if heat > 0.62:
@@ -549,110 +532,125 @@ def paint_pixel(key, face, fx, fy, fw, fh, lx, ly, lz, size):
             if heat > 0.38:
                 return FIRE_ORANGE, FIRE_ORANGE
             return FIRE_RED, FIRE_RED
-        return shade(pick_ramp(DARK_IRON, 0.35 + 0.25 * (fy / max(1, fh - 1))), face_shade(face)), None
+        return calm_plate(fx, fy, fw, fh, face, DARK_IRON, 18), None
 
     if key == "furnace_lip":
-        c = pick_ramp(STEEL if fx % 3 != 0 else DARK_IRON, 0.3 + h * 0.18)
-        if fx in (1, fw // 2, fw - 2):
-            c = DARK_IRON[3]
-        return shade(c, face_shade(face)), None
+        return calm_plate(fx, fy, fw, fh, face, DARK_IRON, 19), None
 
     if key == "furnace_bar":
-        # Dark cast-iron grate bars with subtle warm orange bounce light on bottom/sides
         c = DARK_IRON[1] if face == "front" else DARK_IRON[2]
         if fy >= fh - 2 and face in ("left", "right"):
-            c = lerp(c, FIRE_ORANGE, 0.35)
+            c = lerp(c, FIRE_ORANGE, 0.32)
         return shade(c, face_shade(face)), None
 
-    # --- CHEST & WAIST ---
+    # --- CHEST & WAIST (Calm Iron-Golem broad weathered steel + 2 cohesive patina patches) ---
     if key == "chest":
-        # Oxidized copper & rusted iron patched chest with riveted plates!
-        return scrap_plate(fx, fy, fw, fh, face, 21, verdigris_bias=0.38, rust_bias=0.38), None
+        pal = STEEL
+        if face == "front":
+            # Cohesive oxidized verdigris patch on upper-right chest corner, subtle rust along lower-left
+            if fx <= 5 and fy <= 4 and (fx + fy <= 7):
+                pal = VERDIGRIS
+            elif fx >= fw - 5 and fy >= fh - 4 and ((fw - 1 - fx) + (fh - 1 - fy) <= 6):
+                pal = RUST
+        elif face == "top":
+            # Matching verdigris drape over right shoulder top, rust touch on left shoulder top
+            if fx <= 5 and fy >= fh - 5:
+                pal = VERDIGRIS
+            elif fx >= fw - 5 and fy <= 4:
+                pal = RUST
+        elif face == "back":
+            if fx >= fw - 6 and fy <= 5:
+                pal = VERDIGRIS
+            elif fx <= 5 and fy >= fh - 4:
+                pal = RUST
+        elif face == "right":
+            if fy <= 4 and fx >= fw - 5:
+                pal = VERDIGRIS
+        elif face == "left":
+            if fy >= fh - 4 and fx <= 4:
+                pal = RUST
+        seam_y = 6 if face in ("back", "left", "right") else None
+        return calm_plate(fx, fy, fw, fh, face, pal, 21, seam_y=seam_y), None
 
     if key == "waist":
-        # Darker mechanical midsection / piston core
-        return scrap_plate(fx, fy, fw, fh, face, 33, verdigris_bias=0.15, rust_bias=0.35, rivet=False), None
+        return calm_plate(fx, fy, fw, fh, face, DARK_IRON, 33, seam_y=2), None
 
     if key in ("chest_gear", "shoulder_gear"):
-        if (fx == fw // 2 and fy == fh // 2):
-            return DARK_IRON[4], None
-        if (fx + fy) % 2 == 0:
-            return shade(BRASS[1] if key == "chest_gear" else STEEL[1], face_shade(face)), None
-        return shade(DARK_IRON[1], face_shade(face)), None
+        if fx == fw // 2 and fy == fh // 2:
+            return DARK_IRON[3], None
+        pal = BRASS if key == "chest_gear" else STEEL
+        is_tooth = (fx in (0, fw - 1)) ^ (fy in (0, fh - 1))
+        return shade(pal[0] if is_tooth else pal[2], face_shade(face)), None
 
     # --- BACK EXHAUST STACK ---
     if key in ("exhaust_base", "exhaust_pipe", "exhaust_cap"):
         if key == "exhaust_cap" and face == "top":
-            # Sooty black chimney bore inside rim
             if 0 < fx < fw - 1 and 0 < fy < fh - 1:
-                return (18, 16, 18), None
-        pal = RUST if (key == "exhaust_pipe" and fy > fh // 2) else DARK_IRON
-        return shade(pick_ramp(pal, 0.28 + 0.35 * (fy / max(1, fh - 1)) + h * 0.14), face_shade(face)), None
+                return (22, 20, 24), None
+        pal = RUST if (key == "exhaust_pipe" and fy >= fh - 2) else DARK_IRON
+        return calm_plate(fx, fy, fw, fh, face, pal, 41), None
 
-    # --- ASYMMETRIC PAULDRONS & ARMS ---
+    # --- ASYMMETRIC PAULDRONS & ARMS (Iconic coherent copper/rust contrast, calm surfaces) ---
     if key == "pauldron_right":
-        # Iconic oxidized verdigris-copper pauldron (top-left of concept art!)
-        return scrap_plate(fx, fy, fw, fh, face, 51, verdigris_bias=0.78, rust_bias=0.15), None
+        # Cohesive oxidized verdigris-copper pauldron with subtle weathered rust lower lip
+        pal = RUST if (face in ("front", "back", "right", "left") and fy == fh - 1) else VERDIGRIS
+        return calm_plate(fx, fy, fw, fh, face, pal, 51, seam_y=fh - 2 if face != "top" and face != "bottom" else None), None
 
     if key == "pauldron_left":
-        # Asymmetric rusted-iron & bronze pauldron (right side of concept art!)
-        return scrap_plate(fx, fy, fw, fh, face, 52, verdigris_bias=0.22, rust_bias=0.52), None
+        # Cohesive rusted-bronze pauldron with subtle verdigris patina corner on top
+        pal = VERDIGRIS if (face == "top" and fx <= 2 and fy <= 2) else RUST
+        return calm_plate(fx, fy, fw, fh, face, pal, 52, seam_y=fh - 2 if face != "top" and face != "bottom" else None), None
 
     if key == "upper_arm":
-        return scrap_plate(fx, fy, fw, fh, face, 61, verdigris_bias=0.25, rust_bias=0.45), None
+        return calm_plate(fx, fy, fw, fh, face, DARK_IRON, 61), None
 
     if key == "forearm":
-        return scrap_plate(fx, fy, fw, fh, face, 62, verdigris_bias=0.42, rust_bias=0.38), None
+        # Calm weathered steel forearm with cohesive oxidized verdigris gauntlet cuff on lower half
+        pal = VERDIGRIS if (face not in ("top", "bottom") and fy >= fh - 3) else STEEL
+        seam_y = fh - 3 if face not in ("top", "bottom") else None
+        return calm_plate(fx, fy, fw, fh, face, pal, 62, seam_y=seam_y), None
 
     if key == "fist":
-        return scrap_plate(fx, fy, fw, fh, face, 63, verdigris_bias=0.15, rust_bias=0.30, rivet=False), None
+        return calm_plate(fx, fy, fw, fh, face, DARK_IRON, 63), None
 
     # --- LEGS & KNEE PLATES ---
     if key == "leg_thigh":
-        return scrap_plate(fx, fy, fw, fh, face, 71, verdigris_bias=0.45, rust_bias=0.35), None
+        pal = VERDIGRIS if (face == "front" and fy <= 2 and fx <= 2) else STEEL
+        return calm_plate(fx, fy, fw, fh, face, pal, 71), None
 
     if key == "leg_shin":
-        return scrap_plate(fx, fy, fw, fh, face, 72, verdigris_bias=0.35, rust_bias=0.45), None
+        # Calm weathered steel shin with cohesive rusted-iron boot trim at bottom
+        pal = RUST if (face not in ("top", "bottom") and fy >= fh - 2) else STEEL
+        seam_y = fh - 2 if face not in ("top", "bottom") else None
+        return calm_plate(fx, fy, fw, fh, face, pal, 72, seam_y=seam_y), None
 
     if key == "knee_plate":
-        c = pick_ramp(VERDIGRIS if fx < 2 else RUST, 0.25 + 0.35 * (fy / max(1, fh - 1)) + h * 0.12)
-        if fx in (0, fw - 1) and fy in (0, fh - 1):
-            c = DARK_IRON[3]
-        return shade(c, face_shade(face)), None
+        return calm_plate(fx, fy, fw, fh, face, VERDIGRIS, 74), None
 
-    # --- HEAVY RIVETED SCRAP MALLET ---
+    # --- HEAVY SCRAP MALLET (Clean dark wood handle, rusted-bronze core, smooth steel rims) ---
     if key == "mallet_handle":
-        # Wrapped dark wood & iron band handle
-        if (int(lz) % 5 == 0):
+        if int(lz) in (1, 7, 13):
             return shade(DARK_IRON[1], face_shade(face)), None
-        return shade(pick_ramp(HANDLE, 0.3 + 0.3 * (fy / max(1, fh - 1)) + h * 0.16), face_shade(face)), None
+        return calm_plate(fx, fy, fw, fh, face, HANDLE, 80), None
 
     if key == "mallet_pommel":
-        return shade(pick_ramp(DARK_IRON, 0.25 + 0.4 * (fy / max(1, fh - 1)) + h * 0.12), face_shade(face)), None
+        return calm_plate(fx, fy, fw, fh, face, DARK_IRON, 82), None
 
     if key == "mallet_core":
-        # Heavy riveted rusted bronze/iron mallet body with central steel reinforcement band
         iy = int(ly)
         if iy in (4, 5):
-            # Central bolted iron band
-            c = DARK_IRON[2] if (fx % 2 == 0) else STEEL[2]
-            return shade(c, face_shade(face)), None
-        return scrap_plate(fx, fy, fw, fh, face, 81, verdigris_bias=0.14, rust_bias=0.64), None
+            return calm_plate(fx, fy, fw, fh, face, DARK_IRON, 83), None
+        pal = VERDIGRIS if (face == "front" and fy <= 1 and fx <= 2) else RUST
+        return calm_plate(fx, fy, fw, fh, face, pal, 81), None
 
     if key == "mallet_rim":
-        # Wide hammered steel striking faces with rivets!
         if face in ("top", "bottom"):
             border = (fx == 0 or fy == 0 or fx == fw - 1 or fy == fh - 1)
-            c = STEEL[0] if border else STEEL[2]
+            c = STEEL[0] if border else STEEL[1]
             if (fx in (1, fw - 2)) and (fy in (1, fh - 2)):
-                c = DARK_IRON[3]
-            elif (fx + fy) % 3 == 0:
-                c = lerp(c, RUST[2], 0.25)
+                c = STEEL[3]  # subtle low-contrast corner bolts
             return shade(c, face_shade(face)), None
-        c = pick_ramp(STEEL, 0.25 + 0.35 * fy + h * 0.15)
-        if fx in (1, fw // 2, fw - 2) and fy == 1:
-            c = DARK_IRON[3]  # rim bolts
-        return shade(c, face_shade(face)), None
+        return calm_plate(fx, fy, fw, fh, face, STEEL, 85), None
 
     raise KeyError(key)
 
