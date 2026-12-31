@@ -81,7 +81,7 @@ public class VendingMimicModel extends EntityModel<VendingMimicRenderer.State> {
 				.texOffs(108, 16).addBox(0.5f, 5.5f, -2.5f, 4.0f, 2.0f, 5.0f),
 				PartPose.offset(7.0f, -5.0f, 0.0f));
 
-		return LayerDefinition.create(mesh, 128, 64);
+		return LayerDefinition.create(mesh, 128, 128);
 	}
 
 	@Override

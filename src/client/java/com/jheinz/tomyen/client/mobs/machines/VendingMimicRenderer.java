@@ -2,20 +2,25 @@ package com.jheinz.tomyen.client.mobs.machines;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.layers.EyesLayer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 
 import com.jheinz.tomyen.MyMod;
 import com.jheinz.tomyen.mobs.machines.VendingMimic;
 
 /**
- * Renders the Vending Mimic with two {@link EyesLayer} passes:
+ * Renders the Vending Mimic using explicit {@link RenderTypes#entityCutout} (preserving transparent tooth cutouts)
+ * and a dual emissive glow layer:
  * <ul>
  *   <li>Glowing glass snack window (always illuminated like a real retro vending machine).</li>
  *   <li>Glowing crimson interior mimic eyes (visible once the jaw opens).</li>
@@ -35,13 +40,23 @@ public class VendingMimicRenderer extends MobRenderer<VendingMimic, VendingMimic
 
 	public VendingMimicRenderer(EntityRendererProvider.Context context) {
 		super(context, new VendingMimicModel(context.bakeLayer(VendingMimicModel.LAYER)), 0.6f);
-		addLayer(new WindowGlowLayer(this));
-		addLayer(new MimicEyesLayer(this));
+		addLayer(new MimicGlowLayer(this));
 	}
 
 	@Override
 	public Identifier getTextureLocation(State state) {
 		return TEXTURE;
+	}
+
+	@Override
+	protected @Nullable RenderType getRenderType(State state, boolean bodyVisible, boolean forceTransparent, boolean glowing) {
+		if (forceTransparent) {
+			return RenderTypes.entityTranslucent(TEXTURE);
+		}
+		if (bodyVisible) {
+			return RenderTypes.entityCutout(TEXTURE);
+		}
+		return glowing ? RenderTypes.outline(TEXTURE) : null;
 	}
 
 	@Override
@@ -58,32 +73,22 @@ public class VendingMimicRenderer extends MobRenderer<VendingMimic, VendingMimic
 		state.biteTicks = mimic.biteTicks();
 	}
 
-	private static class WindowGlowLayer extends EyesLayer<State, VendingMimicModel> {
-		WindowGlowLayer(VendingMimicRenderer renderer) {
-			super(renderer);
-		}
-
-		@Override
-		public RenderType renderType() {
-			return WINDOW_GLOW;
-		}
-	}
-
-	private static class MimicEyesLayer extends EyesLayer<State, VendingMimicModel> {
-		MimicEyesLayer(VendingMimicRenderer renderer) {
+	private static class MimicGlowLayer extends RenderLayer<State, VendingMimicModel> {
+		MimicGlowLayer(VendingMimicRenderer renderer) {
 			super(renderer);
 		}
 
 		@Override
 		public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, State state, float yRot, float xRot) {
-			if (state.openAmount > 0.08f) {
-				super.submit(poseStack, collector, light, state, yRot, xRot);
+			if (state.isInvisible) {
+				return;
 			}
-		}
-
-		@Override
-		public RenderType renderType() {
-			return EYES_GLOW;
+			collector.order(1).submitModel(getParentModel(), state, poseStack, WINDOW_GLOW, light,
+					OverlayTexture.NO_OVERLAY, ARGB.white(1.0f), null, state.outlineColor);
+			if (state.openAmount > 0.08f) {
+				collector.order(1).submitModel(getParentModel(), state, poseStack, EYES_GLOW, light,
+						OverlayTexture.NO_OVERLAY, ARGB.white(1.0f), null, state.outlineColor);
+			}
 		}
 	}
 }
