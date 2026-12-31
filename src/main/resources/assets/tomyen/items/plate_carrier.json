@@ -1,34 +1,51 @@
 {
   "model": {
     "type": "minecraft:select",
-    "property": "minecraft:component",
-    "component": "tomyen:armor_plate",
+    "property": "minecraft:display_context",
     "cases": [
       {
-        "when": "tomyen:armor_plate_level_1",
+        "when": [
+          "gui",
+          "ground",
+          "fixed"
+        ],
         "model": {
           "type": "minecraft:model",
-          "model": "tomyen:item/plate_carrier_plated_level_1"
-        }
-      },
-      {
-        "when": "tomyen:armor_plate_level_2",
-        "model": {
-          "type": "minecraft:model",
-          "model": "tomyen:item/plate_carrier_plated_level_2"
-        }
-      },
-      {
-        "when": "tomyen:armor_plate_level_3",
-        "model": {
-          "type": "minecraft:model",
-          "model": "tomyen:item/plate_carrier_plated_level_3"
+          "model": "tomyen:item/plate_carrier_gui"
         }
       }
     ],
     "fallback": {
-      "type": "minecraft:model",
-      "model": "tomyen:item/plate_carrier"
+      "type": "minecraft:select",
+      "property": "minecraft:component",
+      "component": "tomyen:armor_plate",
+      "cases": [
+        {
+          "when": "tomyen:armor_plate_level_1",
+          "model": {
+            "type": "minecraft:model",
+            "model": "tomyen:item/plate_carrier_plated_level_1"
+          }
+        },
+        {
+          "when": "tomyen:armor_plate_level_2",
+          "model": {
+            "type": "minecraft:model",
+            "model": "tomyen:item/plate_carrier_plated_level_2"
+          }
+        },
+        {
+          "when": "tomyen:armor_plate_level_3",
+          "model": {
+            "type": "minecraft:model",
+            "model": "tomyen:item/plate_carrier_plated_level_3"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "tomyen:item/plate_carrier"
+      }
     }
   }
 }
