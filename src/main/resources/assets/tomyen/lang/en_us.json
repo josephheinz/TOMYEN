@@ -3597,5 +3597,16 @@
   "tooltip.tomyen.scrap_king_crown_trophy.lore": "Jagged brass-and-wrench crown pried off the junkyard's iron monarch.",
   "tooltip.tomyen.scrap_king_crown_trophy.mount": "Boss Trophy — Mount on a Boss Trophy Stand to display your victory!",
   "advancements.tomyen.bosses.slay_scrap_king.title": "Rust to Rust",
-  "advancements.tomyen.bosses.slay_scrap_king.description": "Defeat The Scrap King and claim its jagged Gear Crown"
+  "advancements.tomyen.bosses.slay_scrap_king.description": "Defeat The Scrap King and claim its jagged Gear Crown",
+  "entity.tomyen.will_o_wisp": "Will-o'-Wisp",
+  "entity.tomyen.will_o_wisp.treasure": "The Will-o'-Wisp chimes happily and leaves behind fae treasure!",
+  "entity.tomyen.will_o_wisp.trick": "The Will-o'-Wisp giggles and vanishes in a cloud of fae mischief!",
+  "entity.tomyen.changeling": "Changeling",
+  "entity.tomyen.changeling.stole": "A Changeling shed its disguise and snatched your %s!",
+  "entity.tomyen.toadstool_troll": "Toadstool Troll",
+  "item.tomyen.will_o_wisp_spawn_egg": "Will-o'-Wisp Spawn Egg",
+  "item.tomyen.changeling_spawn_egg": "Changeling Spawn Egg",
+  "item.tomyen.toadstool_troll_spawn_egg": "Toadstool Troll Spawn Egg",
+  "advancements.tomyen.mobs.feywild_encounters.title": "Feywild Encounters",
+  "advancements.tomyen.mobs.feywild_encounters.description": "Best a Will-o'-Wisp, Changeling, or Toadstool Troll of the Feywild"
 }
