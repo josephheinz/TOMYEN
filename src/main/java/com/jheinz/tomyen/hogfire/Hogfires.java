@@ -35,6 +35,27 @@ public final class Hogfires {
 			.clientTrackingRange(10)
 			.updateInterval(1));
 
+	/** Any farm/rideable animal outfitted in Hogfire flight gear (Cow Bomber, Chicken Interceptor, Horse Gunship, Wool Fighter). */
+	public static final EntityType<AirForceCraft> AIR_FORCE_CRAFT = entity("air_force_craft",
+			EntityType.Builder.of(AirForceCraft::new, MobCategory.CREATURE)
+					.sized(1.1f, 1.3f)
+					.clientTrackingRange(12)
+					.updateInterval(1));
+
+	/** Whistling red-and-white TNT/milk-canister belly bomb dropped by the Cow Carpet Bomber. */
+	public static final EntityType<AirForceBombEntity> AIR_FORCE_BOMB = entity("air_force_bomb",
+			EntityType.Builder.<AirForceBombEntity>of(AirForceBombEntity::new, MobCategory.MISC)
+					.sized(0.45f, 0.55f)
+					.clientTrackingRange(10)
+					.updateInterval(2));
+
+	/** Rapid-fire feathered brass piercing bolt unleashed by the Chicken Interceptor. */
+	public static final EntityType<InterceptorBoltEntity> INTERCEPTOR_BOLT = entity("interceptor_bolt",
+			EntityType.Builder.<InterceptorBoltEntity>of(InterceptorBoltEntity::new, MobCategory.MISC)
+					.sized(0.3f, 0.3f)
+					.clientTrackingRange(8)
+					.updateInterval(2));
+
 	public static final Item PIG_FLIGHT_HARNESS = gear("pig_flight_harness", Hogfire.HARNESS);
 	public static final Item PIG_WINGS = gear("pig_wings", Hogfire.WINGS);
 	public static final Item ROCKET_ENGINE = gear("rocket_engine", Hogfire.ENGINE);
@@ -93,10 +114,14 @@ public final class Hogfires {
 
 	public static void initialize() {
 		FabricDefaultAttributeRegistry.register(HOGFIRE, Hogfire.createAttributes());
+		FabricDefaultAttributeRegistry.register(AIR_FORCE_CRAFT, AirForceCraft.createAttributes());
 		PayloadTypeRegistry.serverboundPlay().register(Controls.TYPE, Controls.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Controls.TYPE, (payload, context) -> {
-			if (context.player().getVehicle() instanceof Hogfire hogfire && hogfire.getFirstPassenger() == context.player()) {
+			net.minecraft.world.entity.Entity vehicle = context.player().getVehicle();
+			if (vehicle instanceof Hogfire hogfire && hogfire.getFirstPassenger() == context.player()) {
 				hogfire.setControls(payload);
+			} else if (vehicle instanceof AirForceCraft craft && craft.getFirstPassenger() == context.player()) {
+				craft.setControls(payload);
 			}
 		});
 	}
