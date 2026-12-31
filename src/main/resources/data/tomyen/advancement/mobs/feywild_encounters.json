@@ -1,0 +1,51 @@
+{
+  "parent": "tomyen:exploration/feywild",
+  "display": {
+    "icon": {
+      "id": "tomyen:fae_mushroom"
+    },
+    "title": {
+      "translate": "advancements.tomyen.mobs.feywild_encounters.title"
+    },
+    "description": {
+      "translate": "advancements.tomyen.mobs.feywild_encounters.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "kill_will_o_wisp": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "tomyen:will_o_wisp"
+        }
+      }
+    },
+    "kill_changeling": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "tomyen:changeling"
+        }
+      }
+    },
+    "kill_toadstool_troll": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "tomyen:toadstool_troll"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "kill_will_o_wisp",
+      "kill_changeling",
+      "kill_toadstool_troll"
+    ]
+  ]
+}
