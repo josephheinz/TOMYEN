@@ -1,0 +1,37 @@
+{
+  "parent": "tomyen:exploration/star_steel",
+  "criteria": {
+    "killed_starbound_core": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "tomyen:starbound_core"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.tomyen.bosses.slay_starbound_core.description"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "id": "tomyen:starbound_gyro_trophy"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.tomyen.bosses.slay_starbound_core.title"
+    }
+  },
+  "requirements": [
+    [
+      "killed_starbound_core"
+    ]
+  ]
+}

@@ -3539,5 +3539,13 @@
   "chat.tomyen.silver_blood_chalice.summoned": "The Silver Blood Chalice overflows... The Crimson Sovereign awakens!",
   "chat.tomyen.starbound_lure.summoned": "Starlight tears open the firmament! The Starbound Core descends!",
   "chat.tomyen.starbound_lure.meteorite_resonance": "Nearby star-crystal meteorite veins flare in cosmic resonance!",
-  "chat.tomyen.cinder_drake_effigy.summoned": "Embers ignite the sky! An Ancient Cinder Drake answers the effigy!"
+  "chat.tomyen.cinder_drake_effigy.summoned": "Embers ignite the sky! An Ancient Cinder Drake answers the effigy!",
+  "entity.tomyen.starbound_core": "Starbound Core",
+  "entity.tomyen.star_shard": "Star Shard",
+  "item.tomyen.starbound_gyro_trophy": "Starbound Gyro Relic",
+  "item.tomyen.starbound_core_spawn_egg": "Starbound Core Spawn Egg",
+  "tooltip.tomyen.starbound_gyro_trophy.tier": "Tier 3.5 Boss Trophy — Starbound Core",
+  "tooltip.tomyen.starbound_gyro_trophy.stand": "Mount on a Boss Trophy Stand to radiate a base-wide Starlight aura.",
+  "advancements.tomyen.bosses.slay_starbound_core.title": "Shattered Orbit",
+  "advancements.tomyen.bosses.slay_starbound_core.description": "Defeat the Starbound Core and claim its Starbound Gyro Relic"
 }
