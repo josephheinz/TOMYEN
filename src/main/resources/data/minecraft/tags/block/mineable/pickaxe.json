@@ -90,6 +90,7 @@
     "tomyen:ai_turret",
     "tomyen:auto_fabricator",
     "tomyen:enchant_synthesizer",
-    "tomyen:world_controller"
+    "tomyen:world_controller",
+    "tomyen:crude_oil_cauldron"
   ]
 }

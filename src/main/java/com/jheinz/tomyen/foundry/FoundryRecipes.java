@@ -23,8 +23,21 @@ import com.jheinz.tomyen.voidsteel.Voidsteel;
 
 /** Everything the Foundry smelts. Built from code, so client and server always agree. */
 public final class FoundryRecipes {
+	/** Temperature needed to reduce Sand + Carbon into early-game Crude Silicon (reachable with Crude Oil Bucket). */
+	public static final int CRUDE_SILICON_TEMPERATURE = 900;
+	/** Temperature to refine Crude Silicon with Quartz into high-purity Silicon at double yield. */
+	public static final int REFINE_SILICON_TEMPERATURE = 1000;
+
 	public static final List<FoundryRecipe> ALL = Stream.of(
 			List.of(
+					// Early-game Crude Silicon from Sand + Coal/Charcoal (900°C — no Nether Quartz required).
+					recipe(ModItems.CRUDE_SILICON, 1, 200, cost(Items.SAND, 2), cost(Items.COAL, 1))
+							.withMinTemperature(CRUDE_SILICON_TEMPERATURE),
+					recipe(ModItems.CRUDE_SILICON, 1, 200, cost(Items.SAND, 2), cost(Items.CHARCOAL, 1))
+							.withMinTemperature(CRUDE_SILICON_TEMPERATURE),
+					// Refine Crude Silicon with Quartz for high-purity Silicon at superior 2x yield.
+					recipe(ModItems.SILICON, 2, 120, cost(ModItems.CRUDE_SILICON, 1), cost(Items.QUARTZ, 1))
+							.withMinTemperature(REFINE_SILICON_TEMPERATURE),
 					// Silica from quartz, fluxed with sand.
 					recipe(ModItems.SILICON, 1, 200, cost(Items.QUARTZ, 1), cost(Items.SAND, 1)),
 					// A Neuralink fused with a bank of extra chips: five sockets, and its modules stay installed.

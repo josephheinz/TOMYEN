@@ -36,7 +36,7 @@ public final class DrillHands {
 	}
 
 	public static GunHands.Anchors anchors(ItemStack stack, int frame) {
-		if (stack.is(Drills.HAND_DRILL)) {
+		if (stack.getItem() instanceof DrillItem drill && drill.engine() == DrillItem.Engine.HAND_CRANK) {
 			return new GunHands.Anchors(GRIP, CRANK_KNOB[Math.floorMod(frame, CRANK_KNOB.length)]);
 		}
 		return new GunHands.Anchors(GRIP, HANDLE);

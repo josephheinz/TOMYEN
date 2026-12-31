@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
+import com.jheinz.tomyen.industry.Industry;
 import com.jheinz.tomyen.industry.RefineryBlockEntity;
 
 /**
@@ -113,7 +114,7 @@ public class CentrifugeBlockEntity extends BaseContainerBlockEntity implements W
 			int ticks = RefineryBlockEntity.burnTicks(fuel);
 			if (ticks > 0) {
 				centrifuge.burn = centrifuge.burnTotal = ticks;
-				if (fuel.is(Items.LAVA_BUCKET)) {
+				if (fuel.is(Items.LAVA_BUCKET) || fuel.is(Industry.CRUDE_OIL_BUCKET)) {
 					centrifuge.items.set(FUEL_SLOT, new ItemStack(Items.BUCKET));
 				} else {
 					fuel.shrink(1);

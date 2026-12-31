@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "tomyen:iron_drill_bit",
+    "C": "minecraft:copper_ingot",
+    "I": "minecraft:iron_ingot",
+    "P": "#minecraft:planks",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    " CB",
+    "PIP",
+    "S  "
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:hand_crank_drill"
+  }
+}

@@ -47,7 +47,7 @@ public class FoundryMenu extends AbstractContainerMenu {
 		addSlot(new Slot(container, FoundryBlockEntity.FUEL_SLOT, FUEL_X, FUEL_Y) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
-				return stack.is(Items.LAVA_BUCKET);
+				return FoundryBlockEntity.isFuel(stack);
 			}
 		});
 		addSlot(new Slot(container, FoundryBlockEntity.OUTPUT_SLOT, OUTPUT_X, OUTPUT_Y) {
@@ -64,6 +64,17 @@ public class FoundryMenu extends AbstractContainerMenu {
 	public float heat() {
 		int total = data.get(FoundryBlockEntity.DATA_HEAT_TOTAL);
 		return total == 0 ? 0.0f : Mth.clamp((float) data.get(FoundryBlockEntity.DATA_HEAT) / total, 0.0f, 1.0f);
+	}
+
+	/** Remaining ticks of heat in the tank. */
+	public int heatRemaining() {
+		return data.get(FoundryBlockEntity.DATA_HEAT);
+	}
+
+	/** Temperature ceiling of the current fuel (1000 for Crude Oil, 1600 for Lava). */
+	public int fuelCap() {
+		int cap = data.get(FoundryBlockEntity.DATA_FUEL_CAP);
+		return cap > 0 ? cap : FoundryBlockEntity.MAX_TEMPERATURE;
 	}
 
 	/** The Foundry's temperature, in °C. */
@@ -102,7 +113,7 @@ public class FoundryMenu extends AbstractContainerMenu {
 			}
 			slot.onQuickCraft(stack, original);
 		} else {
-			boolean moved = stack.is(Items.LAVA_BUCKET)
+			boolean moved = FoundryBlockEntity.isFuel(stack)
 					? moveItemStackTo(stack, FoundryBlockEntity.FUEL_SLOT, FoundryBlockEntity.FUEL_SLOT + 1, false)
 					: FoundryRecipes.isIngredient(stack) && moveItemStackTo(stack, 0, FoundryBlockEntity.INPUT_COUNT, false);
 			if (!moved) {

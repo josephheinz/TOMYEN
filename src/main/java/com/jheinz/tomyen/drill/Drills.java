@@ -49,6 +49,9 @@ public final class Drills {
 	private static final TagKey<Item> REPAIRS_HAND_DRILL = TagKey.create(Registries.ITEM, MyMod.id("repairs_hand_drill"));
 	private static final TagKey<Item> REPAIRS_STEEL_DRILL = TagKey.create(Registries.ITEM, MyMod.id("repairs_steel_drill"));
 
+	/** Zero-fuel starter crank drill: modest iron-tier speed and lower durability, bridges Iron Pickaxe -> Hand/Steel Drill. */
+	public static final ToolMaterial HAND_CRANK_DRILL_MATERIAL = new ToolMaterial(DrillItem.INCORRECT_FOR_HAND_DRILL, 220, 6.2f, 1.5f, 12,
+			REPAIRS_HAND_DRILL);
 	/** A little faster than iron at iron's harvest level, plus drill-only rock that doesn't need a motor. */
 	public static final ToolMaterial HAND_DRILL_MATERIAL = new ToolMaterial(DrillItem.INCORRECT_FOR_HAND_DRILL, 450, 7.0f, 2.0f, 14,
 			REPAIRS_HAND_DRILL);
@@ -75,6 +78,9 @@ public final class Drills {
 	public static final Item CARBIDE_DRILL_BIT = item("carbide_drill_bit", Item::new, new Item.Properties());
 	public static final Item STAR_DRILL_BIT = item("star_drill_bit", Item::new, new Item.Properties().fireResistant().rarity(Rarity.UNCOMMON));
 
+	public static final Item HAND_CRANK_DRILL = item("hand_crank_drill",
+			properties -> new DrillItem(properties, DrillItem.Engine.HAND_CRANK, false, false),
+			DrillItem.properties(HAND_CRANK_DRILL_MATERIAL, -3.1f));
 	public static final Item HAND_DRILL = item("hand_drill",
 			properties -> new DrillItem(properties, DrillItem.Engine.HAND_CRANK, false, false),
 			DrillItem.properties(HAND_DRILL_MATERIAL, -3.0f));
@@ -106,8 +112,8 @@ public final class Drills {
 	public static void initialize() {
 		DrillArea.initialize();
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
-				.register(output -> output.insertAfter(Meteorites.STAR_STEEL_HOE, HAND_DRILL, STEEL_DRILL, Tungsten.TUNGSTEN_CARBIDE_DRILL,
-						STAR_DRILL));
+				.register(output -> output.insertAfter(Meteorites.STAR_STEEL_HOE, HAND_CRANK_DRILL, HAND_DRILL, STEEL_DRILL,
+						Tungsten.TUNGSTEN_CARBIDE_DRILL, STAR_DRILL));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS)
 				.register(output -> output.insertAfter(Meteorites.STAR_CRYSTAL_SHARD, IRON_DRILL_BIT, STEEL_DRILL_BIT, CARBIDE_DRILL_BIT,
 						STAR_DRILL_BIT));

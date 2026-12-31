@@ -53,7 +53,8 @@
 		"EnchantmentHelperInfusionMixin",
 		"ItemStackInfusionMixin",
 		"CraftingMenuTechTreeMixin",
-		"LivingEntityAiCopilotMixin"
+		"LivingEntityAiCopilotMixin",
+		"ItemEntityShaleCauldronMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

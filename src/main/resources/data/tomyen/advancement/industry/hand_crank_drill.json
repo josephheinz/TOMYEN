@@ -1,0 +1,35 @@
+{
+  "parent": "tomyen:industry/root",
+  "display": {
+    "icon": {
+      "id": "tomyen:hand_crank_drill"
+    },
+    "title": {
+      "translate": "advancements.tomyen.industry.hand_crank_drill.title"
+    },
+    "description": {
+      "translate": "advancements.tomyen.industry.hand_crank_drill.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_hand_crank_drill": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "tomyen:hand_crank_drill"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_hand_crank_drill"
+    ]
+  ]
+}

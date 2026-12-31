@@ -323,7 +323,9 @@ public final class ModItems {
 	/** Punch for orbs of light, hold use to charge a beam. Holy light only hurts the undead. */
 	/** Salvaged circuitry: what sights and lasers are built from. */
 	public static final Item TECH_SCRAP = item("tech_scrap");
-	/** Refined in the Foundry from quartz and sand. */
+	/** Early-game lesser silicon smelted in the Foundry from sand and coal/charcoal (900°C) — no Nether Quartz needed. */
+	public static final Item CRUDE_SILICON = item("crude_silicon");
+	/** Refined in the Foundry from quartz and sand (or refined from Crude Silicon + Quartz). */
 	public static final Item SILICON = item("silicon");
 	/** Silicon and tech scrap: the next tier of electronics after scrap. */
 	public static final Item COMPUTER_CHIP = item("computer_chip");
@@ -441,6 +443,7 @@ public final class ModItems {
 	public static void initialize() {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> {
 			output.accept(TECH_SCRAP);
+			output.accept(CRUDE_SILICON);
 			output.accept(SILICON);
 			output.accept(COMPUTER_CHIP);
 		});

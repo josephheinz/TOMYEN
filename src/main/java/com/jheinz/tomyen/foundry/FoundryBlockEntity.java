@@ -19,27 +19,26 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 import com.jheinz.tomyen.ModBlocks;
+import com.jheinz.tomyen.industry.Industry;
 
 /**
- * A furnace that runs on lava only. A lava bucket in the fuel slot fills the Foundry with heat (the empty bucket
- * stays in the slot), and heat is only spent while something is smelting, so a half-used bucket's worth waits
- * for the next job. Hoppers feed the inputs from above and lava from the sides, and take output and empty
- * buckets from below.
- * <p>
- * While it burns, the Foundry heats up by {@link #TEMPERATURE_RISE}°C a tick to {@link #MAX_TEMPERATURE}, and cools
- * by {@link #TEMPERATURE_FALL} a tick when it's idle. A recipe with a minimum temperature (aluminium's 1400°C, say)
- * burns heat while the Foundry warms up but only makes progress once it's hot enough. One with a maximum (a quench,
- * like froststeel's) holds the Foundry at that temperature while it works, and waits, unlit, while a hotter Foundry
- * cools down to it.
+ * A high-heat furnace fueled by Lava Buckets (up to 1,600°C white heat) or early-game Crude Oil Buckets (up to
+ * 1,000°C — hot enough for Steel, Bloom Steel refining, Crude Silicon, Duralumin, and Soul Steel, while Lava remains
+ * required for 1,200–1,500°C white-heat metals). A fuel bucket fills the Foundry with heat (leaving the empty bucket
+ * in the fuel slot), and heat is only spent while something is smelting.
  */
 public class FoundryBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
 	public static final int INPUT_COUNT = 2;
 	public static final int FUEL_SLOT = 2;
 	public static final int OUTPUT_SLOT = 3;
-	/** Ticks of smelting one lava bucket powers: twenty silicon. */
+	/** Ticks of smelting one lava bucket powers: twenty 200-tick smelts. */
 	public static final int HEAT_PER_BUCKET = 4000;
+	/** Ticks of smelting one crude oil bucket powers: twelve 200-tick smelts. */
+	public static final int OIL_HEAT_PER_BUCKET = 2400;
 	public static final int AMBIENT_TEMPERATURE = 20;
 	public static final int MAX_TEMPERATURE = 1600;
+	/** Maximum temperature achievable on Crude Oil Bucket fuel (Steel 800°C, Crude Silicon 900°C, Duralumin 1,000°C). */
+	public static final int OIL_MAX_TEMPERATURE = 1000;
 	/** Degrees a tick it heats up while burning: from cold to 1400°C in about 17 seconds. */
 	public static final int TEMPERATURE_RISE = 4;
 	public static final int TEMPERATURE_FALL = 2;
@@ -54,7 +53,9 @@ public class FoundryBlockEntity extends BaseContainerBlockEntity implements Worl
 	public static final int DATA_REQUIRED_TEMPERATURE = 5;
 	/** The current recipe's maximum temperature, or 0. */
 	public static final int DATA_MAX_TEMPERATURE = 6;
-	public static final int DATA_COUNT = 7;
+	/** Temperature cap of the currently burning fuel (1000 for Crude Oil, 1600 for Lava). */
+	public static final int DATA_FUEL_CAP = 7;
+	public static final int DATA_COUNT = 8;
 
 	private static final int[] TOP_SLOTS = {0, 1};
 	private static final int[] SIDE_SLOTS = {FUEL_SLOT};
@@ -69,6 +70,7 @@ public class FoundryBlockEntity extends BaseContainerBlockEntity implements Worl
 	private int temperature = AMBIENT_TEMPERATURE;
 	private int requiredTemperature;
 	private int maxTemperature;
+	private int fuelMaxTemp = MAX_TEMPERATURE;
 
 	private final ContainerData data = new ContainerData() {
 		@Override
@@ -81,6 +83,7 @@ public class FoundryBlockEntity extends BaseContainerBlockEntity implements Worl
 				case DATA_TEMPERATURE -> temperature;
 				case DATA_REQUIRED_TEMPERATURE -> requiredTemperature;
 				case DATA_MAX_TEMPERATURE -> maxTemperature;
+				case DATA_FUEL_CAP -> fuelMaxTemp;
 				default -> 0;
 			};
 		}
@@ -95,6 +98,7 @@ public class FoundryBlockEntity extends BaseContainerBlockEntity implements Worl
 				case DATA_TEMPERATURE -> temperature = value;
 				case DATA_REQUIRED_TEMPERATURE -> requiredTemperature = value;
 				case DATA_MAX_TEMPERATURE -> maxTemperature = value;
+				case DATA_FUEL_CAP -> fuelMaxTemp = value;
 				default -> {
 				}
 			}
@@ -110,23 +114,60 @@ public class FoundryBlockEntity extends BaseContainerBlockEntity implements Worl
 		super(ModBlocks.FOUNDRY_ENTITY, pos, state);
 	}
 
+	public static boolean isFuel(ItemStack stack) {
+		return fuelHeat(stack) > 0;
+	}
+
+	public static int fuelHeat(ItemStack stack) {
+		if (stack.is(Items.LAVA_BUCKET)) {
+			return HEAT_PER_BUCKET;
+		}
+		if (stack.is(Industry.CRUDE_OIL_BUCKET)) {
+			return OIL_HEAT_PER_BUCKET;
+		}
+		return 0;
+	}
+
+	public static int fuelMaxTemperature(ItemStack stack) {
+		if (stack.is(Items.LAVA_BUCKET)) {
+			return MAX_TEMPERATURE;
+		}
+		if (stack.is(Industry.CRUDE_OIL_BUCKET)) {
+			return OIL_MAX_TEMPERATURE;
+		}
+		return 0;
+	}
+
 	public static void serverTick(Level level, BlockPos pos, BlockState state, FoundryBlockEntity foundry) {
 		FoundryRecipe recipe = FoundryRecipes.find(foundry);
 		boolean canSmelt = recipe != null && foundry.hasRoomFor(recipe.result(foundry));
 		boolean changed = false;
 
-		if (canSmelt && foundry.heat == 0 && foundry.items.get(FUEL_SLOT).is(Items.LAVA_BUCKET)) {
-			foundry.heat = foundry.heatTotal = HEAT_PER_BUCKET;
+		ItemStack fuelStack = foundry.items.get(FUEL_SLOT);
+		int availableHeat = fuelHeat(fuelStack);
+		int availableCap = fuelMaxTemperature(fuelStack);
+		// Refuel when empty (if the fuel can actually reach the recipe's required temperature),
+		// OR let a hotter Lava Bucket override cooler Crude Oil when the current recipe requires higher heat.
+		boolean needsRefuel = foundry.heat == 0;
+		boolean lavaUpgrade = foundry.heat > 0 && recipe != null
+				&& recipe.minTemperature() > foundry.fuelMaxTemp
+				&& availableCap >= recipe.minTemperature();
+		if (canSmelt && availableHeat > 0 && (needsRefuel || lavaUpgrade) && availableCap >= recipe.minTemperature()) {
+			foundry.heat = foundry.heatTotal = availableHeat;
+			foundry.fuelMaxTemp = availableCap;
 			foundry.items.set(FUEL_SLOT, new ItemStack(Items.BUCKET));
 			changed = true;
 		}
 
 		// A quench won't start in a Foundry hotter than it allows: the Foundry sits unlit until it has cooled down to it.
 		boolean tooHot = canSmelt && recipe.hasMaxTemperature() && foundry.temperature > recipe.maxTemperature();
-		boolean smelting = canSmelt && foundry.heat > 0 && !tooHot;
+		// Don't waste Crude Oil fuel on a white-heat recipe whose minimum temperature exceeds the current fuel's cap.
+		boolean fuelTooCool = canSmelt && foundry.heat > 0 && recipe.minTemperature() > foundry.fuelMaxTemp;
+		boolean smelting = canSmelt && foundry.heat > 0 && !tooHot && !fuelTooCool;
 		foundry.requiredTemperature = recipe == null ? 0 : recipe.minTemperature();
 		foundry.maxTemperature = recipe == null ? 0 : recipe.maxTemperature();
-		int ceiling = recipe != null && recipe.hasMaxTemperature() ? recipe.maxTemperature() : MAX_TEMPERATURE;
+		int recipeCeiling = recipe != null && recipe.hasMaxTemperature() ? recipe.maxTemperature() : MAX_TEMPERATURE;
+		int ceiling = Math.min(recipeCeiling, foundry.fuelMaxTemp > 0 ? foundry.fuelMaxTemp : MAX_TEMPERATURE);
 		int temperature = smelting ? Math.min(ceiling, foundry.temperature + TEMPERATURE_RISE)
 				: Math.max(AMBIENT_TEMPERATURE, foundry.temperature - TEMPERATURE_FALL);
 		if (temperature != foundry.temperature) {
@@ -183,6 +224,7 @@ public class FoundryBlockEntity extends BaseContainerBlockEntity implements Worl
 		progress = input.getIntOr("progress", 0);
 		progressTotal = input.getIntOr("progress_total", 0);
 		temperature = input.getIntOr("temperature", AMBIENT_TEMPERATURE);
+		fuelMaxTemp = input.getIntOr("fuel_max_temp", MAX_TEMPERATURE);
 	}
 
 	@Override
@@ -193,6 +235,7 @@ public class FoundryBlockEntity extends BaseContainerBlockEntity implements Worl
 		output.putInt("progress", progress);
 		output.putInt("progress_total", progressTotal);
 		output.putInt("temperature", temperature);
+		output.putInt("fuel_max_temp", fuelMaxTemp);
 		ContainerHelper.saveAllItems(output, items);
 	}
 
@@ -224,7 +267,7 @@ public class FoundryBlockEntity extends BaseContainerBlockEntity implements Worl
 	@Override
 	public boolean canPlaceItem(int slot, ItemStack stack) {
 		return switch (slot) {
-			case FUEL_SLOT -> stack.is(Items.LAVA_BUCKET);
+			case FUEL_SLOT -> isFuel(stack);
 			case OUTPUT_SLOT -> false;
 			default -> true;
 		};

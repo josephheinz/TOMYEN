@@ -58,7 +58,11 @@ public record RefineryRecipe(String process, Item resultItem, int resultCount, L
 				ItemStack stack = container.getItem(slot);
 				if (stack.is(cost.item())) {
 					int taken = Math.min(remaining, stack.getCount());
+					boolean leaveBucket = stack.is(Industry.CRUDE_OIL_BUCKET) && stack.getCount() == taken;
 					stack.shrink(taken);
+					if (leaveBucket) {
+						container.setItem(slot, new ItemStack(net.minecraft.world.item.Items.BUCKET));
+					}
 					remaining -= taken;
 				}
 			}

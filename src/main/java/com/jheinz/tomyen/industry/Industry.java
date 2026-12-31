@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -25,7 +26,9 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CookingFuel;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -37,6 +40,8 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ResolvableFloat;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
 
 import com.jheinz.tomyen.MyMod;
 import com.jheinz.tomyen.hogfire.Hogfires;
@@ -59,6 +64,8 @@ public final class Industry {
 	public static final Block CRUDE_OIL_BLOCK = blockOnly("crude_oil", properties -> new LiquidBlock(CRUDE_OIL, properties),
 			BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).replaceable().noCollision().randomTicks().strength(100.0f)
 					.pushReaction(PushReaction.POPPED).noLootTable().liquid().sound(SoundType.EMPTY));
+	public static final Block CRUDE_OIL_CAULDRON = blockOnly("crude_oil_cauldron", CrudeOilCauldronBlock::new,
+			BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON));
 
 	// --- Ores --------------------------------------------------------------------------------------------------
 	public static final Block BAUXITE_ORE = block("bauxite_ore", properties -> new DropExperienceBlock(UniformInt.of(0, 2), properties),
@@ -112,8 +119,11 @@ public final class Industry {
 	public static final Item TAR = item("tar");
 
 	// --- Oil ---------------------------------------------------------------------------------------------------
+	/** Melted from Oil Shale in a heated Cauldron or scooped from oil pockets. Burns 32 items (6,400 ticks) in a furnace. */
 	public static final Item CRUDE_OIL_BUCKET = register("crude_oil_bucket", properties -> new BucketItem(CRUDE_OIL, properties),
-			new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
+			new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)
+					.component(DataComponents.COOKING_FUEL,
+							new CookingFuel(new ResolvableInt.Constant(6400), new ResolvableFloat.Constant(1.0f))));
 	public static final Item EMPTY_CANISTER = register("empty_canister", Item::new, new Item.Properties().stacksTo(16));
 	public static final Item CRUDE_OIL_CANISTER = canister("crude_oil_canister");
 	public static final Item KEROSENE_CANISTER = canister("kerosene_canister");
@@ -223,5 +233,6 @@ public final class Industry {
 		BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.LAKES, CRUDE_OIL_POCKET_PLACED);
 		// Fire spreading over a pool lights it as well as fire beside it.
 		FlammableBlockRegistry.getDefaultInstance().add(CRUDE_OIL_BLOCK, 60, 100);
+		CrudeOilCauldronBlock.registerVanillaCauldronHooks();
 	}
 }

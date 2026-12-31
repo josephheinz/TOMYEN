@@ -46,7 +46,7 @@ public class RefineryBlockEntity extends BaseContainerBlockEntity implements Wor
 
 	private static final int[] TOP_SLOTS = {0, 1, 2};
 	private static final int[] SIDE_SLOTS = {FUEL_SLOT};
-	private static final int[] BOTTOM_SLOTS = {OUTPUT_SLOT, BYPRODUCT_SLOT, BYPRODUCT_SLOT + 1, FUEL_SLOT};
+	private static final int[] BOTTOM_SLOTS = {OUTPUT_SLOT, BYPRODUCT_SLOT, BYPRODUCT_SLOT + 1, FUEL_SLOT, 0, 1, 2};
 	private static final Component TITLE = Component.translatable("container.tomyen.refinery");
 
 	private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
@@ -92,13 +92,16 @@ public class RefineryBlockEntity extends BaseContainerBlockEntity implements Wor
 		super(Industry.REFINERY_ENTITY, pos, state);
 	}
 
-	/** Ticks of refining a fuel item powers: coal 1600, a coal block 16000, a lava bucket 20000, tar 800. */
+	/** Ticks of refining a fuel item powers: coal 1600, coal block 16000, crude oil bucket 6400, lava bucket 20000, tar 800. */
 	public static int burnTicks(ItemStack stack) {
 		if (stack.is(Items.COAL) || stack.is(Items.CHARCOAL)) {
 			return 1600;
 		}
 		if (stack.is(Items.COAL_BLOCK)) {
 			return 16000;
+		}
+		if (stack.is(Industry.CRUDE_OIL_BUCKET)) {
+			return 6400;
 		}
 		if (stack.is(Items.LAVA_BUCKET)) {
 			return 20000;
@@ -118,7 +121,7 @@ public class RefineryBlockEntity extends BaseContainerBlockEntity implements Wor
 			int ticks = burnTicks(fuel);
 			if (ticks > 0) {
 				refinery.burn = refinery.burnTotal = ticks;
-				if (fuel.is(Items.LAVA_BUCKET)) {
+				if (fuel.is(Items.LAVA_BUCKET) || fuel.is(Industry.CRUDE_OIL_BUCKET)) {
 					refinery.items.set(FUEL_SLOT, new ItemStack(Items.BUCKET));
 				} else {
 					fuel.shrink(1);
@@ -248,7 +251,7 @@ public class RefineryBlockEntity extends BaseContainerBlockEntity implements Wor
 
 	@Override
 	public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction direction) {
-		// Only empty buckets come back out of the fuel slot.
-		return direction == Direction.DOWN && (slot != FUEL_SLOT || stack.is(Items.BUCKET));
+		// Outputs always come out below; empty buckets come out of fuel or input slots once emptied.
+		return direction == Direction.DOWN && (slot >= OUTPUT_SLOT || stack.is(Items.BUCKET));
 	}
 }

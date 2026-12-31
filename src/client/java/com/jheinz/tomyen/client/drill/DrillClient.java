@@ -85,8 +85,8 @@ public final class DrillClient {
 	}
 
 	private static DrillSound sound(AbstractClientPlayer player, ItemStack drill) {
-		if (drill.is(Drills.HAND_DRILL)) {
-			return new DrillSound(player, Drills.HAND_DRILL_CRANK, 1.0f, 0.5f);
+		if (drill.getItem() instanceof DrillItem d && d.engine() == DrillItem.Engine.HAND_CRANK) {
+			return new DrillSound(player, Drills.HAND_DRILL_CRANK, drill.is(Drills.HAND_CRANK_DRILL) ? 0.88f : 1.0f, 0.5f);
 		}
 		// The heavy drill growls lower; the star drill sings.
 		float pitch = drill.is(Tungsten.TUNGSTEN_CARBIDE_DRILL) ? 0.85f : drill.is(Drills.STAR_DRILL) ? 1.25f : 1.0f;

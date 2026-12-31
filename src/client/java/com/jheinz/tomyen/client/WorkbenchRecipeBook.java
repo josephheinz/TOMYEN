@@ -549,7 +549,11 @@ public final class WorkbenchRecipeBook {
 			if (r.hasMaxTemperature()) {
 				notes.add(Component.literal("Quench ≤ " + r.maxTemperature() + "°C").withStyle(ChatFormatting.AQUA));
 			}
-			notes.add(Component.literal("Fuel: Lava Bucket").withStyle(ChatFormatting.DARK_GRAY));
+			if (r.minTemperature() > com.jheinz.tomyen.foundry.FoundryBlockEntity.OIL_MAX_TEMPERATURE) {
+				notes.add(Component.literal("Fuel: Lava Bucket (up to 1,600°C)").withStyle(ChatFormatting.DARK_GRAY));
+			} else {
+				notes.add(Component.literal("Fuel: Crude Oil (≤1,000°C) or Lava Bucket").withStyle(ChatFormatting.DARK_GRAY));
+			}
 			list.add(new Entry(new ItemStack(r.resultItem(), r.resultCount()), ins, null, notes));
 		}
 		return new WorkbenchRecipeBook(list, btnX, btnY, 2);
@@ -572,7 +576,7 @@ public final class WorkbenchRecipeBook {
 				}
 				notes.add(Component.literal(sb.toString()).withStyle(ChatFormatting.YELLOW));
 			}
-			notes.add(Component.literal("Fuel: Coal, Charcoal, Blaze Rod, or Lava").withStyle(ChatFormatting.DARK_GRAY));
+			notes.add(Component.literal("Fuel: Coal, Charcoal, Tar, Crude Oil, or Lava").withStyle(ChatFormatting.DARK_GRAY));
 			list.add(new Entry(new ItemStack(r.resultItem(), r.resultCount()), ins, null, notes));
 		}
 		return new WorkbenchRecipeBook(list, btnX, btnY, 3);

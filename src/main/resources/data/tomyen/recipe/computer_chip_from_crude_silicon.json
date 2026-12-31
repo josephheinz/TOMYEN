@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "tomyen:crude_silicon",
+    "tomyen:crude_silicon",
+    "tomyen:crude_silicon",
+    "tomyen:tech_scrap"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:computer_chip"
+  }
+}

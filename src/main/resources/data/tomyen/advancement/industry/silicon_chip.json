@@ -35,12 +35,23 @@
                                                                     }
                                                                 ]
                                                   }
+                               },
+                     "has_2":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:crude_silicon"
+                                                                    }
+                                                                ]
+                                                  }
                                }
                  },
     "requirements":  [
                          [
                              "has_0",
-                             "has_1"
+                             "has_1",
+                             "has_2"
                          ]
                      ]
 }

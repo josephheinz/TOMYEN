@@ -57,12 +57,6 @@ The Isle itself is built (gravestone, Revenant, depths, shades, Soul Tide). Stil
 - **Weapon skins.** Cosmetic finishes from rare drops, e.g. UFO chrome, a werewolf-fur grip, a fae-wood stock.
 - **Taxidermy.** Extend the Fish Mount idea to mobs you've killed, e.g. a werewolf head or a Cathode Walker screen on the wall.
 
-## Survival & Discovery
-- **Oil Shale Melting Cauldron.** Place a Cauldron over a Campfire/Fire, drop in Oil Shale Chunks to melt them into liquid Crude Oil, and scoop a `Crude Oil Bucket`. Works as mid-tier Furnace fuel (~32 items) and early Foundry fuel (caps around ~950°C — hot enough for Steel/Duralumin, while Lava stays needed for 1,300–1,500°C white-heat metals), plus fills Empty Canisters / feeds the Refinery.
-- **Lesser Silicon (Raw/Crude Silicon) & Purity Tiers.** Like Bloom Steel → Steel: smelt an early lesser Silicon from Sand + Charcoal in the Foundry so early chips/tech don't force a Nether Quartz rush, while high-purity Quartz Silicon gives better yields or is required for higher-tier electronics.
-- **Hand-Crank Drill (Zero-Fuel Starter Tier).** An early mechanical crank drill with much lower durability that needs no fuel, Computer Chips, or Servo Arms — bridges Iron Pickaxe → Steel Drill cleanly.
-- **"What is this item for?" discovery (no quest book).** Decide on the right lightweight way to explain unfamiliar drops/ores beyond the 1-line material hints already added (e.g. EMI/REI/JEI plugin support or a lightweight field-notes book).
-
 ## Cross-System Connections
 - **Casino Chips ↔ AI Kiosk.** Connect Casino Chips to AI Kiosks (spend chips for rare blueprints, boss summoners, encrypted loot, or special stock).
 - **Fish Oil as Early Lubricant.** Use Fish Oil in the Metal Press / Foundry to temporarily boost/double processing speed (or feed early Refinery recipes).

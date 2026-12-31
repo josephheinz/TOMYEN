@@ -35,16 +35,19 @@ public final class TooltipWrapper {
 
 	/** Raw ores, scrap, canisters, and progression materials that receive a 1-line survival station hint. */
 	private static final Set<String> MATERIAL_HINTS = Set.of(
-			"shale_chunk", "bauxite", "raw_tungsten", "raw_uranium", "raw_meteoric_iron",
-			"meteoric_iron_ingot", "void_flux", "soul_charge", "crude_oil_canister",
-			"kerosene_canister", "rocket_fuel_canister", "napalm_canister", "empty_canister",
-			"crude_oil_bucket", "mk2_plating_kit", "mk3_plating_kit", "alien_alloy",
-			"alien_reactor", "screws", "spring", "tech_scrap", "rusty_scrap", "old_boot",
-			"silicon", "ectoplasm", "steel_ingot", "aluminium_ingot", "duralumin_ingot",
+			"shale_chunk", "oil_shale", "deepslate_oil_shale", "bauxite", "bauxite_ore",
+			"raw_tungsten", "raw_uranium", "raw_meteoric_iron", "meteorite_stone",
+			"meteoric_iron_ore", "meteoric_iron_ingot", "void_flux", "soul_charge",
+			"crude_oil_canister", "kerosene_canister", "rocket_fuel_canister", "napalm_canister",
+			"empty_canister", "crude_oil_bucket", "mk2_plating_kit", "mk3_plating_kit",
+			"alien_alloy", "alien_reactor", "screws", "spring", "tech_scrap", "rusty_scrap",
+			"old_boot", "crude_silicon", "silicon", "silicon_wafer", "computer_chip",
+			"ectoplasm", "steel_ingot", "aluminium_ingot", "duralumin_ingot",
 			"tungsten_ingot", "enriched_uranium", "depleted_uranium", "star_crystal_shard",
 			"fae_dust", "ancient_dragon_scale", "ender_dragon_scale", "rubber", "tar",
-			"uranium_power_cell", "singularity_silicon", "vacuum_kit", "raw_silver",
-			"raw_fae_silver", "servo_arm", "optic_lens", "cathode_tube");
+			"fish_oil", "uranium_power_cell", "singularity_silicon", "vacuum_kit",
+			"raw_silver", "raw_fae_silver", "servo_arm", "optic_lens", "cathode_tube",
+			"iron_drill_bit", "steel_drill_bit");
 
 	private TooltipWrapper() {
 	}
@@ -66,6 +69,7 @@ public final class TooltipWrapper {
 		}
 
 		boolean tomyenItem = isTomyenItem(stack);
+		boolean shiftHeld = mc.hasShiftDown();
 		if (tomyenItem) {
 			String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
 			if (MATERIAL_HINTS.contains(path)) {
@@ -73,6 +77,9 @@ public final class TooltipWrapper {
 				int insertAt = Math.min(1, lines.size());
 				lines.add(insertAt, Component.translatable("tooltip.tomyen.material." + path).withStyle(ChatFormatting.GRAY));
 			}
+			appendDiscoveryLines(stack, lines, shiftHeld, true);
+		} else if (shiftHeld) {
+			appendDiscoveryLines(stack, lines, true, false);
 		}
 
 		if (lines.size() <= 1) {
@@ -132,6 +139,55 @@ public final class TooltipWrapper {
 			lines.clear();
 			lines.addAll(wrapped);
 		}
+	}
+
+	/**
+	 * Appends a compact dynamic "Used in:" / "Made in:" station discovery line computed directly from TOMYEN's
+	 * custom-station recipe registries. Long tooltips collapse behind Shift so combat/tool cards stay clean.
+	 */
+	private static void appendDiscoveryLines(ItemStack stack, List<Component> lines, boolean shiftHeld, boolean tomyenItem) {
+		List<String> uses = ItemDiscoveryIndex.usedIn(stack.getItem());
+		List<String> sources = tomyenItem ? ItemDiscoveryIndex.madeIn(stack.getItem()) : List.of();
+		if (uses.isEmpty() && sources.isEmpty()) {
+			return;
+		}
+		int insertAt = findInsertionIndex(lines);
+		if (!tomyenItem) {
+			// Vanilla items only show TOMYEN station usage while Shift is held (zero clutter in normal play).
+			if (!uses.isEmpty()) {
+				lines.add(insertAt, stationLine("tooltip.tomyen.discovery.stations", ChatFormatting.GOLD, uses, ChatFormatting.AQUA));
+			}
+			return;
+		}
+
+		// Keep tooltips compact: show inline on short tooltips (<= 4 content lines), or expand on Shift.
+		boolean compactEnough = insertAt <= 4;
+		if (!uses.isEmpty()) {
+			if (compactEnough || shiftHeld) {
+				lines.add(insertAt++, stationLine("tooltip.tomyen.discovery.used_in", ChatFormatting.GOLD, uses, ChatFormatting.AQUA));
+			} else {
+				lines.add(insertAt++, Component.translatable("tooltip.tomyen.discovery.shift_uses").withStyle(ChatFormatting.DARK_GRAY));
+			}
+		}
+		if (!sources.isEmpty() && (shiftHeld || (uses.isEmpty() && insertAt <= 3))) {
+			lines.add(insertAt, stationLine("tooltip.tomyen.discovery.made_in", ChatFormatting.GREEN, sources, ChatFormatting.GRAY));
+		}
+	}
+
+	private static MutableComponent stationLine(String labelKey, ChatFormatting labelColor, List<String> stations, ChatFormatting listColor) {
+		return Component.translatable(labelKey).withStyle(labelColor)
+				.append(Component.literal(" " + String.join(", ", stations)).withStyle(listColor));
+	}
+
+	/** Finds where to insert discovery lines just before F3+H advanced tooltip lines (registry ID, components, durability). */
+	private static int findInsertionIndex(List<Component> lines) {
+		for (int i = 1; i < lines.size(); i++) {
+			String raw = lines.get(i).getString();
+			if (isRegistryIdLine(raw) || (raw.contains(":") && !raw.contains(" ") && raw.indexOf(':') > 0)) {
+				return i;
+			}
+		}
+		return lines.size();
 	}
 
 	private static boolean isTomyenItem(ItemStack stack) {

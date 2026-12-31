@@ -92,12 +92,12 @@ public final class ModCreativeTabs {
 			"ufo_radar", "alien_reactor", "alien_alloy", "leader_core");
 
 	private static final Set<String> INDUSTRY_EXTRAS = Set.of(
-			"hand_drill", "steel_drill", "tungsten_carbide_drill", "star_drill", "auto_smelt_drill",
+			"hand_crank_drill", "hand_drill", "steel_drill", "tungsten_carbide_drill", "star_drill", "auto_smelt_drill",
 			"iron_drill_bit", "steel_drill_bit", "carbide_drill_bit", "star_drill_bit",
 			"metal_detector", "dowsing_rod", "fae_dowsing_rod", "prospectors_pendulum",
 			"meteorite_scanner", "lunar_almanac", "fusion_reactor",
 			"rusty_scrap", "tech_scrap", "screws", "spring", "copper_coil", "computer_chip",
-			"silicon", "optic_lens");
+			"crude_silicon", "silicon", "optic_lens");
 
 	private static final Set<String> ECONOMY_ITEMS = Set.of(
 			"atm", "debit_card", "credit_card", "gold_credit_card", "platinum_credit_card",
@@ -194,12 +194,12 @@ public final class ModCreativeTabs {
 				existing.add(s.getItem());
 			}
 			for (String path : List.of(
-					"hand_drill", "steel_drill", "tungsten_carbide_drill", "star_drill", "auto_smelt_drill",
+					"hand_crank_drill", "hand_drill", "steel_drill", "tungsten_carbide_drill", "star_drill", "auto_smelt_drill",
 					"iron_drill_bit", "steel_drill_bit", "carbide_drill_bit", "star_drill_bit",
 					"metal_detector", "dowsing_rod", "fae_dowsing_rod", "prospectors_pendulum",
 					"meteorite_scanner", "lunar_almanac", "fusion_reactor",
 					"rusty_scrap", "tech_scrap", "screws", "spring", "copper_coil", "computer_chip",
-					"silicon", "optic_lens")) {
+					"crude_silicon", "silicon", "optic_lens")) {
 				Item item = BuiltInRegistries.ITEM.getValue(MyMod.id(path));
 				if (item != null && !existing.contains(item)) {
 					output.accept(item);
