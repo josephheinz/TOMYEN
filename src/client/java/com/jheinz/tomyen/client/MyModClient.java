@@ -245,5 +245,7 @@ public class MyModClient implements ClientModInitializer {
 		com.jheinz.tomyen.client.mobs.alien.AlienMobsClient.initialize();
 		com.jheinz.tomyen.client.mobs.uranium.UraniumMobsClient.initialize();
 		com.jheinz.tomyen.client.worldevents.WorldEventsClient.initialize();
+		com.jheinz.tomyen.client.casino.slot.SlotMachinesClient.initialize();
+		com.jheinz.tomyen.client.danceoff.DanceOffClient.initialize();
 	}
 }

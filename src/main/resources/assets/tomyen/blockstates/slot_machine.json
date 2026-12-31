@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,spinning=false": {
+      "model": "tomyen:block/slot_machine"
+    },
+    "facing=east,spinning=false": {
+      "model": "tomyen:block/slot_machine",
+      "y": 90
+    },
+    "facing=south,spinning=false": {
+      "model": "tomyen:block/slot_machine",
+      "y": 180
+    },
+    "facing=west,spinning=false": {
+      "model": "tomyen:block/slot_machine",
+      "y": 270
+    },
+    "facing=north,spinning=true": {
+      "model": "tomyen:block/slot_machine_spinning"
+    },
+    "facing=east,spinning=true": {
+      "model": "tomyen:block/slot_machine_spinning",
+      "y": 90
+    },
+    "facing=south,spinning=true": {
+      "model": "tomyen:block/slot_machine_spinning",
+      "y": 180
+    },
+    "facing=west,spinning=true": {
+      "model": "tomyen:block/slot_machine_spinning",
+      "y": 270
+    }
+  }
+}

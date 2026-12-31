@@ -201,6 +201,8 @@ public class MyMod implements ModInitializer {
 		com.jheinz.tomyen.mobs.alien.AlienMobs.initialize();
 		com.jheinz.tomyen.mobs.uranium.UraniumMobs.initialize();
 		com.jheinz.tomyen.worldevents.WorldEvents.initialize();
+		com.jheinz.tomyen.casino.slot.SlotMachines.initialize();
+		com.jheinz.tomyen.danceoff.DanceOff.initialize();
 		linkBlockItems();
 	}
 
