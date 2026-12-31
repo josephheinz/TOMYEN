@@ -3573,5 +3573,13 @@
   "tooltip.tomyen.slag_colossus_core_trophy.lore": "Still radiates deep-cavern volcanic heat from the fallen Slag Colossus.",
   "tooltip.tomyen.slag_colossus_core_trophy.mount": "Boss Trophy: Mount on a Boss Trophy Stand to display your victory!",
   "advancements.tomyen.bosses.slay_slag_colossus.title": "Breaker of the Shale Vein",
-  "advancements.tomyen.bosses.slay_slag_colossus.description": "Defeat The Slag Colossus in the deep caverns"
+  "advancements.tomyen.bosses.slay_slag_colossus.description": "Defeat The Slag Colossus in the deep caverns",
+  "entity.tomyen.skullcrane_overlord": "Skullcrane Overlord",
+  "entity.tomyen.overlord_laser_bolt": "Overlord Laser Bolt",
+  "item.tomyen.overlord_optic_trophy": "Overlord's Crimson Optic",
+  "item.tomyen.skullcrane_overlord_spawn_egg": "Skullcrane Overlord Spawn Egg",
+  "tooltip.tomyen.overlord_optic_trophy.lore": "The smoking crimson targeting optic ripped from the Skullcrane Overlord.",
+  "tooltip.tomyen.overlord_optic_trophy.mount": "Mount on a Boss Trophy Stand to display your triumph.",
+  "advancements.tomyen.bosses.slay_skullcrane_overlord.title": "Signal Terminated",
+  "advancements.tomyen.bosses.slay_skullcrane_overlord.description": "Defeat the Skullcrane Overlord and claim its Crimson Optic"
 }
