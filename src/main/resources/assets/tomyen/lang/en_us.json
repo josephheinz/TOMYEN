@@ -3479,5 +3479,13 @@
   "advancements.tomyen.arsenal.trick_weapons.title": "Trick of the Trade",
   "advancements.tomyen.arsenal.trick_weapons.description": "Craft any of the 7 Trick & Transforming Weapons",
   "advancements.tomyen.arsenal.trick_master.title": "Grand Artificer of Tricks",
-  "advancements.tomyen.arsenal.trick_master.description": "Collect all 7 Trick & Transforming Weapons"
+  "advancements.tomyen.arsenal.trick_master.description": "Collect all 7 Trick & Transforming Weapons",
+  "entity.tomyen.dread_catfish_matriarch": "Dread Catfish Matriarch",
+  "entity.tomyen.abyssal_brine": "Abyssal Brine",
+  "item.tomyen.matriarch_lantern_trophy": "Matriarch's Abyssal Lure",
+  "tooltip.tomyen.matriarch_lantern_trophy": "The severed angler-lure of the Dread Catfish Matriarch; its cold cyan flame never fades.",
+  "tooltip.tomyen.matriarch_lantern_trophy.mount": "Mounts on a Boss Trophy Stand to display your victory.",
+  "item.tomyen.dread_catfish_matriarch_spawn_egg": "Dread Catfish Matriarch Spawn Egg",
+  "advancements.tomyen.bosses.slay_dread_catfish_matriarch.title": "Queen of the Murky Deep",
+  "advancements.tomyen.bosses.slay_dread_catfish_matriarch.description": "Slay the Dread Catfish Matriarch and claim her Abyssal Lure"
 }

@@ -187,6 +187,7 @@ public class MyMod implements ModInitializer {
 		TechWeaponsA.initialize();
 		com.jheinz.tomyen.arsenal.techb.TechWeaponsB.initialize();
 		com.jheinz.tomyen.arsenal.trick.TrickWeapons.initialize();
+		com.jheinz.tomyen.boss.matriarch.MatriarchBoss.initialize();
 		linkBlockItems();
 	}
 
