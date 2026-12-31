@@ -1,0 +1,67 @@
+{
+  "parent": "tomyen:exploration/ufo_alien",
+  "display": {
+    "icon": {
+      "id": "tomyen:alien_stun_wand"
+    },
+    "title": {
+      "translate": "advancements.tomyen.mobs.alien_encounters.title"
+    },
+    "description": {
+      "translate": "advancements.tomyen.mobs.alien_encounters.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "killed_grey_scout": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "tomyen:grey_scout"
+          }
+        }
+      }
+    },
+    "killed_crystal_mite": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "tomyen:crystal_mite"
+          }
+        }
+      }
+    },
+    "killed_probe_drone": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "tomyen:probe_drone"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "killed_grey_scout"
+    ],
+    [
+      "killed_crystal_mite"
+    ],
+    [
+      "killed_probe_drone"
+    ]
+  ]
+}

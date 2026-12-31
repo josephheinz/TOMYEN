@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "tomyen:alien_alloy",
+    "I": "minecraft:iron_ingot",
+    "S": "tomyen:star_crystal_shard"
+  },
+  "pattern": [
+    "  S",
+    " A ",
+    "I  "
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:alien_stun_wand"
+  }
+}
