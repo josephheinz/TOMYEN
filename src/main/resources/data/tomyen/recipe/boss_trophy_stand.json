@@ -1,0 +1,19 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "category":  "building",
+    "key":  {
+                "G":  "minecraft:gold_ingot",
+                "W":  "minecraft:red_wool",
+                "D":  "minecraft:polished_deepslate",
+                "O":  "minecraft:oak_planks"
+            },
+    "pattern":  [
+                    "GWG",
+                    "DOD",
+                    "DDD"
+                ],
+    "result":  {
+                   "count":  1,
+                   "id":  "tomyen:boss_trophy_stand"
+               }
+}

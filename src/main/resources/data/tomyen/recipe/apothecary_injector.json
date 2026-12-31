@@ -1,0 +1,20 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "category":  "equipment",
+    "key":  {
+                "G":  "minecraft:glass_bottle",
+                "C":  "minecraft:copper_ingot",
+                "K":  "tomyen:kettle",
+                "I":  "minecraft:iron_ingot",
+                "O":  "minecraft:oak_planks"
+            },
+    "pattern":  [
+                    " G ",
+                    "CKI",
+                    " O "
+                ],
+    "result":  {
+                   "count":  1,
+                   "id":  "tomyen:apothecary_injector"
+               }
+}

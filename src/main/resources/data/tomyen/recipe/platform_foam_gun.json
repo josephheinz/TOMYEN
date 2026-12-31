@@ -1,0 +1,19 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "category":  "equipment",
+    "key":  {
+                "R":  "tomyen:rubber",
+                "S":  "tomyen:steel_ingot",
+                "H":  "minecraft:honeycomb",
+                "T":  "tomyen:tar"
+            },
+    "pattern":  [
+                    "RSR",
+                    "HSH",
+                    " T "
+                ],
+    "result":  {
+                   "count":  1,
+                   "id":  "tomyen:platform_foam_gun"
+               }
+}

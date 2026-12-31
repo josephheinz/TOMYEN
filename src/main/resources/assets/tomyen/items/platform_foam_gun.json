@@ -1,0 +1,6 @@
+{
+    "model":  {
+                  "type":  "minecraft:model",
+                  "model":  "tomyen:item/platform_foam_gun"
+              }
+}

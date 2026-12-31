@@ -1,0 +1,16 @@
+{
+    "variants":  {
+                     "stage=0":  {
+                                     "model":  "tomyen:block/foam_platform"
+                                 },
+                     "stage=1":  {
+                                     "model":  "tomyen:block/foam_platform"
+                                 },
+                     "stage=2":  {
+                                     "model":  "tomyen:block/foam_platform"
+                                 },
+                     "stage=3":  {
+                                     "model":  "tomyen:block/foam_platform"
+                                 }
+                 }
+}

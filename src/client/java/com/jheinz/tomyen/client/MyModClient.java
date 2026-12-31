@@ -226,5 +226,6 @@ public class MyModClient implements ClientModInitializer {
 		FusionGearClient.initialize();
 		com.jheinz.tomyen.client.datacenter.DataCenterClient.initialize();
 		com.jheinz.tomyen.client.casino.CasinoClient.initialize();
+		com.jheinz.tomyen.client.arsenal.techb.TechWeaponsBClient.initialize();
 	}
 }

@@ -1,0 +1,34 @@
+{
+    "variants":  {
+                     "facing=north,firing=false":  {
+                                                       "model":  "tomyen:block/deployed_turret"
+                                                   },
+                     "facing=north,firing=true":  {
+                                                      "model":  "tomyen:block/deployed_turret"
+                                                  },
+                     "facing=east,firing=false":  {
+                                                      "model":  "tomyen:block/deployed_turret",
+                                                      "y":  90
+                                                  },
+                     "facing=east,firing=true":  {
+                                                     "model":  "tomyen:block/deployed_turret",
+                                                     "y":  90
+                                                 },
+                     "facing=south,firing=false":  {
+                                                       "model":  "tomyen:block/deployed_turret",
+                                                       "y":  180
+                                                   },
+                     "facing=south,firing=true":  {
+                                                      "model":  "tomyen:block/deployed_turret",
+                                                      "y":  180
+                                                  },
+                     "facing=west,firing=false":  {
+                                                      "model":  "tomyen:block/deployed_turret",
+                                                      "y":  270
+                                                  },
+                     "facing=west,firing=true":  {
+                                                     "model":  "tomyen:block/deployed_turret",
+                                                     "y":  270
+                                                 }
+                 }
+}

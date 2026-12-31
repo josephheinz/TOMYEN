@@ -1,0 +1,6 @@
+{
+    "model":  {
+                  "type":  "minecraft:model",
+                  "model":  "tomyen:block/portable_field_stove"
+              }
+}
