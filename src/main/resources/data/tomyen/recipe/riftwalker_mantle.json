@@ -1,0 +1,14 @@
+{
+    "type":  "minecraft:crafting_shapeless",
+    "category":  "equipment",
+    "ingredients":  [
+                        "tomyen:phase_step_cloak",
+                        "tomyen:fae_wing_cape",
+                        "tomyen:star_crystal_shard",
+                        "tomyen:void_flux"
+                    ],
+    "result":  {
+                   "count":  1,
+                   "id":  "tomyen:riftwalker_mantle"
+               }
+}

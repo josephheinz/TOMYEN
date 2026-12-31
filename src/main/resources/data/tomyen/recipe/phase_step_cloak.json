@@ -1,0 +1,17 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "category":  "equipment",
+    "pattern":  [
+                    "WVW",
+                    "WVW",
+                    "W W"
+                ],
+    "key":  {
+                "V":  "tomyen:void_flux",
+                "W":  "minecraft:black_wool"
+            },
+    "result":  {
+                   "count":  1,
+                   "id":  "tomyen:phase_step_cloak"
+               }
+}

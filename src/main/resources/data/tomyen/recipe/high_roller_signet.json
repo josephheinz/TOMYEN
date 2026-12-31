@@ -1,0 +1,17 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "category":  "equipment",
+    "pattern":  [
+                    "GEG",
+                    "G G",
+                    "GGG"
+                ],
+    "key":  {
+                "E":  "minecraft:emerald",
+                "G":  "minecraft:gold_ingot"
+            },
+    "result":  {
+                   "count":  1,
+                   "id":  "tomyen:high_roller_signet"
+               }
+}

@@ -1,0 +1,18 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "category":  "equipment",
+    "pattern":  [
+                    "ISI",
+                    "A A",
+                    "III"
+                ],
+    "key":  {
+                "S":  "tomyen:star_crystal_shard",
+                "I":  "tomyen:star_steel_ingot",
+                "A":  "minecraft:amethyst_shard"
+            },
+    "result":  {
+                   "count":  1,
+                   "id":  "tomyen:starlight_signet"
+               }
+}

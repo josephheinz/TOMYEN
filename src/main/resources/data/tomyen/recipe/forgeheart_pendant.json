@@ -1,0 +1,17 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "category":  "equipment",
+    "pattern":  [
+                    " S ",
+                    "S S",
+                    " M "
+                ],
+    "key":  {
+                "S":  "tomyen:bloom_steel_ingot",
+                "M":  "tomyen:magmasteel_ingot"
+            },
+    "result":  {
+                   "count":  1,
+                   "id":  "tomyen:forgeheart_pendant"
+               }
+}

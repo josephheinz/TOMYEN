@@ -1,0 +1,19 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "category":  "equipment",
+    "pattern":  [
+                    "LLL",
+                    "PGI",
+                    "LLL"
+                ],
+    "key":  {
+                "G":  "minecraft:gold_ingot",
+                "L":  "minecraft:leather",
+                "P":  "tomyen:spring",
+                "I":  "tomyen:steel_ingot"
+            },
+    "result":  {
+                   "count":  1,
+                   "id":  "tomyen:grease_monkey_toolbelt"
+               }
+}

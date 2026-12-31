@@ -1,0 +1,18 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "category":  "equipment",
+    "pattern":  [
+                    "LLL",
+                    "I R",
+                    "LLL"
+                ],
+    "key":  {
+                "L":  "minecraft:leather",
+                "R":  "minecraft:redstone",
+                "I":  "minecraft:iron_ingot"
+            },
+    "result":  {
+                   "count":  1,
+                   "id":  "tomyen:magnet_belt"
+               }
+}

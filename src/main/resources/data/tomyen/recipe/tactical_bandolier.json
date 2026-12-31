@@ -1,0 +1,18 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "category":  "equipment",
+    "pattern":  [
+                    "L L",
+                    "SLS",
+                    "LCL"
+                ],
+    "key":  {
+                "C":  "minecraft:copper_ingot",
+                "L":  "minecraft:leather",
+                "S":  "tomyen:screws"
+            },
+    "result":  {
+                   "count":  1,
+                   "id":  "tomyen:tactical_bandolier"
+               }
+}
