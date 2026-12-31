@@ -1,22 +1,25 @@
-"""Generates Mojang Jappa-style entity textures, emissive glow maps, projectile sprite, and 16x16 spawn eggs
-for Backlog Mobs — 4 Rogue Machines:
+"""Generates calm, authentic Mojang Jappa-style entity textures, emissive glow maps, projectile sprite,
+and 16x16 spawn eggs for Backlog Mobs — 4 Rogue Machines:
   1. Rust Crawler (64x64 + eyes)
-  2. Vending Mimic (128x64 + window glow + interior red eyes)
+  2. Vending Mimic (128x128 + window glow + interior red eyes)
   3. Roomba Swarm (64x64 + cyan/green LEDs)
   4. Drone Hornet (64x64 + red camera lens) + Hornet BB (16x16)
   5. 4 Spawn Eggs (16x16)
 
 Every box UV matches the exact texOffs(u, v) and (w, h, d) in:
   - RustCrawlerModel.java
-  - VendingMimicModel.java
+  - VendingMimicModel.java (128x128)
   - RoombaModel.java
   - DroneHornetModel.java
+
+Zero random per-pixel static or harsh face borders; smooth Mojang Jappa material ramps
+with cohesive clustered weathering patches and high contrast reserved for eyes, teeth,
+snack display, hazard stripes, and LEDs.
 
 Pure Python 3 stdlib (struct + zlib); zero external dependencies.
 Usage: python tools/sprites/build_rogue_machine_mobs_tex.py [--preview OUT.png]
 """
 import os
-import random
 import struct
 import sys
 import zlib
@@ -86,18 +89,17 @@ class Canvas:
             return self.px[y * self.w + x]
         return CLEAR
 
-    def rect(self, x, y, w, h, c):
-        for dy in range(h):
-            for dx in range(w):
-                self.set(x + dx, y + dy, c)
-
     def claim_box(self, name, u, v, w, h, d):
         bw, bh = 2 * d + 2 * w, d + h
         x0, y0, x1, y1 = u, v, u + bw, v + bh
-        assert 0 <= x0 and x1 <= self.w and 0 <= y0 and y1 <= self.h, f"{name} out of bounds: {(x0, y0, x1, y1)} in {self.w}x{self.h}"
+        assert 0 <= x0 and x1 <= self.w and 0 <= y0 and y1 <= self.h, (
+            f"{name} out of bounds: {(x0, y0, x1, y1)} in {self.w}x{self.h}"
+        )
         for oname, ox0, oy0, ox1, oy1 in self.claimed:
             if not (x1 <= ox0 or ox1 <= x0 or y1 <= oy0 or oy1 <= y0):
-                raise AssertionError(f"UV overlap: {name} {(x0, y0, x1, y1)} overlaps {oname} {(ox0, oy0, ox1, oy1)}")
+                raise AssertionError(
+                    f"UV overlap: {name} {(x0, y0, x1, y1)} overlaps {oname} {(ox0, oy0, ox1, oy1)}"
+                )
         self.claimed.append((name, x0, y0, x1, y1))
 
     def box_faces(self, u, v, w, h, d):
@@ -126,124 +128,166 @@ class Canvas:
 
 
 def face_factor(fname):
+    """Gentle Mojang-style directional face lighting (no harsh jumps)."""
     return {
-        "top": 1.12,
+        "top": 1.07,
         "front": 1.00,
-        "right": 0.90,
-        "left": 0.94,
-        "back": 0.85,
-        "bottom": 0.72,
+        "left": 0.96,
+        "right": 0.93,
+        "back": 0.90,
+        "bottom": 0.84,
     }[fname]
 
 
-def jappa_metal(base, dark, light, rng, patinas=None, patina_chance=0.0):
+def calm_plate(light, mid, dark, top_ridge=True, bottom_shadow=True):
+    """Smooth Mojang Jappa painted metal/surface: broad mid-tone with gentle vertical value shift.
+    Zero random pixels, zero 1px dark picture-frame borders.
+    """
     def paint(fname, lx, ly, fw, fh):
-        border = (lx == 0 or ly == 0 or lx == fw - 1 or ly == fh - 1)
-        corner = (lx in (0, fw - 1) and ly in (0, fh - 1))
-        if corner and fw >= 3 and fh >= 3:
-            c = shade(dark, 0.82)
-        elif border and (fw >= 3 and fh >= 3):
-            c = light if (ly == 0 or lx == 0) else dark
+        if fname == "top":
+            c = light if (ly == 0 and fh >= 4) else mid
+        elif fname == "bottom":
+            c = dark
         else:
-            c = base
-            if patinas and rng.random() < patina_chance:
-                c = rng.choice(patinas)
-            elif rng.random() < 0.16:
-                c = blend(base, dark, 0.35)
-            elif rng.random() < 0.12:
-                c = blend(base, light, 0.30)
+            if top_ridge and ly == 0 and fh >= 3:
+                c = light
+            elif bottom_shadow and ly == fh - 1 and fh >= 4:
+                c = dark
+            elif fh >= 6 and ly == fh - 2:
+                c = blend(mid, dark, 0.45)
+            else:
+                c = mid
         return shade(c, face_factor(fname))
 
     return paint
 
 
+def in_patches(lx, ly, patches):
+    """Returns True if (lx, ly) sits inside any (x0, y0, x1, y1) inclusive cohesive patch."""
+    for x0, y0, x1, y1 in patches:
+        if x0 <= lx <= x1 and y0 <= ly <= y1:
+            return True
+    return False
+
+
 # ============================================================================================================
 # 1. RUST CRAWLER (64x64)
+# Calm oxidized-copper & warm-rust plates with cohesive corner patches, clean brass gears, amber eye.
 # ============================================================================================================
 def build_rust_crawler():
-    rng = random.Random(101)
     c = Canvas(64, 64)
     e = Canvas(64, 64)
 
-    copper_ox = rgb(0x5B9B82)
-    copper_ox_lt = rgb(0x76B79E)
-    copper_ox_dk = rgb(0x3B6E5B)
-    rust_mid = rgb(0x9E5532)
-    rust_dk = rgb(0x6D371F)
-    rust_lt = rgb(0xC27345)
-    iron_dk = rgb(0x3C3E42)
-    brass = rgb(0xD9A441)
-    brass_lt = rgb(0xF4CC69)
-    brass_dk = rgb(0x8C5F1B)
+    # Tight, calm 3-value ramps (~12-16 RGB steps)
+    cop_lt = rgb(0x6BA992)
+    cop_md = rgb(0x5B9781)
+    cop_dk = rgb(0x4B826E)
+
+    rust_lt = rgb(0xB46B43)
+    rust_md = rgb(0x9E5A36)
+    rust_dk = rgb(0x84492A)
+
+    iron_lt = rgb(0x5A5E66)
+    iron_md = rgb(0x484B52)
+    iron_dk = rgb(0x373A40)
+
+    brass_lt = rgb(0xE6BA56)
+    brass_md = rgb(0xD4A23F)
+    brass_dk = rgb(0xB4842B)
+
     amber_core = rgb(0xFFF3A1)
     amber_mid = rgb(0xFFAE2B)
     amber_rim = rgb(0xD96514)
 
-    # Thorax (0, 0) 6x4x5 — heavily rusted iron with oxidized copper streaks
-    c.paint_box("thorax", 0, 0, 6, 4, 5, jappa_metal(rust_mid, rust_dk, rust_lt, rng, [copper_ox, copper_ox_dk, iron_dk], 0.32))
+    # Thorax (0, 0) 6x4x5 — calm warm rust iron with one cohesive verdigris corner patch
+    def paint_thorax(fname, lx, ly, fw, fh):
+        if fname == "top" and in_patches(lx, ly, [(0, 0, 1, 1), (4, 3, 5, 4)]):
+            return shade(cop_md, face_factor(fname))
+        if fname in ("left", "right") and in_patches(lx, ly, [(0, 0, 1, 1)]):
+            return shade(cop_md, face_factor(fname))
+        return calm_plate(rust_lt, rust_md, rust_dk)(fname, lx, ly, fw, fh)
 
-    # Head (24, 0) 6x5x6 — oxidized verdigris copper plating with rust rivets
+    c.paint_box("thorax", 0, 0, 6, 4, 5, paint_thorax)
+
+    # Head (24, 0) 6x5x6 — calm oxidized verdigris copper plating + subtle corner rust patch + clean dark eye socket
     def paint_head(fname, lx, ly, fw, fh):
         if fname == "front" and 1 <= lx <= 4 and 1 <= ly <= 3:
-            # Dark socket frame around glowing optic eye
-            return iron_dk if (lx in (1, 4) or ly in (1, 3)) else rgb(0x252020)
-        return jappa_metal(copper_ox, copper_ox_dk, copper_ox_lt, rng, [rust_mid, rust_dk], 0.25)(fname, lx, ly, fw, fh)
+            return iron_dk if (lx in (1, 4) or ly in (1, 3)) else rgb(0x231F20)
+        if fname == "top" and in_patches(lx, ly, [(4, 0, 5, 1)]):
+            return shade(rust_md, face_factor(fname))
+        if fname == "left" and in_patches(lx, ly, [(0, 3, 1, 4)]):
+            return shade(rust_md, face_factor(fname))
+        if fname == "right" and in_patches(lx, ly, [(4, 3, 5, 4)]):
+            return shade(rust_md, face_factor(fname))
+        return calm_plate(cop_lt, cop_md, cop_dk)(fname, lx, ly, fw, fh)
 
     c.paint_box("head", 24, 0, 6, 5, 6, paint_head)
 
-    # Optic eye (50, 0) 3x3x1 — glowing amber lens
+    # Optic eye (50, 0) 3x3x1 — crisp glowing amber lens
     def paint_eye(fname, lx, ly, fw, fh):
         if fname == "front":
             if lx == 1 and ly == 1:
                 return amber_core
             return amber_mid if (lx == 1 or ly == 1) else amber_rim
-        return shade(iron_dk, face_factor(fname))
+        return shade(iron_md, face_factor(fname))
 
     c.paint_box("eye", 50, 0, 3, 3, 1, paint_eye)
     e.paint_box("eye_glow", 50, 0, 3, 3, 1, lambda f, lx, ly, fw, fh: paint_eye(f, lx, ly, fw, fh) if f == "front" else None, claim=False)
 
-    # Mandibles (50, 5) 2x2x3 — dark iron claws with rust tips
-    c.paint_box("mandible", 50, 5, 2, 2, 3, jappa_metal(rgb(0x696D73), iron_dk, rgb(0x9BA1A8), rng, [rust_mid], 0.22))
+    # Mandibles (50, 5) 2x2x3 — smooth iron claws with subtle rust tip
+    def paint_mandible(fname, lx, ly, fw, fh):
+        if fname == "front":
+            return shade(rust_md, face_factor(fname))
+        return calm_plate(iron_lt, iron_md, iron_dk)(fname, lx, ly, fw, fh)
 
-    # Abdomen cage (0, 12) 9x7x9 — oxidized copper frame with recessed dark gear cavity
+    c.paint_box("mandible", 50, 5, 2, 2, 3, paint_mandible)
+
+    # Abdomen cage (0, 12) 9x7x9 — calm copper housing with recessed dark gear bay on top & sides
     def paint_abdomen(fname, lx, ly, fw, fh):
-        # Cage border 1px frame in copper/rust; dark recessed interior showing gears
-        if lx == 0 or ly == 0 or lx == fw - 1 or ly == fh - 1:
-            col = copper_ox if (lx + ly) % 3 != 0 else rust_mid
-            if (lx in (0, fw - 1)) and (ly in (0, fh - 1)):
-                col = copper_ox_dk
-            return shade(col, face_factor(fname))
-        if fname in ("top", "right", "left") and 1 <= lx <= fw - 2 and 1 <= ly <= fh - 2:
-            # Recessed dark machine bay + painted gear accents inside cage
+        if fname in ("top", "right", "left"):
+            # Clean 1px copper rim around recessed gear bay
+            if lx == 0 or ly == 0 or lx == fw - 1 or ly == fh - 1:
+                if (fname == "top" and in_patches(lx, ly, [(0, 0, 2, 0), (0, 0, 0, 1)])) or (
+                    fname in ("left", "right") and ly == fh - 1 and lx <= 2
+                ):
+                    return shade(rust_md, face_factor(fname))
+                col = cop_lt if ly == 0 else (cop_dk if ly == fh - 1 else cop_md)
+                return shade(col, face_factor(fname))
+            # Smooth recessed dark gear chamber + clean central brass hub glint
             cx, cy = (fw - 1) / 2.0, (fh - 1) / 2.0
-            dist = max(abs(lx - cx), abs(ly - cy))
-            if dist <= 1.2:
+            if abs(lx - cx) <= 1.1 and abs(ly - cy) <= 1.1:
                 return shade(brass_dk, 0.85)
-            return rgb(0x282321) if (lx + ly) % 2 == 0 else rgb(0x362C27)
-        return jappa_metal(copper_ox, copper_ox_dk, copper_ox_lt, rng, [rust_mid, rust_lt], 0.30)(fname, lx, ly, fw, fh)
+            return rgb(0x2B2625) if ly <= fh // 2 else rgb(0x231F1E)
+        # Front, back, bottom: calm copper plate with 1 cohesive bottom rust patch
+        if fname == "back" and in_patches(lx, ly, [(1, 4, 3, 5), (6, 1, 7, 2)]):
+            return shade(rust_md, face_factor(fname))
+        return calm_plate(cop_lt, cop_md, cop_dk)(fname, lx, ly, fw, fh)
 
     c.paint_box("abdomen", 0, 12, 9, 7, 9, paint_abdomen)
 
-    # Exposed brass gears
-    gear_paint = jappa_metal(brass, brass_dk, brass_lt, rng, [brass_lt, rust_lt], 0.15)
+    # Exposed brass gears — smooth brushed brass (zero noise)
+    gear_paint = calm_plate(brass_lt, brass_md, brass_dk)
     c.paint_box("top_gear_a", 38, 12, 6, 1, 2, gear_paint)
     c.paint_box("top_gear_b", 38, 16, 2, 1, 6, gear_paint)
-    c.paint_box("top_gear_pin", 55, 12, 2, 1, 2, jappa_metal(iron_dk, rgb(0x222326), rgb(0x6E737A), rng))
+    c.paint_box("top_gear_pin", 55, 12, 2, 1, 2, calm_plate(iron_lt, iron_md, iron_dk))
     c.paint_box("side_gear_a", 38, 24, 1, 5, 2, gear_paint)
     c.paint_box("side_gear_b", 46, 24, 1, 2, 5, gear_paint)
 
-    # Jointed copper + rust legs
+    # Jointed legs — calm copper shafts with dark iron joint caps and clean rust collar
     def paint_femur(fname, lx, ly, fw, fh):
-        if lx in (0, fw - 1):
-            return shade(iron_dk, face_factor(fname))
-        return jappa_metal(copper_ox, copper_ox_dk, copper_ox_lt, rng, [rust_mid, rust_lt], 0.38)(fname, lx, ly, fw, fh)
+        if fname in ("front", "back", "top", "bottom") and lx in (0, fw - 1):
+            return shade(iron_md, face_factor(fname))
+        if fname in ("front", "back", "top") and lx == 2:
+            return shade(rust_md, face_factor(fname))
+        return calm_plate(cop_lt, cop_md, cop_dk)(fname, lx, ly, fw, fh)
 
     def paint_tibia(fname, lx, ly, fw, fh):
-        if ly == fh - 1:
-            return shade(iron_dk, face_factor(fname))
-        if ly in (2, 4):
-            return shade(rust_mid, face_factor(fname))
-        return jappa_metal(copper_ox, copper_ox_dk, copper_ox_lt, rng, [rust_dk, rust_lt], 0.35)(fname, lx, ly, fw, fh)
+        if fname not in ("top", "bottom"):
+            if ly == 0 or ly == fh - 1:
+                return shade(iron_dk, face_factor(fname))
+            if ly in (2, 3):
+                return shade(rust_md, face_factor(fname))
+        return calm_plate(cop_lt, cop_md, cop_dk)(fname, lx, ly, fw, fh)
 
     c.paint_box("femur", 0, 30, 6, 2, 2, paint_femur)
     c.paint_box("tibia", 18, 30, 2, 7, 2, paint_tibia)
@@ -254,80 +298,113 @@ def build_rust_crawler():
 
 
 # ============================================================================================================
-# 2. VENDING MIMIC (128x64)
+# 2. VENDING MIMIC (128x128 square!)
+# Clean retro pastel-teal & cream housing, broad smooth panels with 1-2 cohesive bottom rust smudges,
+# crisp bright glass snack display & coins, clean white jagged metal teeth, dark maw with red eyes.
 # ============================================================================================================
 def build_vending_mimic():
-    rng = random.Random(202)
-    c = Canvas(128, 64)
-    w_glow = Canvas(128, 64)
-    e_glow = Canvas(128, 64)
+    c = Canvas(128, 128)
+    w_glow = Canvas(128, 128)
+    e_glow = Canvas(128, 128)
 
-    teal = rgb(0x528E88)
-    teal_lt = rgb(0x74B2AA)
-    teal_dk = rgb(0x34615D)
-    cream = rgb(0xE6DFC5)
-    cream_lt = rgb(0xF5F0DC)
-    cream_dk = rgb(0xB9B093)
-    rust = rgb(0x9A5532)
-    rust_dk = rgb(0x69361E)
-    pipe = rgb(0x888E94)
-    pipe_lt = rgb(0xB4BBC2)
-    pipe_dk = rgb(0x51565C)
-    dark_cav = rgb(0x181014)
-    dark_chute = rgb(0x23272B)
-    tooth_lt = rgb(0xECEEF0)
-    tooth_dk = rgb(0xA6AEB8)
+    # Calm retro pastel-teal metal ramp (~12-16 RGB steps)
+    teal_lt = rgb(0x63A39C)
+    teal_md = rgb(0x52918A)
+    teal_dk = rgb(0x427B75)
+    teal_base = rgb(0x34645F)
+
+    # Clean cream bezel ramp
+    cream_lt = rgb(0xF2ECDA)
+    cream_md = rgb(0xE6DFC7)
+    cream_dk = rgb(0xD2CAAE)
+
+    # Subtle cohesive rust smudge colors (soft, never loud confetti)
+    rust_md = rgb(0x965B3D)
+    rust_dk = rgb(0x7B4830)
+
+    # Smooth pipe metal ramp
+    pipe_lt = rgb(0xA4ACB4)
+    pipe_md = rgb(0x889098)
+    pipe_dk = rgb(0x6C737B)
+
+    dark_cav = rgb(0x181016)
+    dark_cav_hi = rgb(0x231720)
+    dark_chute = rgb(0x22262B)
+    tooth_lt = rgb(0xF2F4F6)
+    tooth_dk = rgb(0xBCC4CE)
+    gum_dk = rgb(0x5C2228)
     red_core = rgb(0xFF2B2B)
-    red_bright = rgb(0xFF8A7A)
+    red_bright = rgb(0xFF9080)
     glass_bg = rgb(0xBCE8EE)
-    glass_lt = rgb(0xE8FAFC)
+    glass_lt = rgb(0xE4F9FC)
 
-    # Lower chassis (0, 0) 14x10x12 — retro weathered teal metal with rust patches
-    c.paint_box("lower_chassis", 0, 0, 14, 10, 12,
-                jappa_metal(teal, teal_dk, teal_lt, rng, [rust, rust_dk, teal_dk], 0.16))
+    # Lower chassis (0, 0) 14x10x12 — broad calm pastel-teal metal + subtle bottom kickplate + 1-2 cohesive corner smudges
+    def paint_lower(fname, lx, ly, fw, fh):
+        if fname == "top":
+            return shade(teal_lt, face_factor(fname))
+        if fname == "bottom":
+            return shade(teal_base, face_factor(fname))
+        # Subtle recessed kickplate along very bottom row
+        if ly == fh - 1:
+            return shade(teal_base, face_factor(fname))
+        # Cohesive, subtle bottom-corner weathering patches (only 1-2 small smudges, never scattered!)
+        if fname == "front" and in_patches(lx, ly, [(1, 7, 2, 8)]):
+            return shade(rust_md if ly == 7 else rust_dk, face_factor(fname))
+        if fname == "left" and in_patches(lx, ly, [(8, 7, 10, 8)]):
+            return shade(rust_md if ly == 7 else rust_dk, face_factor(fname))
+        if fname == "right" and in_patches(lx, ly, [(2, 7, 3, 8)]):
+            return shade(rust_md if ly == 7 else rust_dk, face_factor(fname))
+        if fname == "back" and in_patches(lx, ly, [(9, 6, 11, 8)]):
+            return shade(rust_md if ly == 6 else rust_dk, face_factor(fname))
+        # Gentle vertical gradient across broad calm panel
+        if ly == 0:
+            col = teal_lt
+        elif ly >= fh - 3:
+            col = teal_dk
+        else:
+            col = teal_md
+        return shade(col, face_factor(fname))
+
+    c.paint_box("lower_chassis", 0, 0, 14, 10, 12, paint_lower)
 
     # Dispense chute trim (0, 24) 10x4x1
     def paint_chute(fname, lx, ly, fw, fh):
         if fname == "front":
             if lx == 0 or lx == fw - 1 or ly == 0 or ly == fh - 1:
                 return pipe_dk
-            return dark_chute if ly > 1 else rgb(0x383E45)
-        return shade(pipe, face_factor(fname))
+            return rgb(0x3B4149) if ly == 1 else dark_chute
+        return calm_plate(pipe_lt, pipe_md, pipe_dk)(fname, lx, ly, fw, fh)
 
     c.paint_box("chute", 0, 24, 10, 4, 1, paint_chute)
 
-    # Jagged lower teeth (0, 32) 12x2x10 — alternating white metal fangs with transparent cutouts!
+    # Jagged lower teeth (0, 32) 12x2x10 — clean alternating white metal fangs with transparent cutouts
     def paint_lower_teeth(fname, lx, ly, fw, fh):
         if fname in ("top", "bottom"):
             return CLEAR
-        # Teeth point UP (so ly==1 is gum/base, ly==0 is pointed tip on even columns)
         if ly == 1:
-            return tooth_dk if lx % 2 == 0 else rgb(0x5A2328)
+            return tooth_dk if lx % 2 == 0 else gum_dk
         return tooth_lt if lx % 2 == 0 else CLEAR
 
     c.paint_box("lower_teeth", 0, 32, 12, 2, 10, paint_lower_teeth)
 
-    # Jagged upper teeth (0, 46) 12x2x10 — teeth point DOWN
+    # Jagged upper teeth (0, 46) 12x2x10 — teeth point down
     def paint_upper_teeth(fname, lx, ly, fw, fh):
         if fname in ("top", "bottom"):
             return CLEAR
         if ly == 0:
-            return tooth_dk if lx % 2 == 1 else rgb(0x5A2328)
+            return tooth_dk if lx % 2 == 1 else gum_dk
         return tooth_lt if lx % 2 == 1 else CLEAR
 
     c.paint_box("upper_teeth", 0, 46, 12, 2, 10, paint_upper_teeth)
 
-    # Mouth interior (46, 32) 10x6x8 — pitch dark maw with two menacing red triangular eyes on front!
+    # Mouth interior (46, 32) 10x6x8 — smooth pitch-dark maw with two crisp glowing crimson eyes on front
     def paint_mouth(fname, lx, ly, fw, fh):
         if fname == "front":
-            # Left eye (lx 2..3, ly 2..3) and right eye (lx 6..7, ly 2..3)
             if (lx in (2, 3) or lx in (6, 7)) and ly in (2, 3):
-                if (lx == 2 and ly == 2) or (lx == 7 and ly == 2):
-                    return red_core
                 if (lx == 3 and ly == 3) or (lx == 6 and ly == 3):
                     return red_bright
                 return red_core
-            return dark_cav
+            return dark_cav_hi if ly == 0 else dark_cav
         return dark_cav
 
     def paint_mouth_glow(fname, lx, ly, fw, fh):
@@ -338,11 +415,36 @@ def build_vending_mimic():
     c.paint_box("mouth_interior", 46, 32, 10, 6, 8, paint_mouth)
     e_glow.paint_box("mouth_eyes", 46, 32, 10, 6, 8, paint_mouth_glow, claim=False)
 
-    # Upper chassis (54, 0) 14x14x12 — retro teal housing with cream top accent & rust speckles
-    c.paint_box("upper_chassis", 54, 0, 14, 14, 12,
-                jappa_metal(teal, teal_dk, teal_lt, rng, [rust, rust_dk, teal_lt], 0.14))
+    # Upper chassis (54, 0) 14x14x12 — broad smooth retro pastel-teal housing with clean subtle trim
+    def paint_upper(fname, lx, ly, fw, fh):
+        if fname == "top":
+            # Subtle cream roof edge trim along very front of top face
+            if ly == fh - 1 and 1 <= lx <= fw - 2:
+                return cream_md
+            return shade(teal_lt, face_factor(fname))
+        if fname == "bottom":
+            return shade(teal_base, face_factor(fname))
+        # Subtle cream header stripe along top row of sides/front for retro arcade-vending charm
+        if ly == 1 and fname in ("left", "right"):
+            return shade(cream_md, face_factor(fname))
+        # One subtle cohesive smudge near lower rear corner of sides & back
+        if fname == "left" and in_patches(lx, ly, [(8, 11, 10, 12)]):
+            return shade(rust_md if ly == 11 else rust_dk, face_factor(fname))
+        if fname == "right" and in_patches(lx, ly, [(1, 11, 3, 12)]):
+            return shade(rust_md if ly == 11 else rust_dk, face_factor(fname))
+        if fname == "back" and in_patches(lx, ly, [(3, 10, 5, 11)]):
+            return shade(rust_md, face_factor(fname))
+        if ly == 0:
+            col = teal_lt
+        elif ly >= fh - 2:
+            col = teal_dk
+        else:
+            col = teal_md
+        return shade(col, face_factor(fname))
 
-    # Front bezel (84, 28) 12x12x1 — cream bezel, glowing glass snack window (lx 1..7, ly 1..10), coin slot & keypad (lx 9..10)
+    c.paint_box("upper_chassis", 54, 0, 14, 14, 12, paint_upper)
+
+    # Front bezel (84, 28) 12x12x1 — smooth cream bezel, bright glass snack window, coin slot & keypad
     snack_colors = {
         (2, 2): rgb(0xE3483B), (2, 3): rgb(0xC23228),  # red soda can
         (4, 2): rgb(0x3B8AE3), (4, 3): rgb(0x2866B8),  # blue soda can
@@ -358,16 +460,16 @@ def build_vending_mimic():
     def paint_bezel(fname, lx, ly, fw, fh):
         if fname != "front":
             return shade(cream_dk, face_factor(fname))
-        # Outer cream frame border
-        if lx == 0 or lx == fw - 1 or ly == 0 or ly == fh - 1:
-            return cream_lt if (lx == 0 or ly == 0) else cream_dk
+        if ly == 0:
+            return cream_lt
+        if ly == fh - 1 or lx == fw - 1:
+            return cream_dk
         # Glass snack display window (lx 1..7, ly 1..10)
         if 1 <= lx <= 7 and 1 <= ly <= 10:
             if ly in (4, 7, 10):
-                return rgb(0x6C8891)  # metal snack shelves
+                return rgb(0x648089)  # clean metal shelves
             if (lx, ly) in snack_colors:
                 return snack_colors[(lx, ly)]
-            # Glass highlight diagonal sheen
             if lx + ly in (3, 4):
                 return glass_lt
             return glass_bg
@@ -376,28 +478,28 @@ def build_vending_mimic():
             if ly in (2, 3):
                 return rgb(0x2D3238)  # coin slot
             if ly in (5, 6, 7):
-                return rgb(0xD6AC47) if (lx == 9 and ly == 6) else rgb(0x4A525C)  # keypad & emerald button
+                return rgb(0x4AD47A) if (lx == 9 and ly == 6) else rgb(0x4A525C)  # keypad & emerald push button
             if ly == 9:
                 return rgb(0x3B4047)  # coin return
-        return cream
+        return cream_md
 
     def paint_window_glow(fname, lx, ly, fw, fh):
         if fname == "front" and 1 <= lx <= 7 and 1 <= ly <= 10:
             if ly in (4, 7, 10):
-                return rgb(0x40555C)
+                return rgb(0x48626B)
             if (lx, ly) in snack_colors:
-                return shade(snack_colors[(lx, ly)], 0.85)
-            return rgb(0x88CFD8)
+                return snack_colors[(lx, ly)]
+            return rgb(0x8CD5DE)
         return None
 
     c.paint_box("bezel", 84, 28, 12, 12, 1, paint_bezel)
     w_glow.paint_box("bezel_glow", 84, 28, 12, 12, 1, paint_window_glow, claim=False)
 
-    # Stubby pipe legs & feet
-    pipe_paint = jappa_metal(pipe, pipe_dk, pipe_lt, rng, [rust_dk], 0.12)
+    # Stubby pipe legs & feet — smooth brushed metal, zero dots
+    pipe_paint = calm_plate(pipe_lt, pipe_md, pipe_dk)
     c.paint_box("pipe_horiz", 108, 0, 3, 2, 2, pipe_paint)
     c.paint_box("pipe_vert", 108, 6, 2, 6, 2, pipe_paint)
-    c.paint_box("foot", 108, 16, 4, 2, 5, jappa_metal(pipe_dk, rgb(0x32363B), pipe, rng))
+    c.paint_box("foot", 108, 16, 4, 2, 5, calm_plate(pipe_md, pipe_dk, rgb(0x4E545B)))
 
     c.save(os.path.join(ENT_DIR, "vending_mimic.png"))
     w_glow.save(os.path.join(ENT_DIR, "vending_mimic_window.png"))
@@ -407,32 +509,42 @@ def build_vending_mimic():
 
 # ============================================================================================================
 # 3. ROOMBA SWARM (64x64)
+# Smooth matte charcoal disc with crisp yellow/black hazard stripes & bright cyan/green LEDs.
 # ============================================================================================================
 def build_roomba():
-    rng = random.Random(303)
     c = Canvas(64, 64)
     e = Canvas(64, 64)
 
-    charcoal = rgb(0x42474F)
-    charcoal_lt = rgb(0x636A75)
-    charcoal_dk = rgb(0x272A30)
-    hazard_y = rgb(0xF0C02E)
-    hazard_dk = rgb(0xB88918)
-    hazard_blk = rgb(0x222428)
+    char_lt = rgb(0x525862)
+    char_md = rgb(0x424750)
+    char_dk = rgb(0x33373F)
+    hazard_y = rgb(0xF2C230)
+    hazard_dk = rgb(0xC2951D)
+    hazard_blk = rgb(0x23262C)
     led_cyan = rgb(0x4DF5FF)
     led_green = rgb(0x4BFF78)
-    brush_c = rgb(0x6E7682)
+    brush_c = rgb(0x6C7480)
 
-    # Main charcoal chassis (0, 0) 10x3x10
-    c.paint_box("roomba_core", 0, 0, 10, 3, 10, jappa_metal(charcoal, charcoal_dk, charcoal_lt, rng))
+    # Main charcoal chassis (0, 0) 10x3x10 — smooth matte charcoal disc
+    def paint_core(fname, lx, ly, fw, fh):
+        if fname == "top":
+            # Subtle molded inner ring on top deck
+            if lx in (1, fw - 2) and 1 <= ly <= fh - 2:
+                return char_dk
+            if ly in (1, fh - 2) and 1 <= lx <= fw - 2:
+                return char_dk
+            return char_lt if (lx == 0 or ly == 0) else char_md
+        return calm_plate(char_lt, char_md, char_dk)(fname, lx, ly, fw, fh)
 
-    # Hazard bumper helper: black & yellow diagonal stripes on side/front faces + cyan sensor dots on front
+    c.paint_box("roomba_core", 0, 0, 10, 3, 10, paint_core)
+
+    # Hazard bumpers — crisp 2px-band diagonal yellow/black hazard stripes + glowing cyan front sensors
     def paint_bumper(fname, lx, ly, fw, fh):
         if fname in ("top", "bottom"):
-            return shade(charcoal_dk if fname == "bottom" else charcoal, face_factor(fname))
+            return shade(char_dk if fname == "bottom" else char_md, face_factor(fname))
         if fname == "front" and ly == 0 and lx in (2, fw - 3):
             return led_cyan
-        if (lx + ly) % 2 == 0:
+        if ((lx + ly) // 2) % 2 == 0:
             return shade(hazard_y, face_factor(fname))
         return shade(hazard_blk, face_factor(fname))
 
@@ -443,24 +555,23 @@ def build_roomba():
 
     c.paint_box("bumper_fb", 0, 15, 8, 2, 12, paint_bumper)
     e.paint_box("bumper_fb_glow", 0, 15, 8, 2, 12, paint_bumper_glow, claim=False)
-
     c.paint_box("bumper_lr", 0, 31, 12, 2, 8, paint_bumper)
 
-    # Inset top lid (0, 43) 8x1x8 — glowing green + cyan status LEDs & ring!
+    # Inset top lid (0, 43) 8x1x8 — smooth charcoal deck + crisp green & cyan status LEDs
     def paint_lid(fname, lx, ly, fw, fh):
         if fname == "top":
-            # Outer brushed ring
-            if lx == 0 or ly == 0 or lx == fw - 1 or ly == fh - 1:
-                return charcoal_lt
-            # Subtle glowing cyan ring corners + bright green & cyan power buttons in center
-            if (lx == 2 and ly == 3) or (lx == 2 and ly == 4):
+            if lx == 0 or ly == 0:
+                return char_lt
+            if lx == fw - 1 or ly == fh - 1:
+                return char_dk
+            if lx == 2 and ly in (3, 4):
                 return led_green
-            if (lx == 5 and ly == 3) or (lx == 5 and ly == 4):
+            if lx == 5 and ly in (3, 4):
                 return led_cyan
-            if (lx in (1, 6) and ly in (1, 6)):
-                return blend(charcoal, led_cyan, 0.55)
-            return charcoal_dk if (lx == 3 or lx == 4) and ly in (2, 5) else charcoal
-        return shade(charcoal_dk, face_factor(fname))
+            if lx in (1, 6) and ly in (1, 6):
+                return blend(char_md, led_cyan, 0.50)
+            return char_md
+        return shade(char_dk, face_factor(fname))
 
     def paint_lid_glow(fname, lx, ly, fw, fh):
         if fname == "top":
@@ -469,13 +580,13 @@ def build_roomba():
             if lx == 5 and ly in (3, 4):
                 return led_cyan
             if lx in (1, 6) and ly in (1, 6):
-                return shade(led_cyan, 0.7)
+                return shade(led_cyan, 0.72)
         return None
 
     c.paint_box("lid", 0, 43, 8, 1, 8, paint_lid)
     e.paint_box("lid_glow", 0, 43, 8, 1, 8, paint_lid_glow, claim=False)
 
-    # Spinning bottom sweeper brushes
+    # Bottom sweeper brushes
     c.paint_box("brush_a", 44, 0, 4, 1, 1, lambda f, lx, ly, fw, fh: hazard_dk if lx in (0, fw - 1) else brush_c)
     c.paint_box("brush_b", 44, 4, 1, 1, 4, lambda f, lx, ly, fw, fh: hazard_dk if ly in (0, fh - 1) else brush_c)
 
@@ -486,47 +597,59 @@ def build_roomba():
 
 # ============================================================================================================
 # 4. DRONE HORNET (64x64) + HORNET BB (16x16)
+# Clean Minecraft-Bee-like crisp yellow & black stripes with smooth grey rotor arms & red camera eye.
 # ============================================================================================================
 def build_drone_hornet():
-    rng = random.Random(404)
     c = Canvas(64, 64)
     e = Canvas(64, 64)
 
-    yellow = rgb(0xF0BA28)
-    yellow_lt = rgb(0xFFE066)
-    yellow_dk = rgb(0xB88212)
-    black = rgb(0x282B30)
-    black_lt = rgb(0x434850)
-    black_dk = rgb(0x16181C)
-    brass = rgb(0xCC9535)
-    brass_lt = rgb(0xEBC05C)
-    brass_dk = rgb(0x7D5417)
-    rotor_blade = rgb(0xD8E0E8, 220)
-    rotor_tip = rgb(0xF4F8FC, 235)
+    yel_lt = rgb(0xFAD046)
+    yel_md = rgb(0xEDC02D)
+    yel_dk = rgb(0xD6A61F)
+
+    blk_lt = rgb(0x3A3E46)
+    blk_md = rgb(0x2B2E35)
+    blk_dk = rgb(0x1F2228)
+
+    arm_lt = rgb(0x6D7480)
+    arm_md = rgb(0x585E69)
+    arm_dk = rgb(0x434852)
+
+    brass_lt = rgb(0xE2B552)
+    brass_md = rgb(0xCCA03A)
+    brass_dk = rgb(0xA97F28)
+
+    rotor_blade = rgb(0xDCE4EC, 225)
+    rotor_tip = rgb(0xF4F8FC, 240)
     rotor_hub = rgb(0x4E545E)
     red_lens = rgb(0xFF2828)
-    red_glint = rgb(0xFFA090)
+    red_glint = rgb(0xFFA898)
 
-    # Hazard-striped hornet thorax (0, 0) 6x5x9
+    # Minecraft-Bee-style clean crisp yellow & black stripes (zero noise, zero black face boxes)
     def paint_striped(fname, lx, ly, fw, fh):
-        # Stripes run across Z (along length) -> on left/right faces lx is along Z; on top/bottom ly is along Z
         stripe_coord = lx if fname in ("left", "right") else (ly if fname in ("top", "bottom") else 0)
         is_black = (stripe_coord // 2) % 2 == 1 if fname in ("left", "right", "top", "bottom") else False
         if is_black:
-            base, dk, lt = black, black_dk, black_lt
+            lt, md, dk = blk_lt, blk_md, blk_dk
         else:
-            base, dk, lt = yellow, yellow_dk, yellow_lt
-        return jappa_metal(base, dk, lt, rng)(fname, lx, ly, fw, fh)
+            lt, md, dk = yel_lt, yel_md, yel_dk
+        if fname == "top":
+            col = lt
+        elif fname == "bottom":
+            col = dk
+        else:
+            col = lt if ly == 0 else (dk if ly == fh - 1 else md)
+        return shade(col, face_factor(fname))
 
     c.paint_box("thorax", 0, 0, 6, 5, 9, paint_striped)
     c.paint_box("abdomen", 0, 16, 4, 4, 6, paint_striped)
-    c.paint_box("stinger", 22, 16, 2, 2, 2, jappa_metal(black, black_dk, black_lt, rng))
+    c.paint_box("stinger", 22, 16, 2, 2, 2, calm_plate(blk_lt, blk_md, blk_dk))
 
-    # Yellow head (32, 0) 5x5x5 with dark visor bezel
+    # Yellow head (32, 0) 5x5x5 with clean dark visor recess on front
     def paint_head(fname, lx, ly, fw, fh):
         if fname == "front" and 1 <= lx <= 3 and 1 <= ly <= 3:
-            return black_dk
-        return jappa_metal(yellow, yellow_dk, yellow_lt, rng, [yellow_dk], 0.12)(fname, lx, ly, fw, fh)
+            return blk_dk
+        return calm_plate(yel_lt, yel_md, yel_dk)(fname, lx, ly, fw, fh)
 
     c.paint_box("head", 32, 0, 5, 5, 5, paint_head)
 
@@ -536,32 +659,30 @@ def build_drone_hornet():
             if lx == 1 and ly == 1:
                 return red_glint
             return red_lens
-        return shade(black, face_factor(fname))
+        return shade(blk_md, face_factor(fname))
 
     c.paint_box("camera_lens", 54, 0, 3, 3, 1, paint_lens)
     e.paint_box("camera_lens_glow", 54, 0, 3, 3, 1, lambda f, lx, ly, fw, fh: paint_lens(f, lx, ly, fw, fh) if f == "front" else None, claim=False)
 
     # Antennae (54, 6) 1x3x1
-    c.paint_box("antenna", 54, 6, 1, 3, 1, jappa_metal(black, black_dk, black_lt, rng))
+    c.paint_box("antenna", 54, 6, 1, 3, 1, calm_plate(blk_lt, blk_md, blk_dk))
 
     # Underslung brass BB blaster (32, 12) 2x2x6
     def paint_blaster(fname, lx, ly, fw, fh):
         if fname == "front":
-            return black_dk  # muzzle bore
+            return blk_dk
         if fname in ("left", "right") and lx < 2:
-            return shade(brass_lt, face_factor(fname))  # brass muzzle tip
-        return jappa_metal(brass, brass_dk, brass_lt, rng, [black_lt], 0.15)(fname, lx, ly, fw, fh)
+            return shade(brass_lt, face_factor(fname))
+        return calm_plate(brass_lt, brass_md, brass_dk)(fname, lx, ly, fw, fh)
 
     c.paint_box("blaster", 32, 12, 2, 2, 6, paint_blaster)
 
-    # Tucked mechanical legs (50, 12) 1x3x1
-    c.paint_box("mini_leg", 50, 12, 1, 3, 1, jappa_metal(black_lt, black_dk, rgb(0x69707A), rng))
+    # Smooth grey tucked mechanical legs & outrigger rotor arms + clean brass hubs
+    c.paint_box("mini_leg", 50, 12, 1, 3, 1, calm_plate(arm_lt, arm_md, arm_dk))
+    c.paint_box("arm_boom", 0, 28, 7, 1, 1, calm_plate(arm_lt, arm_md, arm_dk))
+    c.paint_box("rotor_hub", 18, 28, 2, 2, 2, calm_plate(brass_lt, brass_md, brass_dk))
 
-    # Outrigger arms (0, 28) 7x1x1 & brass rotor hubs (18, 28) 2x2x2
-    c.paint_box("arm_boom", 0, 28, 7, 1, 1, jappa_metal(black_lt, black_dk, rgb(0x707782), rng))
-    c.paint_box("rotor_hub", 18, 28, 2, 2, 2, jappa_metal(brass, brass_dk, yellow_lt, rng))
-
-    # Spinning propeller blades (0, 34) 7x1x1 and (0, 38) 1x1x7 — bright grey/white striped blur
+    # Crisp propeller blades (0, 34) 7x1x1 and (0, 38) 1x1x7
     def paint_blade(fname, lx, ly, fw, fh):
         edge = (lx in (0, fw - 1) if fw >= fh else ly in (0, fh - 1))
         center = (lx == fw // 2 and ly == fh // 2)
@@ -595,7 +716,7 @@ def build_drone_hornet():
 
 
 # ============================================================================================================
-# 5. SPAWN EGGS (16x16 Mojang Jappa pixel art)
+# 5. SPAWN EGGS (16x16 Mojang Jappa pixel art — deterministic, zero randomness)
 # ============================================================================================================
 EGG_MASK = [
     "................",
@@ -617,18 +738,16 @@ EGG_MASK = [
 ]
 
 
-def paint_spawn_egg(filename, base_hex, spot_hex, eye_hex, seed):
-    rng = random.Random(seed)
+def paint_spawn_egg(filename, base_hex, spot_hex, eye_hex):
     c = Canvas(16, 16)
     base = rgb(base_hex)
-    base_lt = shade(base, 1.24)
-    base_dk = shade(base, 0.72)
-    outline = shade(base, 0.42)
+    base_lt = shade(base, 1.18)
+    base_dk = shade(base, 0.78)
+    outline = shade(base, 0.44)
     spot = rgb(spot_hex)
-    spot_dk = shade(spot, 0.76)
+    spot_dk = shade(spot, 0.80)
     eye = rgb(eye_hex)
 
-    # Interior fill
     for y in range(16):
         row = EGG_MASK[y]
         xs = [x for x, ch in enumerate(row) if ch == "o"]
@@ -639,7 +758,6 @@ def paint_spawn_egg(filename, base_hex, spot_hex, eye_hex, seed):
             if row[x] == "o":
                 c.set(x, y, outline)
             else:
-                # 3D Jappa egg lighting: highlight upper-left, shadow lower-right
                 nx = (x - 7.5) / 5.5
                 ny = (y - 7.5) / 6.5
                 lit = -0.55 * nx - 0.65 * ny
@@ -651,15 +769,13 @@ def paint_spawn_egg(filename, base_hex, spot_hex, eye_hex, seed):
                     col = base
                 c.set(x, y, col)
 
-    # Organic Jappa spots
     spots = [(5, 5), (10, 6), (6, 10), (11, 10), (8, 12), (4, 8)]
     for sx, sy in spots:
         if c.get(sx, sy)[3] > 0 and c.get(sx, sy) != outline:
             c.set(sx, sy, spot if sy < 10 else spot_dk)
-            if rng.random() < 0.7 and c.get(sx + 1, sy) != outline:
+            if c.get(sx + 1, sy)[3] > 0 and c.get(sx + 1, sy) != outline:
                 c.set(sx + 1, sy, spot_dk)
 
-    # Signature glowing eye/LED pips on egg front
     c.set(6, 7, eye)
     c.set(9, 7, eye)
 
@@ -693,12 +809,12 @@ def main():
     c3, _ = build_roomba()
     c4, _ = build_drone_hornet()
 
-    e1 = paint_spawn_egg("rust_crawler_spawn_egg.png", 0x5B9B82, 0x9E5532, 0xFFAE2B, 11)
-    e2 = paint_spawn_egg("vending_mimic_spawn_egg.png", 0x528E88, 0xE6DFC5, 0xFF2B2B, 22)
-    e3 = paint_spawn_egg("roomba_spawn_egg.png", 0x42474F, 0xF0C02E, 0x4DF5FF, 33)
-    e4 = paint_spawn_egg("drone_hornet_spawn_egg.png", 0xF0BA28, 0x282B30, 0xFF2828, 44)
+    e1 = paint_spawn_egg("rust_crawler_spawn_egg.png", 0x5B9781, 0x9E5A36, 0xFFAE2B)
+    e2 = paint_spawn_egg("vending_mimic_spawn_egg.png", 0x52918A, 0xE6DFC7, 0xFF2B2B)
+    e3 = paint_spawn_egg("roomba_spawn_egg.png", 0x424750, 0xF2C230, 0x4DF5FF)
+    e4 = paint_spawn_egg("drone_hornet_spawn_egg.png", 0xEDC02D, 0x2B2E35, 0xFF2828)
 
-    print("Generated all 4 Rogue Machine entity textures, glow layers, Hornet BB sprite, and 4 spawn eggs successfully!")
+    print("Generated all 4 calm Mojang Jappa Rogue Machine entity textures (Vending Mimic 128x128), glow layers, Hornet BB sprite, and 4 spawn eggs!")
 
     if "--preview" in sys.argv:
         idx = sys.argv.index("--preview")
