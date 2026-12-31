@@ -3581,5 +3581,13 @@
   "tooltip.tomyen.overlord_optic_trophy.lore": "The smoking crimson targeting optic ripped from the Skullcrane Overlord.",
   "tooltip.tomyen.overlord_optic_trophy.mount": "Mount on a Boss Trophy Stand to display your triumph.",
   "advancements.tomyen.bosses.slay_skullcrane_overlord.title": "Signal Terminated",
-  "advancements.tomyen.bosses.slay_skullcrane_overlord.description": "Defeat the Skullcrane Overlord and claim its Crimson Optic"
+  "advancements.tomyen.bosses.slay_skullcrane_overlord.description": "Defeat the Skullcrane Overlord and claim its Crimson Optic",
+  "entity.tomyen.dread_catfish_matriarch": "Dread Catfish Matriarch",
+  "entity.tomyen.abyssal_brine": "Abyssal Brine",
+  "item.tomyen.matriarch_lantern_trophy": "Matriarch's Abyssal Lure",
+  "tooltip.tomyen.matriarch_lantern_trophy": "The severed angler-lure of the Dread Catfish Matriarch; its cold cyan flame never fades.",
+  "tooltip.tomyen.matriarch_lantern_trophy.mount": "Mounts on a Boss Trophy Stand to display your victory.",
+  "item.tomyen.dread_catfish_matriarch_spawn_egg": "Dread Catfish Matriarch Spawn Egg",
+  "advancements.tomyen.bosses.slay_dread_catfish_matriarch.title": "Queen of the Murky Deep",
+  "advancements.tomyen.bosses.slay_dread_catfish_matriarch.description": "Slay the Dread Catfish Matriarch and claim her Abyssal Lure"
 }
