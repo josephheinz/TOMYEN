@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "minecraft:blue_ice",
+    "C": "tomyen:empty_canister",
+    "F": "tomyen:froststeel_ingot",
+    "P": "minecraft:copper_ingot",
+    "T": "tomyen:tech_scrap"
+  },
+  "pattern": [
+    "BCB",
+    "FPF",
+    " FT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:cryo_foam_cannon"
+  }
+}

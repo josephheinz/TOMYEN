@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "minecraft:copper_ingot",
+    "C": "minecraft:iron_chain",
+    "I": "minecraft:iron_block",
+    "P": "tomyen:steel_plate",
+    "S": "tomyen:spring",
+    "W": "minecraft:oak_planks"
+  },
+  "pattern": [
+    "ICI",
+    "BSW",
+    " PW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:anchor_cannon"
+  }
+}

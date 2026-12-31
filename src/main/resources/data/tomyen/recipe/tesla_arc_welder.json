@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "L": "minecraft:lightning_rod",
+    "P": "tomyen:computer_chip",
+    "Q": "tomyen:copper_coil",
+    "R": "minecraft:redstone_block",
+    "T": "tomyen:tech_scrap"
+  },
+  "pattern": [
+    "LQQ",
+    "CRP",
+    " TC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:tesla_arc_welder"
+  }
+}
