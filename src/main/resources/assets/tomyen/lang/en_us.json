@@ -3589,5 +3589,13 @@
   "tooltip.tomyen.matriarch_lantern_trophy.mount": "Mounts on a Boss Trophy Stand to display your victory.",
   "item.tomyen.dread_catfish_matriarch_spawn_egg": "Dread Catfish Matriarch Spawn Egg",
   "advancements.tomyen.bosses.slay_dread_catfish_matriarch.title": "Queen of the Murky Deep",
-  "advancements.tomyen.bosses.slay_dread_catfish_matriarch.description": "Slay the Dread Catfish Matriarch and claim her Abyssal Lure"
+  "advancements.tomyen.bosses.slay_dread_catfish_matriarch.description": "Slay the Dread Catfish Matriarch and claim her Abyssal Lure",
+  "entity.tomyen.scrap_king": "The Scrap King",
+  "entity.tomyen.scrap_cinder": "Scrap Cinder",
+  "item.tomyen.scrap_king_crown_trophy": "Scrap King's Gear Crown",
+  "item.tomyen.scrap_king_spawn_egg": "Scrap King Spawn Egg",
+  "tooltip.tomyen.scrap_king_crown_trophy.lore": "Jagged brass-and-wrench crown pried off the junkyard's iron monarch.",
+  "tooltip.tomyen.scrap_king_crown_trophy.mount": "Boss Trophy — Mount on a Boss Trophy Stand to display your victory!",
+  "advancements.tomyen.bosses.slay_scrap_king.title": "Rust to Rust",
+  "advancements.tomyen.bosses.slay_scrap_king.description": "Defeat The Scrap King and claim its jagged Gear Crown"
 }

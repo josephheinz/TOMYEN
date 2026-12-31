@@ -194,6 +194,7 @@ public class MyMod implements ModInitializer {
 		com.jheinz.tomyen.boss.slag.SlagColossusBoss.initialize();
 		com.jheinz.tomyen.boss.overlord.OverlordBoss.initialize();
 		com.jheinz.tomyen.boss.matriarch.MatriarchBoss.initialize();
+		com.jheinz.tomyen.boss.scrap.ScrapKingBoss.initialize();
 		linkBlockItems();
 	}
 

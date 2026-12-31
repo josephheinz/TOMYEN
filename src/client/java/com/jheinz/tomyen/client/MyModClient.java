@@ -238,5 +238,6 @@ public class MyModClient implements ClientModInitializer {
 		com.jheinz.tomyen.client.boss.slag.SlagColossusBossClient.initialize();
 		com.jheinz.tomyen.client.boss.overlord.OverlordBossClient.initialize();
 		com.jheinz.tomyen.client.boss.matriarch.MatriarchBossClient.initialize();
+		com.jheinz.tomyen.client.boss.scrap.ScrapKingBossClient.initialize();
 	}
 }
