@@ -1,0 +1,15 @@
+{
+    "type":  "minecraft:crafting_shapeless",
+    "category":  "equipment",
+    "ingredients":  [
+                        "tomyen:bloodmoon_fang",
+                        "tomyen:apothecary_vial_chain",
+                        "tomyen:cursed_brass_medallion",
+                        "tomyen:soul_charge",
+                        "minecraft:gold_block"
+                    ],
+    "result":  {
+                   "count":  1,
+                   "id":  "tomyen:sanguine_reliquary"
+               }
+}

@@ -1,0 +1,15 @@
+{
+    "type":  "minecraft:crafting_shapeless",
+    "category":  "equipment",
+    "ingredients":  [
+                        "tomyen:high_roller_signet",
+                        "tomyen:miner_vein_ring",
+                        "tomyen:tax_collector_signet",
+                        "tomyen:star_crystal_shard",
+                        "minecraft:emerald_block"
+                    ],
+    "result":  {
+                   "count":  1,
+                   "id":  "tomyen:jackpot_prospector_ring"
+               }
+}

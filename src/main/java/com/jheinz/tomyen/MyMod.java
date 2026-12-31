@@ -182,6 +182,7 @@ public class MyMod implements ModInitializer {
 		com.jheinz.tomyen.datacenter.DataCenters.initialize();
 		com.jheinz.tomyen.casino.Casinos.initialize();
 		com.jheinz.tomyen.arsenal.heavy.HeavyWeapons.initialize();
+		com.jheinz.tomyen.equipment.Equipment.initialize();
 		linkBlockItems();
 	}
 

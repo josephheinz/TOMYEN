@@ -1,0 +1,17 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "category":  "equipment",
+    "pattern":  [
+                    "GRG",
+                    "G G",
+                    "GGG"
+                ],
+    "key":  {
+                "R":  "minecraft:blaze_powder",
+                "G":  "minecraft:glass"
+            },
+    "result":  {
+                   "count":  1,
+                   "id":  "tomyen:glass_jaw_ring"
+               }
+}

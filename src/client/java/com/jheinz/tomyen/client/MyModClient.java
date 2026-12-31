@@ -227,5 +227,6 @@ public class MyModClient implements ClientModInitializer {
 		com.jheinz.tomyen.client.datacenter.DataCenterClient.initialize();
 		com.jheinz.tomyen.client.casino.CasinoClient.initialize();
 		com.jheinz.tomyen.client.arsenal.heavy.HeavyWeaponsClient.initialize();
+		com.jheinz.tomyen.client.equipment.EquipmentClient.initialize();
 	}
 }

@@ -1,0 +1,16 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "category":  "equipment",
+    "pattern":  [
+                    "TTT",
+                    "T T",
+                    "TTT"
+                ],
+    "key":  {
+                "T":  "tomyen:tungsten_ingot"
+            },
+    "result":  {
+                   "count":  1,
+                   "id":  "tomyen:bunker_ring"
+               }
+}

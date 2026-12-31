@@ -1,0 +1,17 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "category":  "equipment",
+    "pattern":  [
+                    " I ",
+                    "I I",
+                    " F "
+                ],
+    "key":  {
+                "F":  "minecraft:fermented_spider_eye",
+                "I":  "tomyen:silver_ingot"
+            },
+    "result":  {
+                   "count":  1,
+                   "id":  "tomyen:bloodmoon_fang"
+               }
+}
