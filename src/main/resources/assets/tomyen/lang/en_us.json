@@ -3479,5 +3479,13 @@
   "advancements.tomyen.arsenal.trick_weapons.title": "Trick of the Trade",
   "advancements.tomyen.arsenal.trick_weapons.description": "Craft any of the 7 Trick & Transforming Weapons",
   "advancements.tomyen.arsenal.trick_master.title": "Grand Artificer of Tricks",
-  "advancements.tomyen.arsenal.trick_master.description": "Collect all 7 Trick & Transforming Weapons"
+  "advancements.tomyen.arsenal.trick_master.description": "Collect all 7 Trick & Transforming Weapons",
+  "entity.tomyen.skullcrane_overlord": "Skullcrane Overlord",
+  "entity.tomyen.overlord_laser_bolt": "Overlord Laser Bolt",
+  "item.tomyen.overlord_optic_trophy": "Overlord's Crimson Optic",
+  "item.tomyen.skullcrane_overlord_spawn_egg": "Skullcrane Overlord Spawn Egg",
+  "tooltip.tomyen.overlord_optic_trophy.lore": "The smoking crimson targeting optic ripped from the Skullcrane Overlord.",
+  "tooltip.tomyen.overlord_optic_trophy.mount": "Mount on a Boss Trophy Stand to display your triumph.",
+  "advancements.tomyen.bosses.slay_skullcrane_overlord.title": "Signal Terminated",
+  "advancements.tomyen.bosses.slay_skullcrane_overlord.description": "Defeat the Skullcrane Overlord and claim its Crimson Optic"
 }
