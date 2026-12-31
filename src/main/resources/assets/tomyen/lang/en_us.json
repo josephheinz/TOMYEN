@@ -3479,5 +3479,13 @@
   "advancements.tomyen.arsenal.trick_weapons.title": "Trick of the Trade",
   "advancements.tomyen.arsenal.trick_weapons.description": "Craft any of the 7 Trick & Transforming Weapons",
   "advancements.tomyen.arsenal.trick_master.title": "Grand Artificer of Tricks",
-  "advancements.tomyen.arsenal.trick_master.description": "Collect all 7 Trick & Transforming Weapons"
+  "advancements.tomyen.arsenal.trick_master.description": "Collect all 7 Trick & Transforming Weapons",
+  "entity.tomyen.slag_colossus": "The Slag Colossus",
+  "entity.tomyen.slag_oil_glob": "Burning Crude-Oil Glob",
+  "item.tomyen.slag_colossus_core_trophy": "Molten Slag Heart",
+  "item.tomyen.slag_colossus_spawn_egg": "Slag Colossus Spawn Egg",
+  "tooltip.tomyen.slag_colossus_core_trophy.lore": "Still radiates deep-cavern volcanic heat from the fallen Slag Colossus.",
+  "tooltip.tomyen.slag_colossus_core_trophy.mount": "Boss Trophy: Mount on a Boss Trophy Stand to display your victory!",
+  "advancements.tomyen.bosses.slay_slag_colossus.title": "Breaker of the Shale Vein",
+  "advancements.tomyen.bosses.slay_slag_colossus.description": "Defeat The Slag Colossus in the deep caverns"
 }
