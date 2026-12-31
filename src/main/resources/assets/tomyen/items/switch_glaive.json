@@ -4,12 +4,46 @@
     "property": "minecraft:has_component",
     "component": "tomyen:glaive_mode",
     "on_true": {
-      "type": "minecraft:model",
-      "model": "tomyen:item/switch_glaive_glaive"
+      "type": "minecraft:select",
+      "property": "minecraft:display_context",
+      "cases": [
+        {
+          "when": [
+            "gui",
+            "ground",
+            "fixed"
+          ],
+          "model": {
+            "type": "minecraft:model",
+            "model": "tomyen:item/switch_glaive_glaive_gui"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "tomyen:item/switch_glaive_glaive"
+      }
     },
     "on_false": {
-      "type": "minecraft:model",
-      "model": "tomyen:item/switch_glaive_sabre"
+      "type": "minecraft:select",
+      "property": "minecraft:display_context",
+      "cases": [
+        {
+          "when": [
+            "gui",
+            "ground",
+            "fixed"
+          ],
+          "model": {
+            "type": "minecraft:model",
+            "model": "tomyen:item/switch_glaive_sabre_gui"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "tomyen:item/switch_glaive_sabre"
+      }
     }
   }
 }

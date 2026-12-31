@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "tomyen:item/dual_mode_hook_shooter_grapple_gui"
+  }
+}
