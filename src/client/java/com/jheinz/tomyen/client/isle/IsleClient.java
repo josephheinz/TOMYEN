@@ -14,8 +14,8 @@ import com.jheinz.tomyen.isle.Isle;
 import com.jheinz.tomyen.isle.shade.IsleShades;
 
 /**
- * The Isle of the Damned on the client: the Revenant's renderer, the gravestone's carved name and the HUD hint; and
- * (pass 2) the shades', the soul wisps' and the Soul Tide's fog, motes and HUD line.
+ * The Isle of the Damned on the client: the Revenant's volumetric Ghost Shader renderer, the gravestone's carved name
+ * and HUD hint; and the Shades', Soul Wisps', rising soul-rim particles, and Soul Tide fog/HUD.
  */
 public final class IsleClient {
 	private IsleClient() {
@@ -23,6 +23,8 @@ public final class IsleClient {
 
 	public static void initialize() {
 		EntityRendererRegistry.register(Isle.REVENANT, RevenantRenderer::new);
+		ModelLayerRegistry.registerModelLayer(RevenantRenderer.RIM, () -> RevenantRenderer.createRim(false));
+		ModelLayerRegistry.registerModelLayer(RevenantRenderer.RIM_SLIM, () -> RevenantRenderer.createRim(true));
 		ModelLayerRegistry.registerModelLayer(RevenantRenderer.AURA, () -> RevenantRenderer.createAura(false));
 		ModelLayerRegistry.registerModelLayer(RevenantRenderer.AURA_SLIM, () -> RevenantRenderer.createAura(true));
 		BlockEntityRendererRegistry.register(Isle.GRAVESTONE_ENTITY, GravestoneRenderer::new);
@@ -30,5 +32,6 @@ public final class IsleClient {
 		EntityRendererRegistry.register(IsleShades.SHADE, ShadeRenderer::new);
 		EntityRendererRegistry.register(IsleShades.SOUL_WISP_ENTITY, SoulWispRenderer::new);
 		SoulTideClient.initialize();
+		IsleGhostShader.initialize();
 	}
 }

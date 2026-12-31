@@ -25,6 +25,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.UvMapping;
 import net.minecraft.client.resources.model.geometry.ItemQuads;
 import net.minecraft.network.chat.Component;
@@ -36,34 +37,31 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import com.jheinz.tomyen.client.isle.IsleGhostShader;
 import com.jheinz.tomyen.client.isle.mixin.RenderSetupAccessor;
 import com.jheinz.tomyen.client.isle.mixin.RenderTypeAccessor;
 
 /**
- * Stands between a mob's own renderer and the real collector while it draws a shade, and turns everything it submits
- * into a ghost of itself:
- *
- * <ul>
- * <li>each model part's solid or cut-out render type becomes the translucent one for the same texture (culled if the
- * original was), its colour multiplied by the shade's tint and alpha, and its light raised to a faint glow;
- * <li>layers that already blend (eyes, glows, swirls) keep their own render type and just take the tint;
- * <li>held items are drawn as they are (the one solid thing about a shade is what it carried);
- * <li>shadows, fire, name tags, leashes, text and blocks (an enderman's, a snow golem's pumpkin) are dropped.
- * </ul>
- *
- * The texture behind a render type is looked up once and remembered (a render type with none is dropped rather than
- * drawn solid).
+ * Volumetric MC 26.3 Isle Ghost Shader collector that transforms ANY mob's (or armor layer's) submitted geometry into:
+ * <ol>
+ *   <li><b>Smoky dark-teal spectral core</b> ({@code entityTranslucent} / {@code entityTranslucentCull}) with animated vertical shimmer alpha;</li>
+ *   <li><b>Inflated ({@code 1.045x}) glowing cyan-aqua Fresnel-rim aura</b> ({@link RenderTypes#energySwirl} with {@code ghost_rim.png});</li>
+ *   <li><b>Rising vertical spectral shimmer veil</b> ({@link RenderTypes#breezeWind} with {@code ghost_shimmer.png});</li>
+ *   <li><b>Full-bright emissive glowing cyan eyes</b> for any existing blending/eye layers on the mob!</li>
+ * </ol>
  */
-final class GhostSubmitCollector implements SubmitNodeCollector {
-	private static final int MIN_BLOCK_LIGHT = 9;
+public final class GhostSubmitCollector implements SubmitNodeCollector {
+	private static final int MIN_BLOCK_LIGHT = 11;
+	private static final int EYE_GLOW_TINT = 0xFFCCF9FF;
 	private static final Map<RenderType, Optional<RenderType>> GHOSTS = new IdentityHashMap<>();
 
 	private final SubmitNodeCollector delegate;
 	private final Ordered ordered;
 
-	GhostSubmitCollector(SubmitNodeCollector delegate, int tint) {
+	public GhostSubmitCollector(SubmitNodeCollector delegate, int bodyTint, int rimTint, int shimmerTint,
+			float ageInTicks, int entitySeed) {
 		this.delegate = delegate;
-		this.ordered = new Ordered(delegate, tint);
+		this.ordered = new Ordered(delegate, delegate, bodyTint, rimTint, shimmerTint, ageInTicks, entitySeed);
 	}
 
 	/** The see-through version of a render type, or empty if it can't be drawn as a ghost. */
@@ -102,10 +100,9 @@ final class GhostSubmitCollector implements SubmitNodeCollector {
 
 	@Override
 	public OrderedSubmitNodeCollector order(int order) {
-		return new Ordered(delegate.order(order), ordered.tint);
+		return new Ordered(delegate, delegate.order(order), ordered.bodyTint, ordered.rimTint,
+				ordered.shimmerTint, ordered.ageInTicks, ordered.entitySeed);
 	}
-
-	// --- Everything else goes through the ordered wrapper -------------------------------------------------------------
 
 	@Override
 	public void submitShadow(PoseStack poseStack, float radius, List<EntityRenderState.ShadowPiece> pieces) {
@@ -182,14 +179,24 @@ final class GhostSubmitCollector implements SubmitNodeCollector {
 	public void submitGizmoPrimitives(DrawableGizmoPrimitives.Group group, CameraRenderState camera, boolean onTop) {
 	}
 
-	/** The wrapper for one order of the collector (the plain collector is order 0). */
 	private static final class Ordered implements OrderedSubmitNodeCollector {
+		private final SubmitNodeCollector root;
 		private final OrderedSubmitNodeCollector delegate;
-		private final int tint;
+		private final int bodyTint;
+		private final int rimTint;
+		private final int shimmerTint;
+		private final float ageInTicks;
+		private final int entitySeed;
 
-		Ordered(OrderedSubmitNodeCollector delegate, int tint) {
+		Ordered(SubmitNodeCollector root, OrderedSubmitNodeCollector delegate, int bodyTint, int rimTint,
+				int shimmerTint, float ageInTicks, int entitySeed) {
+			this.root = root;
 			this.delegate = delegate;
-			this.tint = tint;
+			this.bodyTint = bodyTint;
+			this.rimTint = rimTint;
+			this.shimmerTint = shimmerTint;
+			this.ageInTicks = ageInTicks;
+			this.entitySeed = entitySeed;
 		}
 
 		private static int glow(int lightCoords) {
@@ -199,17 +206,56 @@ final class GhostSubmitCollector implements SubmitNodeCollector {
 		@Override
 		public <S> void submitModel(Model<? super S> model, S state, PoseStack poseStack, RenderType renderType, int lightCoords, int overlayCoords,
 				int tintedColor, @Nullable UvMapping uvMapping, int outlineColor) {
+			if (renderType.isOutline()) {
+				delegate.submitModel(model, state, poseStack, renderType, lightCoords, overlayCoords, tintedColor, uvMapping, outlineColor);
+				return;
+			}
+			// Existing eye / emissive / blending layers: boost to crisp full-bright ghostly cyan!
+			if (renderType.hasBlending()) {
+				int eyeColor = ARGB.multiply(tintedColor, EYE_GLOW_TINT);
+				delegate.submitModel(model, state, poseStack, renderType, LightCoordsUtil.FULL_BRIGHT, overlayCoords,
+						eyeColor, uvMapping, outlineColor);
+				return;
+			}
+
 			Optional<RenderType> ghost = ghost(renderType);
-			if (ghost.isPresent()) {
-				int color = renderType.isOutline() ? tintedColor : ARGB.multiply(tintedColor, tint);
-				delegate.submitModel(model, state, poseStack, ghost.get(), glow(lightCoords), overlayCoords, color, uvMapping, outlineColor);
+			if (ghost.isEmpty()) {
+				return;
+			}
+
+			// Pass 1: Smoky dark-teal translucent spectral core
+			int coreColor = ARGB.multiply(tintedColor, bodyTint);
+			delegate.submitModel(model, state, poseStack, ghost.get(), glow(lightCoords), overlayCoords,
+					coreColor, uvMapping, outlineColor);
+
+			// Pass 2: Inflated (1.045x) glowing cyan-aqua Fresnel-rim aura shell (additive energySwirl)
+			if (ARGB.alpha(rimTint) > 0 && ((rimTint & 0x00FFFFFF) != 0)) {
+				poseStack.pushPose();
+				// Scale around approximate model torso height (y = 0.75 in inverted entity model space) so feet stay anchored!
+				poseStack.translate(0.0f, 0.75f, 0.0f);
+				poseStack.scale(IsleGhostShader.RIM_INFLATE_SCALE, IsleGhostShader.RIM_INFLATE_SCALE, IsleGhostShader.RIM_INFLATE_SCALE);
+				poseStack.translate(0.0f, -0.75f, 0.0f);
+				root.order(1).submitModel(model, state, poseStack, IsleGhostShader.rimRenderType(ageInTicks, entitySeed),
+						LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, rimTint, uvMapping, outlineColor);
+				poseStack.popPose();
+			}
+
+			// Pass 3: Gentle rising vertical spectral shimmer veil
+			if (ARGB.alpha(shimmerTint) > 4) {
+				poseStack.pushPose();
+				poseStack.translate(0.0f, 0.75f, 0.0f);
+				poseStack.scale(IsleGhostShader.SHIMMER_INFLATE_SCALE, IsleGhostShader.SHIMMER_INFLATE_SCALE, IsleGhostShader.SHIMMER_INFLATE_SCALE);
+				poseStack.translate(0.0f, -0.75f, 0.0f);
+				root.order(2).submitModel(model, state, poseStack, IsleGhostShader.shimmerRenderType(ageInTicks, entitySeed),
+						LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, shimmerTint, uvMapping, outlineColor);
+				poseStack.popPose();
 			}
 		}
 
 		@Override
 		public void submitItem(PoseStack poseStack, ItemDisplayContext displayContext, int lightCoords, int overlayCoords, int outlineColor,
 				int[] tintLayers, ItemQuads quads, ItemStackRenderState.FoilType foilType) {
-			delegate.submitItem(poseStack, displayContext, glow(lightCoords), overlayCoords, outlineColor, tintLayers, quads, foilType);
+			delegate.submitItem(poseStack, displayContext, LightCoordsUtil.FULL_BRIGHT, overlayCoords, outlineColor, tintLayers, quads, foilType);
 		}
 
 		@Override

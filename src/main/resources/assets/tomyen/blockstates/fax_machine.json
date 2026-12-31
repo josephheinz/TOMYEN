@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,transmitting=false": { "model": "tomyen:block/fax_machine" },
+    "facing=north,transmitting=true":  { "model": "tomyen:block/fax_machine_transmitting" },
+    "facing=east,transmitting=false":  { "model": "tomyen:block/fax_machine", "y": 90 },
+    "facing=east,transmitting=true":   { "model": "tomyen:block/fax_machine_transmitting", "y": 90 },
+    "facing=south,transmitting=false": { "model": "tomyen:block/fax_machine", "y": 180 },
+    "facing=south,transmitting=true":  { "model": "tomyen:block/fax_machine_transmitting", "y": 180 },
+    "facing=west,transmitting=false":  { "model": "tomyen:block/fax_machine", "y": 270 },
+    "facing=west,transmitting=true":   { "model": "tomyen:block/fax_machine_transmitting", "y": 270 }
+  }
+}

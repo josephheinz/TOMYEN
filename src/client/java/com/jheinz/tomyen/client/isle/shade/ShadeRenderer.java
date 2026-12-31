@@ -23,26 +23,30 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
 import com.jheinz.tomyen.MyMod;
+import com.jheinz.tomyen.client.isle.IsleGhostShader;
 import com.jheinz.tomyen.isle.shade.Shade;
 
 /**
- * Draws a shade as the mob it was, with that mob's own renderer: a client-only "puppet" of the mob's type (never added
- * to the world) stands in for it, posed every frame from the shade (position, turn, head, walk cycle, hurt flash,
- * dying fall, gear and aggression), and is drawn through a {@link GhostSubmitCollector} that turns it see-through,
- * tinted and faintly glowing. So any mob, the mod's and other mods' included, comes back looking like itself.
- *
- * <p>The tint says what it is: tide shades a pale sea-green and faint; echoes the Revenant's cold blue, colder and
- * darker the deeper, more solid the fresher their record; a boss's shade violet and the most solid; a pet's a warm,
- * pale gold. Each bobs a little, flickers, and rises out of the ground as it forms.
- *
- * <p>A type whose renderer can't draw a puppet (it throws) is remembered and drawn as a wisp of soul fire instead, the
- * size of its hitbox, its name over it.
+ * Draws an Isle Shade as the mob it was, passed through the volumetric Isle Ghost Shader ({@link GhostSubmitCollector}):
+ * smoky dark-teal translucent spectral core + {@code 1.045x} glowing cyan-aqua Fresnel rim + rising vertical spectral shimmer!
  */
 public class ShadeRenderer extends EntityRenderer<Shade, ShadeRenderState> {
-	private static final float[][] ECHO_TINT = {{0.62f, 0.8f, 0.96f}, {0.52f, 0.74f, 0.88f}, {0.46f, 0.52f, 0.92f}};
-	private static final float[] TIDE_TINT = {0.55f, 0.9f, 0.84f};
-	private static final float[] BOSS_TINT = {0.8f, 0.6f, 1.0f};
-	private static final float[] PET_TINT = {1.0f, 0.93f, 0.74f};
+	/** Smoky dark-teal spectral core tints per kind/depth. */
+	private static final float[][] ECHO_TINT = {
+			{0.28f, 0.62f, 0.72f},
+			{0.22f, 0.54f, 0.68f},
+			{0.20f, 0.40f, 0.68f}
+	};
+	private static final float[] TIDE_TINT = {0.24f, 0.66f, 0.68f};
+	private static final float[] BOSS_TINT = {0.42f, 0.34f, 0.72f};
+	private static final float[] PET_TINT  = {0.68f, 0.72f, 0.56f};
+
+	/** Bright glowing Fresnel-rim edge tints per kind. */
+	private static final float[] ECHO_RIM  = {0.40f, 0.96f, 1.00f};
+	private static final float[] TIDE_RIM  = {0.38f, 1.00f, 0.92f};
+	private static final float[] BOSS_RIM  = {0.72f, 0.58f, 1.00f};
+	private static final float[] PET_RIM   = {1.00f, 0.92f, 0.64f};
+
 	private static final EquipmentSlot[] SLOTS = {EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND, EquipmentSlot.HEAD, EquipmentSlot.CHEST,
 			EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
@@ -73,11 +77,12 @@ public class ShadeRenderer extends EntityRenderer<Shade, ShadeRenderState> {
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	public void extractRenderState(Shade shade, ShadeRenderState state, float partialTicks) {
 		super.extractRenderState(shade, state, partialTicks);
+		state.entityId = shade.getId();
 		state.forming = shade.forming(partialTicks);
 		state.scale = shade.mimicScale();
 		state.bob = 0.12f + 0.06f * Mth.sin((shade.tickCount + partialTicks) * 0.08f + shade.getId());
 		state.wispSize = Math.max(0.5f, Math.min(shade.getBbWidth(), shade.getBbHeight()));
-		state.tint = tint(shade, state.ageInTicks);
+		extractSpectralColors(shade, state, partialTicks);
 		state.inner = null;
 		state.innerRenderer = null;
 		EntityType<?> type = shade.mimicType();
@@ -92,7 +97,6 @@ public class ShadeRenderer extends EntityRenderer<Shade, ShadeRenderState> {
 					BROKEN.add(type);
 					return;
 				}
-				// Never added to the world, so it has no id of its own; renderers read it (for variants and seeds).
 				entity.setId(shade.getId());
 				puppet = new Puppet(entity);
 				puppets.put(shade, puppet);
@@ -111,7 +115,6 @@ public class ShadeRenderer extends EntityRenderer<Shade, ShadeRenderState> {
 		}
 	}
 
-	/** Poses the puppet as the shade stands now. */
 	private static void pose(Shade shade, Puppet puppet) {
 		Entity entity = puppet.entity;
 		entity.setPos(shade.getX(), shade.getY(), shade.getZ());
@@ -134,7 +137,6 @@ public class ShadeRenderer extends EntityRenderer<Shade, ShadeRenderState> {
 			living.yHeadRotO = shade.yHeadRotO;
 			living.hurtTime = shade.hurtTime;
 			living.deathTime = shade.deathTime;
-			// The walk cycle: stepped once for each tick the shade has lived since last time, at the shade's own speed.
 			if (puppet.lastTick < 0 || shade.tickCount - puppet.lastTick > 20) {
 				puppet.lastTick = shade.tickCount - 1;
 			}
@@ -153,30 +155,44 @@ public class ShadeRenderer extends EntityRenderer<Shade, ShadeRenderState> {
 		}
 	}
 
-	private static int tint(Shade shade, float age) {
+	private static void extractSpectralColors(Shade shade, ShadeRenderState state, float partialTicks) {
 		float[] rgb;
+		float[] rimRgb;
 		float alpha;
+		float rimBase;
 		switch (shade.kind()) {
 			case TIDE -> {
 				rgb = TIDE_TINT;
-				alpha = 0.4f;
+				rimRgb = TIDE_RIM;
+				alpha = 0.48f;
+				rimBase = 0.68f;
 			}
 			case BOSS -> {
 				rgb = BOSS_TINT;
-				alpha = 0.7f;
+				rimRgb = BOSS_RIM;
+				alpha = 0.72f;
+				rimBase = 0.85f;
 			}
 			case PET -> {
 				rgb = PET_TINT;
-				alpha = 0.5f;
+				rimRgb = PET_RIM;
+				alpha = 0.56f;
+				rimBase = 0.72f;
 			}
 			default -> {
 				rgb = ECHO_TINT[Mth.clamp(shade.depth().index, 0, 2)];
-				alpha = 0.3f + 0.3f * shade.vividness();
+				rimRgb = ECHO_RIM;
+				alpha = 0.40f + 0.28f * shade.vividness();
+				rimBase = 0.74f;
 			}
 		}
-		float flicker = 0.92f + 0.08f * Mth.sin(age * 0.13f + shade.getId() * 1.7f);
-		alpha *= flicker * (1.0f - shade.forming(0.0f) * 0.9f);
-		return ARGB.colorFromFloat(Mth.clamp(alpha, 0.0f, 1.0f), rgb[0], rgb[1], rgb[2]);
+		float solid = 1.0f - shade.forming(partialTicks) * 0.9f;
+		float shimmer = IsleGhostShader.spectralShimmer(state.ageInTicks, shade.getId());
+		float pulse = IsleGhostShader.rimPulse(state.ageInTicks, shade.getId());
+
+		state.tint = ARGB.colorFromFloat(Mth.clamp(alpha * shimmer * solid, 0.0f, 0.90f), rgb[0], rgb[1], rgb[2]);
+		state.rimTint = IsleGhostShader.packRimTint(rimRgb[0], rimRgb[1], rimRgb[2], rimBase * pulse * solid);
+		state.shimmerTint = IsleGhostShader.packShimmerTint(rimRgb[0], rimRgb[1], rimRgb[2], 0.34f * shimmer * solid);
 	}
 
 	@Override
@@ -194,7 +210,9 @@ public class ShadeRenderer extends EntityRenderer<Shade, ShadeRenderState> {
 				poseStack.scale(state.scale, state.scale, state.scale);
 				Vec3 offset = renderer.getRenderOffset(inner);
 				poseStack.translate(offset.x, offset.y, offset.z);
-				renderer.submit(inner, poseStack, new GhostSubmitCollector(collector, state.tint), camera);
+				renderer.submit(inner, poseStack,
+						new GhostSubmitCollector(collector, state.tint, state.rimTint, state.shimmerTint, state.ageInTicks, state.entityId),
+						camera);
 				poseStack.popPose();
 				drawn = true;
 			} catch (Throwable t) {

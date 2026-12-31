@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "P": "minecraft:paper",
+    "R": "minecraft:redstone",
+    "E": "minecraft:ender_pearl",
+    "C": "minecraft:copper_ingot"
+  },
+  "pattern": [
+    "IPI",
+    "RER",
+    "ICI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:fax_machine"
+  }
+}
