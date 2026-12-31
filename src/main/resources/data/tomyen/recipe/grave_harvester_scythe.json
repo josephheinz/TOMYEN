@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": "tomyen:soul_steel_ingot",
+    "C": "tomyen:soul_charge",
+    "L": "minecraft:soul_lantern",
+    "R": "tomyen:steel_rod"
+  },
+  "pattern": [
+    "SSC",
+    " RL",
+    "R  "
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:grave_harvester_scythe"
+  }
+}

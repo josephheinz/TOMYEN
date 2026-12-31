@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "V": "tomyen:voidsteel_ingot",
+    "F": "tomyen:void_flux",
+    "R": "tomyen:steel_rod",
+    "O": "minecraft:obsidian"
+  },
+  "pattern": [
+    "VFV",
+    "OVO",
+    "R  "
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:gravity_well_flail"
+  }
+}

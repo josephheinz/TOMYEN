@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "F": "tomyen:fae_silver_ingot",
+    "D": "tomyen:fae_dust",
+    "R": "tomyen:steel_rod",
+    "S": "tomyen:spring"
+  },
+  "pattern": [
+    "  F",
+    "DF ",
+    "RS "
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:switch_glaive"
+  }
+}

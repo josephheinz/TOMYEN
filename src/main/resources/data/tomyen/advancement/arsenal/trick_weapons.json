@@ -1,0 +1,59 @@
+{
+  "parent": "tomyen:arsenal/root",
+  "display": {
+    "icon": {
+      "id": "tomyen:switch_glaive"
+    },
+    "title": {
+      "translate": "advancements.tomyen.arsenal.trick_weapons.title"
+    },
+    "description": {
+      "translate": "advancements.tomyen.arsenal.trick_weapons.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_coin_toss_pistol": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "tomyen:coin_toss_pistol" }] }
+    },
+    "has_switch_glaive": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "tomyen:switch_glaive" }] }
+    },
+    "has_dual_mode_hook_shooter": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "tomyen:dual_mode_hook_shooter" }] }
+    },
+    "has_gravity_well_flail": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "tomyen:gravity_well_flail" }] }
+    },
+    "has_thermal_saw_disc": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "tomyen:thermal_saw_disc" }] }
+    },
+    "has_grave_harvester_scythe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "tomyen:grave_harvester_scythe" }] }
+    },
+    "has_pogo_lance": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "tomyen:pogo_lance" }] }
+    }
+  },
+  "requirements": [
+    [
+      "has_coin_toss_pistol",
+      "has_switch_glaive",
+      "has_dual_mode_hook_shooter",
+      "has_gravity_well_flail",
+      "has_thermal_saw_disc",
+      "has_grave_harvester_scythe",
+      "has_pogo_lance"
+    ]
+  ]
+}
