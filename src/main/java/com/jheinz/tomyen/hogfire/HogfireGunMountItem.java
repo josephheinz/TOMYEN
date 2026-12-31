@@ -15,8 +15,9 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 
 /**
- * The Hogfire Gun Mount: a Minigun's works on a saddle plate. Using it on a Hogfire fits it (see {@link Hogfire}); a
- * plain pig needs its flight harness first.
+ * The Hogfire Gun Mount: a Minigun's works on a saddle plate. Using it on a Hogfire fits a rotary gun to the pig's
+ * shoulders; using it on a Hogfire Air Force aircraft upgrades its bomb bay, wing dart cannons, or twin rotary
+ * miniguns!
  */
 public class HogfireGunMountItem extends Item {
 	public HogfireGunMountItem(Properties properties) {
@@ -25,7 +26,10 @@ public class HogfireGunMountItem extends Item {
 
 	@Override
 	public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
-		if (!(target instanceof Pig) || target instanceof Hogfire) {
+		if (target instanceof Hogfire || target instanceof AirForceCraft) {
+			return InteractionResult.PASS;
+		}
+		if (!(target instanceof Pig) && AirForceRole.fromAnimal(target) == null) {
 			return InteractionResult.PASS;
 		}
 		if (!player.level().isClientSide()) {
@@ -39,5 +43,6 @@ public class HogfireGunMountItem extends Item {
 			TooltipFlag flag) {
 		tooltip.accept(Component.translatable("item.tomyen.hogfire_gun_mount.hint").withStyle(ChatFormatting.GRAY));
 		tooltip.accept(Component.translatable("item.tomyen.hogfire_gun_mount.fire_hint").withStyle(ChatFormatting.DARK_GRAY));
+		tooltip.accept(Component.translatable("item.tomyen.hogfire_gun_mount.air_force_hint").withStyle(ChatFormatting.GOLD));
 	}
 }

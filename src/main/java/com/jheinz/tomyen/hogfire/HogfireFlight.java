@@ -267,4 +267,207 @@ public final class HogfireFlight {
 			}
 		}
 	}
+
+	// --- Hogfire Air Force Flight -----------------------------------------------------------------------------
+
+	public static float stallSpeed(AirForceCraft craft) {
+		AirForceRole role = craft.role();
+		return craft.faeLight() ? role.faeStallSpeed : role.stallSpeed;
+	}
+
+	public static float burnFactor(AirForceCraft craft) {
+		return craft.faeLight() ? FAE_BURN : 1.0f;
+	}
+
+	/** One tick of role-tuned Hogfire Air Force flight on the server. */
+	static void flyAirForce(AirForceCraft craft, Player pilot) {
+		AirForceRole role = craft.role();
+		Hogfires.Controls controls = craft.controls();
+		RandomSource random = craft.getRandom();
+		boolean grounded = craft.onGround() || craft.isInWater();
+
+		float throttle = craft.throttle();
+		if (controls.throttleUp()) {
+			throttle += THROTTLE_RATE;
+		}
+		if (controls.throttleDown()) {
+			throttle -= THROTTLE_RATE * 1.5f;
+		}
+		craft.setThrottle(throttle);
+		throttle = craft.throttle();
+		boolean fuelled = craft.fuel() > 0;
+		boolean afterburner = controls.afterburner() && fuelled;
+		if (afterburner && !craft.afterburner()) {
+			craft.playSound(SoundEvents.FIRECHARGE_USE, 1.5f, role == AirForceRole.CHICKEN_INTERCEPTOR ? 0.9f : 0.6f);
+			craft.playSound(craft.calloutSound(), 1.5f, role == AirForceRole.COW_BOMBER ? 1.2f : 1.7f);
+		}
+		craft.setAfterburner(afterburner);
+		float thrust = 0.0f;
+		if (fuelled) {
+			thrust = throttle * role.thrust + (afterburner ? role.afterburnerThrust : 0.0f);
+			craft.burn((throttle + (afterburner ? AFTERBURNER_BURN : 0.0f)) * burnFactor(craft));
+		}
+
+		float speed = craft.airspeed();
+		float stall = stallSpeed(craft);
+		float lift = Mth.clamp(speed / stall, 0.0f, 1.0f);
+		float yaw = craft.getYRot();
+		float pitch = craft.getXRot();
+		float wantedPitch = Mth.clamp(controls.pitch(), MAX_CLIMB, MAX_DIVE);
+		float turn;
+		if (grounded) {
+			turn = Mth.clamp(Mth.wrapDegrees(controls.yaw() - yaw), -GROUND_TURN_RATE, GROUND_TURN_RATE);
+			pitch = speed >= role.takeoffSpeed && wantedPitch < -5.0f ? Math.max(wantedPitch, -20.0f) : 0.0f;
+			craft.setBank(Mth.approach(craft.bank(), 0.0f, 6.0f));
+		} else {
+			turn = Mth.clamp(Mth.wrapDegrees(controls.yaw() - yaw), -role.turnRate, role.turnRate);
+			float target = Mth.lerp(1.0f - lift, wantedPitch, STALL_NOSE_DOWN);
+			pitch += Mth.clamp(target - pitch, -role.pitchRate, role.pitchRate);
+			craft.setBank(Mth.approach(craft.bank(), Mth.clamp(turn * BANK_PER_TURN, -role.maxBank, role.maxBank), 6.0f));
+		}
+		yaw += turn;
+
+		float climb = -pitch * Mth.DEG_TO_RAD;
+		speed += thrust - role.drag * speed * speed - GRAVITY_ALONG * Mth.sin(climb);
+		if (grounded) {
+			speed -= ROLLING_DRAG;
+			if (controls.throttleDown()) {
+				speed -= BRAKE;
+			}
+			if (craft.isInWater()) {
+				speed *= 0.9f;
+			}
+		}
+		speed = Math.max(0.0f, speed);
+		lift = Mth.clamp(speed / stall, 0.0f, 1.0f);
+
+		Vec3 heading = Vec3.directionFromRotation(pitch, yaw);
+		Vec3 velocity = heading.scale(speed);
+		if (grounded) {
+			Vec3 flat = Vec3.directionFromRotation(0.0f, yaw);
+			if (speed < WALK_SPEED && controls.throttleUp()) {
+				velocity = flat.scale(WALK_SPEED);
+			} else if (speed < 0.01f && controls.throttleDown() && throttle <= 0.0f) {
+				velocity = flat.scale(-WALK_SPEED * 0.5);
+			}
+			velocity = new Vec3(velocity.x, velocity.y > 0.0 ? velocity.y : -0.08, velocity.z);
+		} else {
+			velocity = velocity.add(0.0, -SINK * (1.0f - lift * lift), 0.0);
+		}
+
+		craft.move(MoverType.SELF, velocity);
+		craft.setDeltaMovement(velocity);
+		craft.resetFallDistance();
+		craft.setYRot(yaw);
+		craft.setXRot(pitch);
+		craft.yBodyRot = yaw;
+		craft.yHeadRot = yaw;
+		craft.setAirspeed(speed);
+
+		if (craft.level() instanceof ServerLevel level) {
+			if (craft.horizontalCollision && speed > CRASH_SPEED) {
+				crashAirForce(level, craft, pilot, speed - CRASH_SPEED);
+				return;
+			}
+			if (craft.verticalCollisionBelow && -velocity.y > CRASH_SINK) {
+				crashAirForce(level, craft, pilot, (float) -velocity.y - CRASH_SINK);
+				return;
+			}
+			if (craft.horizontalCollision) {
+				craft.setAirspeed(Math.min(speed, (float) craft.getDeltaMovement().horizontalDistance()));
+			}
+			int odds = (!grounded && lift < 0.8f) ? 10 : afterburner ? 16 : craft.onGround() ? 140 : 60;
+			if (random.nextInt(odds) == 0) {
+				craft.playSound(craft.calloutSound(), 1.3f, 1.35f + random.nextFloat() * 0.5f);
+			}
+		}
+	}
+
+	private static void crashAirForce(ServerLevel level, AirForceCraft craft, Player pilot, float excess) {
+		float damage = 8.0f + excess * 18.0f;
+		craft.ejectPassengers();
+		craft.setThrottle(0.0f);
+		craft.setAfterburner(false);
+		craft.setAirspeed(0.0f);
+		craft.setDeltaMovement(Vec3.ZERO);
+		craft.hurtServer(level, craft.damageSources().flyIntoWall(), damage);
+		pilot.hurtServer(level, pilot.damageSources().flyIntoWall(), damage * 0.7f);
+		pilot.setDeltaMovement(pilot.getDeltaMovement().add(0.0, 0.5, 0.0));
+		pilot.needsSync = true;
+		level.sendParticles(ParticleTypes.EXPLOSION, craft.getX(), craft.getY() + 0.6, craft.getZ(), 2, 0.4, 0.4, 0.4, 0.0);
+		level.sendParticles(ParticleTypes.LARGE_SMOKE, craft.getX(), craft.getY() + 0.7, craft.getZ(), 20, 0.5, 0.4, 0.5, 0.05);
+		craft.playSound(SoundEvents.GENERIC_EXPLODE.value(), 1.0f, 1.25f);
+		craft.playSound(craft.calloutSound(), 2.0f, 0.8f);
+	}
+
+	public static Vec3 point(AirForceCraft craft, double right, double up, double forward) {
+		double centre = craft.role().bodyCentre;
+		return new Vec3(-right, up - centre, forward)
+				.xRot(-craft.getXRot() * Mth.DEG_TO_RAD)
+				.yRot(-craft.getYRot() * Mth.DEG_TO_RAD)
+				.add(craft.getX(), craft.getY() + centre, craft.getZ());
+	}
+
+	/** Client-side exhaust plumes, contrails, Fae sparkles, and Chicken Interceptor afterburner feather trails. */
+	static void effects(AirForceCraft craft) {
+		Level level = craft.level();
+		RandomSource random = craft.getRandom();
+		AirForceRole role = craft.role();
+		if (craft.faeLight() && random.nextInt(craft.onGround() ? 4 : 1) == 0) {
+			double span = craft.hasWings() ? role.wingHalfSpan * 2.0 : 1.0;
+			Vec3 at = point(craft, (random.nextDouble() - 0.5) * span, role.bodyCentre + random.nextDouble() * 0.4, -0.3 - random.nextDouble() * 0.5);
+			level.addParticle(Fae.SPARKLE, at.x, at.y, at.z, 0.0, -0.01, 0.0);
+		}
+		if (craft.engineRunning()) {
+			Vec3 back = Vec3.directionFromRotation(craft.getXRot(), craft.getYRot()).scale(-0.28);
+			int flames = craft.afterburner() ? 4 : 1 + (int) (craft.throttle() * 2.0f);
+			if (role == AirForceRole.HORSE_GUNSHIP) {
+				// Twin rear rocket thrusters
+				for (int side = -1; side <= 1; side += 2) {
+					Vec3 nozzle = point(craft, side * 0.34, role.nozzleUp, -role.nozzleBack);
+					spawnThrusterParticles(level, random, craft, nozzle, back, flames, false);
+				}
+			} else {
+				Vec3 nozzle = point(craft, 0.0, role.nozzleUp, -role.nozzleBack);
+				boolean cyanJet = role == AirForceRole.CHICKEN_INTERCEPTOR;
+				spawnThrusterParticles(level, random, craft, nozzle, back, flames, cyanJet);
+				// Chicken Interceptor rapid afterburner feather trail + wingtip mini-thrusters!
+				if (cyanJet && (craft.afterburner() || craft.airspeed() > 0.9f)) {
+					for (int i = 0; i < (craft.afterburner() ? 3 : 1); i++) {
+						Vec3 featherAt = point(craft, (random.nextDouble() - 0.5) * 1.1, role.bodyCentre, -0.5);
+						level.addParticle(ParticleTypes.CLOUD, featherAt.x, featherAt.y, featherAt.z,
+								back.x * 0.35 + random.nextGaussian() * 0.05, random.nextGaussian() * 0.04, back.z * 0.35 + random.nextGaussian() * 0.05);
+					}
+					if (craft.hasWings()) {
+						for (int side = -1; side <= 1; side += 2) {
+							Vec3 tipJet = point(craft, side * 1.15, role.bodyCentre + 0.05, -0.35);
+							level.addParticle(craft.afterburner() ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME,
+									tipJet.x, tipJet.y, tipJet.z, back.x * 0.5, back.y * 0.5, back.z * 0.5);
+						}
+					}
+				}
+			}
+		}
+		if (craft.airspeed() > CONTRAIL_SPEED && craft.hasWings()) {
+			for (int side = -1; side <= 1; side += 2) {
+				Vec3 tip = point(craft, side * role.wingHalfSpan, role.bodyCentre + 0.2, -0.2);
+				level.addParticle(ParticleTypes.WHITE_SMOKE, tip.x, tip.y, tip.z, 0.0, 0.0, 0.0);
+			}
+		}
+	}
+
+	private static void spawnThrusterParticles(Level level, RandomSource random, AirForceCraft craft, Vec3 nozzle,
+			Vec3 back, int flames, boolean cyanJet) {
+		for (int i = 0; i < flames; i++) {
+			double spread = 0.045;
+			boolean soul = (craft.afterburner() || cyanJet) && i % 2 == 0;
+			level.addParticle(soul ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME,
+					nozzle.x, nozzle.y, nozzle.z,
+					back.x + random.nextGaussian() * spread, back.y + random.nextGaussian() * spread, back.z + random.nextGaussian() * spread);
+		}
+		if (random.nextFloat() < 0.35f + craft.throttle() * 0.45f) {
+			level.addParticle(craft.throttle() > 0.6f ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE,
+					nozzle.x - back.x, nozzle.y - back.y, nozzle.z - back.z, back.x * 0.3, 0.02, back.z * 0.3);
+		}
+	}
 }

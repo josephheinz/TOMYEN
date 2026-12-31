@@ -1,0 +1,28 @@
+{
+  "parent": "tomyen:exploration/root",
+  "display": {
+    "icon": {
+      "id": "tomyen:pig_flight_harness"
+    },
+    "title": {
+      "translate": "advancements.tomyen.exploration.hogfire_air_force.title"
+    },
+    "description": {
+      "translate": "advancements.tomyen.exploration.hogfire_air_force.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "fly_air_force": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "fly_air_force"
+    ]
+  ]
+}
