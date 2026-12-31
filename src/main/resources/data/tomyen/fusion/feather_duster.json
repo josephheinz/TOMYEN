@@ -1,0 +1,9 @@
+{
+  "inputs": [
+    "tomyen:shrimp_pistol",
+    "tomyen:crow_feather"
+  ],
+  "result": "tomyen:feather_duster",
+  "station": "pond",
+  "tier": 1
+}

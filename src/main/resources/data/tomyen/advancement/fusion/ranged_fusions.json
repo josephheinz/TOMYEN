@@ -1,0 +1,79 @@
+{
+  "parent": "tomyen:arsenal/root",
+  "display": {
+    "icon": {
+      "id": "tomyen:holy_ray"
+    },
+    "title": {
+      "translate": "advancements.tomyen.fusion.ranged_fusions.title"
+    },
+    "description": {
+      "translate": "advancements.tomyen.fusion.ranged_fusions.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_chum_cannon": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "tomyen:chum_cannon"
+          }
+        ]
+      }
+    },
+    "has_harpoon_hookshot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "tomyen:harpoon_hookshot"
+          }
+        ]
+      }
+    },
+    "has_holy_ray": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "tomyen:holy_ray"
+          }
+        ]
+      }
+    },
+    "has_feather_duster": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "tomyen:feather_duster"
+          }
+        ]
+      }
+    },
+    "has_soul_gale": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "tomyen:soul_gale"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_chum_cannon",
+      "has_harpoon_hookshot",
+      "has_holy_ray",
+      "has_feather_duster",
+      "has_soul_gale"
+    ]
+  ]
+}

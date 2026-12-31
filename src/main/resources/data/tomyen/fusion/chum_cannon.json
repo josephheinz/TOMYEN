@@ -1,0 +1,9 @@
+{
+  "inputs": [
+    "tomyen:fish_gun",
+    "tomyen:remington_870"
+  ],
+  "result": "tomyen:chum_cannon",
+  "station": "pond",
+  "tier": 1
+}

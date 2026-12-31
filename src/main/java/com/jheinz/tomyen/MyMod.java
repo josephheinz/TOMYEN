@@ -180,6 +180,7 @@ public class MyMod implements ModInitializer {
 		Isle.initialize();
 		com.jheinz.tomyen.fusion.melee.MeleeFusions.initialize();
 		FusionGear.initialize();
+		com.jheinz.tomyen.fusion.ranged.RangedFusions.initialize();
 		com.jheinz.tomyen.datacenter.DataCenters.initialize();
 		com.jheinz.tomyen.casino.Casinos.initialize();
 		com.jheinz.tomyen.arsenal.heavy.HeavyWeapons.initialize();

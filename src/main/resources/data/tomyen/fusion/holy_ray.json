@@ -1,0 +1,9 @@
+{
+  "inputs": [
+    "tomyen:crucifix",
+    "tomyen:ray_gun"
+  ],
+  "result": "tomyen:holy_ray",
+  "station": "reactor",
+  "tier": 1
+}

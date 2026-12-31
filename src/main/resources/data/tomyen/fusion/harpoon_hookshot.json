@@ -1,0 +1,9 @@
+{
+  "inputs": [
+    "tomyen:grapple_claw",
+    "tomyen:harpoon_gun"
+  ],
+  "result": "tomyen:harpoon_hookshot",
+  "station": "pond",
+  "tier": 1
+}

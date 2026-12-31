@@ -1,0 +1,9 @@
+{
+  "inputs": [
+    "tomyen:leaf_blower",
+    "tomyen:soul_vacuum"
+  ],
+  "result": "tomyen:soul_gale",
+  "station": "reactor",
+  "tier": 1
+}

@@ -225,6 +225,7 @@ public class MyModClient implements ClientModInitializer {
 		IsleClient.initialize();
 		com.jheinz.tomyen.client.fusion.melee.MeleeFusionsClient.initialize();
 		FusionGearClient.initialize();
+		com.jheinz.tomyen.client.fusion.ranged.RangedFusionsClient.initialize();
 		com.jheinz.tomyen.client.datacenter.DataCenterClient.initialize();
 		com.jheinz.tomyen.client.casino.CasinoClient.initialize();
 		com.jheinz.tomyen.client.arsenal.heavy.HeavyWeaponsClient.initialize();
