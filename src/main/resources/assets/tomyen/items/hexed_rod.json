@@ -1,21 +1,38 @@
 {
   "model": {
-    "type": "minecraft:condition",
-    "property": "tomyen:rod_fighting",
-    "on_true": {
-      "type": "minecraft:model",
-      "model": "tomyen:item/hexed_rod_bent"
-    },
-    "on_false": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "ground",
+          "fixed"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "tomyen:item/hexed_rod_gui"
+        }
+      }
+    ],
+    "fallback": {
       "type": "minecraft:condition",
-      "property": "minecraft:fishing_rod/cast",
+      "property": "tomyen:rod_fighting",
       "on_true": {
         "type": "minecraft:model",
-        "model": "tomyen:item/hexed_rod_cast"
+        "model": "tomyen:item/hexed_rod_bent"
       },
       "on_false": {
-        "type": "minecraft:model",
-        "model": "tomyen:item/hexed_rod"
+        "type": "minecraft:condition",
+        "property": "minecraft:fishing_rod/cast",
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "tomyen:item/hexed_rod_cast"
+        },
+        "on_false": {
+          "type": "minecraft:model",
+          "model": "tomyen:item/hexed_rod"
+        }
       }
     }
   }
