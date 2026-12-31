@@ -1,0 +1,28 @@
+{
+  "parent": "tomyen:exploration/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:jukebox"
+    },
+    "title": {
+      "translate": "advancements.tomyen.exploration.dance_off_champion.title"
+    },
+    "description": {
+      "translate": "advancements.tomyen.exploration.dance_off_champion.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "won_dance_off": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "won_dance_off"
+    ]
+  ]
+}

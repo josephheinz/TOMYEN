@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "RPL",
+    "GEG"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "R": "minecraft:redstone_block",
+    "P": "minecraft:glass_pane",
+    "L": "minecraft:lever",
+    "E": "minecraft:emerald_block"
+  },
+  "result": {
+    "id": "tomyen:slot_machine",
+    "count": 1
+  }
+}
