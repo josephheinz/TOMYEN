@@ -3479,5 +3479,18 @@
   "advancements.tomyen.arsenal.trick_weapons.title": "Trick of the Trade",
   "advancements.tomyen.arsenal.trick_weapons.description": "Craft any of the 7 Trick & Transforming Weapons",
   "advancements.tomyen.arsenal.trick_master.title": "Grand Artificer of Tricks",
-  "advancements.tomyen.arsenal.trick_master.description": "Collect all 7 Trick & Transforming Weapons"
+  "advancements.tomyen.arsenal.trick_master.description": "Collect all 7 Trick & Transforming Weapons",
+  "entity.tomyen.glowing_rat_king": "Glowing Rat King",
+  "entity.tomyen.glowing_rat_cluster": "Glowing Rat Cluster",
+  "entity.tomyen.glowing_rat": "Glowing Rat",
+  "entity.tomyen.two_headed_cow": "Two-Headed Cow",
+  "item.tomyen.glowing_rat_king_spawn_egg": "Glowing Rat King Spawn Egg",
+  "item.tomyen.two_headed_cow_spawn_egg": "Two-Headed Cow Spawn Egg",
+  "item.tomyen.anti_radiation_milk_bucket": "Anti-Radiation Milk Bucket",
+  "item.tomyen.anti_radiation_milk_bucket.desc": "Clears all negative effects & Radiation Sickness",
+  "item.tomyen.anti_radiation_milk_bucket.shield": "Grants 2:00 of Radiation Shield (Radiation & Poison Immunity)",
+  "effect.tomyen.radiation_shield": "Radiation Shield",
+  "message.tomyen.two_headed_cow.cooldown": "Two-Headed Cow needs %ss before milking again",
+  "advancements.tomyen.mobs.uranium_mutants.title": "Radioactive Menagerie",
+  "advancements.tomyen.mobs.uranium_mutants.description": "Slay a Glowing Rat King in the deep caves or milk a Two-Headed Cow for Anti-Radiation Milk"
 }
