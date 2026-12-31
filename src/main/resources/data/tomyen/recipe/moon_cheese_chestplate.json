@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": "tomyen:crusted_moon_cheese",
+    "M": "tomyen:moon_cheese_block"
+  },
+  "pattern": [
+    "C C",
+    "MMM",
+    "MMM"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:moon_cheese_chestplate"
+  }
+}

@@ -161,6 +161,7 @@ public final class InventoryAccessoryPanel {
 			case SOUL_STEEL -> 0xFF39C6B8;
 			case VOIDSTEEL -> 0xFFC975FF;
 			case STAR_STEEL -> 0xFFFFE55A;
+			case MOON_CHEESE -> 0xFFF5C836;
 		};
 	}
 

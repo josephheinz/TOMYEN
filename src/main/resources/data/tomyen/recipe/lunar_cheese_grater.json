@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": "tomyen:steel_ingot",
+    "W": "tomyen:moon_cheese_wedge",
+    "#": "minecraft:stick"
+  },
+  "pattern": [
+    " SS",
+    " SW",
+    "#  "
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:lunar_cheese_grater"
+  }
+}

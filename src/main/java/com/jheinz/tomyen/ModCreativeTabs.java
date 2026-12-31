@@ -71,6 +71,9 @@ public final class ModCreativeTabs {
 			"grave_auger", "crowbar", "slide_hammer",
 			"phantasmal_chestplate", "revenant_mail", "astral_visor", "wolfhide_carrier",
 			"scrap_helmet", "scrap_chestplate", "scrap_leggings", "scrap_boots",
+			"moon_cheese_helmet", "moon_cheese_chestplate", "moon_cheese_leggings", "moon_cheese_boots",
+			"moon_cheese_sword", "moon_cheese_pickaxe", "moon_cheese_axe", "moon_cheese_shovel", "moon_cheese_hoe",
+			"lunar_cheese_grater",
 			"bloom", "bloomery", "foundry", "star_forge", "starlight_lens",
 			"void_flux", "frozen_heart", "soul_brazier", "soul_charge", "soul_vacuum", "soul_wisp",
 			"ectoplasm", "ancient_dragon_scale", "ender_dragon_scale", "dragon_scale_fossil",
@@ -343,17 +346,15 @@ public final class ModCreativeTabs {
 
 	private static int meleeMetalsOrder(Item item, String path) {
 		if (path.endsWith("_long_sword")) return 0;
-		if (path.endsWith("_sword") || MELEE_SPECIAL.contains(path) && !path.contains("scale")
-				&& !path.contains("bone") && !path.contains("soul") && !path.equals("ectoplasm")
-				&& !path.equals("void_flux") && !path.equals("frozen_heart") && !path.equals("bloom")
-				&& !path.equals("bloomery") && !path.equals("foundry") && !path.equals("star_forge")
-				&& !path.equals("starlight_lens") && !path.contains("scrap_")
-				&& !path.contains("chestplate") && !path.contains("mail") && !path.contains("visor")
-				&& !path.contains("carrier")) return 1;
 		if (path.endsWith("_pickaxe") || path.endsWith("_axe") || path.endsWith("_shovel") || path.endsWith("_hoe")) return 2;
 		if (path.endsWith("_helmet") || path.endsWith("_chestplate") || path.endsWith("_leggings")
 				|| path.endsWith("_boots") || path.equals("revenant_mail") || path.equals("astral_visor")
 				|| path.equals("wolfhide_carrier")) return 3;
+		if (path.endsWith("_sword") || MELEE_SPECIAL.contains(path) && !path.contains("scale")
+				&& !path.contains("bone") && !path.contains("soul") && !path.equals("ectoplasm")
+				&& !path.equals("void_flux") && !path.equals("frozen_heart") && !path.equals("bloom")
+				&& !path.equals("bloomery") && !path.equals("foundry") && !path.equals("star_forge")
+				&& !path.equals("starlight_lens")) return 1;
 		if (path.endsWith("_ore") || path.startsWith("raw_") || path.endsWith("_ingot")
 				|| path.endsWith("_nugget") || path.endsWith("_block") || path.equals("bloom")) return 4;
 		return 5; // forges & catalysts

@@ -550,8 +550,9 @@ public final class EquipmentEffects {
 		}
 	}
 
-	static void dealBonusDamage(ServerLevel level, LivingEntity target, DamageSource source, float amount) {
-		if (amount <= 0.0f || !target.isAlive()) {
+	public static void dealBonusDamage(ServerLevel level, LivingEntity target, DamageSource source, float amount) {
+		if (amount <= 0.0f || !target.isAlive() || target.isInvulnerable()
+				|| (target instanceof Player p && (p.isCreative() || p.isSpectator()))) {
 			return;
 		}
 		IN_BONUS_DAMAGE.set(Boolean.TRUE);

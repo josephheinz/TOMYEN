@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -53,6 +54,7 @@ import com.jheinz.tomyen.meteorite.Meteorites;
 import com.jheinz.tomyen.meteorite.StarSteel;
 import com.jheinz.tomyen.soul.SoulSteel;
 import com.jheinz.tomyen.voidsteel.Voidsteel;
+import com.jheinz.tomyen.worldevents.cheese.MoonCheeseGear;
 
 /**
  * All 6 Full Armor Set Bonuses:
@@ -72,7 +74,8 @@ public final class ArmorSetBonuses {
 		FROSTSTEEL("froststeel", ChatFormatting.AQUA),
 		SOUL_STEEL("soul_steel", ChatFormatting.DARK_AQUA),
 		VOIDSTEEL("voidsteel", ChatFormatting.LIGHT_PURPLE),
-		STAR_STEEL("star_steel", ChatFormatting.YELLOW);
+		STAR_STEEL("star_steel", ChatFormatting.YELLOW),
+		MOON_CHEESE("moon_cheese", ChatFormatting.YELLOW);
 
 		private final String id;
 		private final ChatFormatting color;
@@ -101,6 +104,10 @@ public final class ArmorSetBonuses {
 
 	private static final Identifier MOD_BLOOM_MINING = MyMod.id("setbonus_bloom_momentum_mining");
 	private static final Identifier MOD_BLOOM_ATK = MyMod.id("setbonus_bloom_momentum_attack");
+	private static final Identifier MOD_LUNAR_STRIDE_GRAVITY = MyMod.id("setbonus_lunar_stride_gravity");
+	private static final Identifier MOD_LUNAR_STRIDE_SAFE_FALL = MyMod.id("setbonus_lunar_stride_safe_fall");
+	private static final Identifier MOD_LUNAR_STRIDE_JUMP = MyMod.id("setbonus_lunar_stride_jump");
+	private static final DustParticleOptions LUNAR_STRIDE_DUST = new DustParticleOptions(0xFFE575, 0.75f);
 
 	private record Momentum(int stacks, int expiresAt) {
 	}
@@ -159,6 +166,7 @@ public final class ArmorSetBonuses {
 				|| item == Meteorites.STAR_STEEL_LEGGINGS || item == Meteorites.STAR_STEEL_BOOTS) {
 			return ArmorSet.STAR_STEEL;
 		}
+		if (MoonCheeseGear.isMoonCheeseArmor(item)) return ArmorSet.MOON_CHEESE;
 		return null;
 	}
 
@@ -170,6 +178,7 @@ public final class ArmorSetBonuses {
 			case SOUL_STEEL -> SoulSteel.SET.piecesWorn(entity);
 			case VOIDSTEEL -> Voidsteel.SET.piecesWorn(entity);
 			case STAR_STEEL -> countStarSteel(entity);
+			case MOON_CHEESE -> MoonCheeseGear.piecesWorn(entity);
 		};
 	}
 
@@ -203,6 +212,26 @@ public final class ArmorSetBonuses {
 			tickBloomMomentum(player, now);
 			tickMagmasteel(player, now);
 			tickFroststeelSprint(player, now);
+			tickMoonCheese(player, now);
+		}
+	}
+
+	private static void tickMoonCheese(ServerPlayer player, int now) {
+		boolean full = MoonCheeseGear.wearsFullSet(player);
+		EquipmentEffects.syncModifier(player, Attributes.GRAVITY, MOD_LUNAR_STRIDE_GRAVITY,
+				full, -0.45, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		EquipmentEffects.syncModifier(player, Attributes.SAFE_FALL_DISTANCE, MOD_LUNAR_STRIDE_SAFE_FALL,
+				full, 12.0, AttributeModifier.Operation.ADD_VALUE);
+		EquipmentEffects.syncModifier(player, Attributes.JUMP_STRENGTH, MOD_LUNAR_STRIDE_JUMP,
+				full, 0.16, AttributeModifier.Operation.ADD_VALUE);
+		if (!full) {
+			return;
+		}
+		player.resetFallDistance();
+		if (now % 6 == 0 && (!player.onGround() || player.getDeltaMovement().horizontalDistanceSqr() > 0.004)) {
+			player.level().sendParticles(LUNAR_STRIDE_DUST,
+					player.getX(), player.getY() + 0.12, player.getZ(),
+					1, 0.2, 0.05, 0.2, 0.01);
 		}
 	}
 

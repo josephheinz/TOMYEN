@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "tomyen:moon_cheese"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "tomyen:moon_cheese"
+      }
+    ]
+  }
+}

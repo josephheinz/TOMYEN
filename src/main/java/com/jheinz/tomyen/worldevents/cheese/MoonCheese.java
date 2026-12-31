@@ -121,6 +121,7 @@ public final class MoonCheese {
 				GenerationStep.Decoration.TOP_LAYER_MODIFICATION, CHEESE_CRASH_SITE_PLACED);
 
 		CheeseMeteorShowers.initialize();
+		MoonCheeseGear.initialize();
 
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(output ->
 				output.insertAfter(Items.SPONGE, CRUSTED_MOON_CHEESE, MOON_CHEESE_BLOCK));
