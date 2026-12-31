@@ -97,6 +97,7 @@ import com.jheinz.tomyen.client.tvhelmet.TvHelmetClient;
 import com.jheinz.tomyen.client.trombone.TromboneClient;
 import com.jheinz.tomyen.client.gravedigger.GraveDiggerClient;
 import com.jheinz.tomyen.client.fusion.FusionClient;
+import com.jheinz.tomyen.client.arsenal.techa.TechWeaponsAClient;
 import com.jheinz.tomyen.client.fusion.gear.FusionGearClient;
 
 public class MyModClient implements ClientModInitializer {
@@ -228,5 +229,6 @@ public class MyModClient implements ClientModInitializer {
 		com.jheinz.tomyen.client.casino.CasinoClient.initialize();
 		com.jheinz.tomyen.client.arsenal.heavy.HeavyWeaponsClient.initialize();
 		com.jheinz.tomyen.client.equipment.EquipmentClient.initialize();
+		TechWeaponsAClient.initialize();
 	}
 }

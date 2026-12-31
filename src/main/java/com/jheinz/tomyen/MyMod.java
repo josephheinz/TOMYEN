@@ -80,6 +80,7 @@ import com.jheinz.tomyen.trombone.Trombones;
 import com.jheinz.tomyen.gravedigger.GraveDiggers;
 import com.jheinz.tomyen.fusion.Fusions;
 import com.jheinz.tomyen.isle.Isle;
+import com.jheinz.tomyen.arsenal.techa.TechWeaponsA;
 import com.jheinz.tomyen.fusion.gear.FusionGear;
 
 public class MyMod implements ModInitializer {
@@ -183,6 +184,7 @@ public class MyMod implements ModInitializer {
 		com.jheinz.tomyen.casino.Casinos.initialize();
 		com.jheinz.tomyen.arsenal.heavy.HeavyWeapons.initialize();
 		com.jheinz.tomyen.equipment.Equipment.initialize();
+		TechWeaponsA.initialize();
 		linkBlockItems();
 	}
 

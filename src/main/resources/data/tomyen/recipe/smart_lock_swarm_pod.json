@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": "tomyen:computer_chip",
+    "H": "tomyen:homing_guidance_module",
+    "P": "tomyen:steel_plate",
+    "R": "minecraft:firework_rocket",
+    "T": "tomyen:tech_scrap"
+  },
+  "pattern": [
+    "PHP",
+    "RCR",
+    " TP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:smart_lock_swarm_pod"
+  }
+}
