@@ -1,0 +1,82 @@
+{
+  "parent": "tomyen:exploration/root",
+  "display": {
+    "icon": {
+      "id": "tomyen:tech_scrap"
+    },
+    "title": {
+      "translate": "advancements.tomyen.mobs.rogue_machines.title"
+    },
+    "description": {
+      "translate": "advancements.tomyen.mobs.rogue_machines.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "killed_rust_crawler": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "tomyen:rust_crawler"
+          }
+        }
+      }
+    },
+    "killed_vending_mimic": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "tomyen:vending_mimic"
+          }
+        }
+      }
+    },
+    "killed_roomba": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "tomyen:roomba"
+          }
+        }
+      }
+    },
+    "killed_drone_hornet": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "tomyen:drone_hornet"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "killed_rust_crawler"
+    ],
+    [
+      "killed_vending_mimic"
+    ],
+    [
+      "killed_roomba"
+    ],
+    [
+      "killed_drone_hornet"
+    ]
+  ]
+}
