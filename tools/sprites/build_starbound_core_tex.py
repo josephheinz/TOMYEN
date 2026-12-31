@@ -55,152 +55,158 @@ def box_faces(u, v, w, h, d):
 
 
 def paint_core_box(diff, glow, u, v, w, h, d, intense=True):
-    """Radiant white-lavender-violet blazing starlight core cube."""
+    """Calm, luminous white-lavender-violet starlight core cube (Beacon / End Crystal feel)."""
     c_white = (255, 252, 255, 255)
-    c_pale  = (236, 206, 255, 255)
-    c_mid   = (192, 128, 255, 255)
-    c_deep  = (132, 66, 224, 255)
-    c_rim   = (92, 38, 178, 255)
+    c_pale  = (234, 206, 255, 255)
+    c_mid   = (194, 136, 252, 255)
+    c_deep  = (144, 82, 226, 255)
 
     for fname, (fx, fy, fw, fh) in box_faces(u, v, w, h, d).items():
         cx = (fw - 1) / 2.0
         cy = (fh - 1) / 2.0
-        max_r = math.hypot(cx + 0.5, cy + 0.5)
+        max_r = max(1.0, max(cx, cy))
         for py in range(fh):
             for px in range(fw):
-                dx = abs(px - cx)
-                dy = abs(py - cy)
-                # Star-cross flare emphasis along center axes
-                dist = math.hypot(dx, dy) / max(1.0, max_r)
-                cross = min(dx, dy) / max(1.0, max(cx, cy))
-                border = (px == 0 or py == 0 or px == fw - 1 or py == fh - 1)
-                if dist < 0.28 or (cross < 0.22 and dist < 0.65):
+                dx = abs(px - cx) / max_r
+                dy = abs(py - cy) / max_r
+                # Smooth concentric diamond-star falloff (zero checkerboard borders!)
+                manh = (dx + dy) * 0.62
+                cheb = max(dx, dy)
+                d_val = manh * 0.55 + cheb * 0.45
+                if d_val < 0.34:
                     col = c_white
                     gcol = c_white if intense else c_pale
-                elif dist < 0.55 or (cross < 0.34 and dist < 0.82):
+                elif d_val < 0.62:
                     col = c_pale
                     gcol = c_pale if intense else c_mid
-                elif border:
-                    col = c_rim if (px + py) % 2 == 0 else c_deep
-                    gcol = c_deep if intense else (105, 50, 190, 255)
-                else:
+                elif d_val < 0.88:
                     col = c_mid
                     gcol = c_mid
+                else:
+                    col = c_deep
+                    gcol = c_deep if intense else (118, 62, 198, 255)
                 diff.putpixel((fx + px, fy + py), col)
                 glow.putpixel((fx + px, fy + py), gcol)
 
 
 def paint_obsidian_shell_box(diff, glow, u, v, w, h, d, variant=0):
-    """Dark cracked obsidian-meteorite outer shell with glowing amethyst veins and star speckles."""
-    base_dark  = (18, 15, 32, 255)
-    base_mid   = (29, 24, 48, 255)
-    base_hi    = (46, 38, 72, 255)
-    bevel_top  = (68, 58, 102, 255)
-    bevel_dark = (12, 10, 22, 255)
-    crack_dim  = (118, 58, 204, 255)
-    crack_hi   = (188, 118, 255, 255)
-    crack_hot  = (238, 204, 255, 255)
+    """Calm End-City / Crying-Obsidian dark meteorite slab with crisp violet fracture lines."""
+    # Tight 4-step dark indigo-obsidian ramp (~10-12 RGB per step) — broad calm stone, no static noise!
+    obs_deep = (20, 17, 34, 255)
+    obs_mid  = (29, 25, 46, 255)
+    obs_hi   = (39, 34, 60, 255)
+    obs_top  = (50, 44, 74, 255)
+
+    crack_dim = (112, 58, 192, 255)
+    crack_hi  = (188, 124, 255, 255)
+    crack_hot = (236, 206, 255, 255)
 
     for fname, (fx, fy, fw, fh) in box_faces(u, v, w, h, d).items():
-        # Slight top/bottom lighting bias (Jappa style)
-        shade_bias = 1 if fname == "top" else (-1 if fname == "bottom" else 0)
+        # Broad calm base color per face (gentle top-to-bottom lighting, zero 1px picture frames!)
         for py in range(fh):
             for px in range(fw):
-                # Deterministic faceted obsidian grain
-                n = ((px * 31 + py * 17 + variant * 13 + hash(fname) % 97) % 11)
-                is_edge = (px == 0 or py == 0 or px == fw - 1 or py == fh - 1)
-                is_top_left = (px == 0 or py == 0)
-                is_bot_right = (px == fw - 1 or py == fh - 1)
-
-                if is_edge:
-                    if is_top_left and not is_bot_right:
-                        col = bevel_top if shade_bias >= 0 else base_hi
-                    elif is_bot_right:
-                        col = bevel_dark
-                    else:
-                        col = base_hi
+                if fname == "top":
+                    col = obs_top if py == 0 else obs_hi
+                elif fname == "bottom":
+                    col = obs_deep
                 else:
-                    if n <= 2:
-                        col = base_dark
-                    elif n <= 7:
-                        col = base_mid if shade_bias <= 0 else base_hi
+                    if py == 0:
+                        col = obs_hi
+                    elif py == fh - 1:
+                        col = obs_deep
                     else:
-                        col = base_hi if shade_bias >= 0 else base_mid
-
+                        col = obs_mid
                 diff.putpixel((fx + px, fy + py), col)
 
-        # Paint glowing violet obsidian fracture vein + cosmic starlight flecks
-        if fw >= 5 and fh >= 5:
-            # Jagged crack running from one edge toward center
+        # Gentle 2x2 / 3x2 clustered mineral facets (Mojang Jappa obsidian/deepslate feel)
+        if fw >= 5 and fh >= 5 and fname != "bottom":
+            facet_c = obs_hi if fname != "top" else obs_top
             if variant == 0:
-                vein = [(1, fh // 2), (2, fh // 2), (2, fh // 2 - 1), (3, fh // 2 - 1), (4, fh // 2)]
-                hot = (2, fh // 2)
-                stars = [(fw - 2, 1), (1, fh - 2)]
+                patch = [(1, 1), (2, 1), (1, 2)]
+                shadow = [(fw - 2, fh - 2), (fw - 3, fh - 2)]
             else:
-                vein = [(fw - 2, fh // 2), (fw - 3, fh // 2), (fw - 3, fh // 2 + 1), (fw - 4, fh // 2 + 1)]
-                hot = (fw - 3, fh // 2)
-                stars = [(1, 1), (fw - 2, fh - 2)]
+                patch = [(fw - 2, 1), (fw - 3, 1), (fw - 2, 2)]
+                shadow = [(1, fh - 2), (2, fh - 2)]
+            for px, py in patch:
+                if 0 <= px < fw and 0 <= py < fh:
+                    diff.putpixel((fx + px, fy + py), facet_c)
+            for px, py in shadow:
+                if 0 <= px < fw and 0 <= py < fh:
+                    diff.putpixel((fx + px, fy + py), obs_deep)
+
+        # Single crisp glowing violet fracture vein (intentional focal line, no scattered dots!)
+        if fw >= 5 and fh >= 5:
+            mid_y = fh // 2
+            if variant == 0:
+                vein = [(1, mid_y), (2, mid_y), (3, mid_y - 1), (4, mid_y - 1)]
+                hot = (2, mid_y)
+                halo = [(2, mid_y + 1), (3, mid_y)]
+            else:
+                vein = [(fw - 2, mid_y), (fw - 3, mid_y), (fw - 4, mid_y + 1)]
+                hot = (fw - 3, mid_y)
+                halo = [(fw - 3, mid_y - 1), (fw - 2, mid_y + 1)]
+
+            for hx, hy in halo:
+                if 0 <= hx < fw and 0 <= hy < fh and (hx, hy) not in vein:
+                    diff.putpixel((fx + hx, fy + hy), blend(diff.getpixel((fx + hx, fy + hy)), crack_dim, 0.45))
+                    glow.putpixel((fx + hx, fy + hy), (70, 34, 132, 255))
 
             for vx, vy in vein:
                 if 0 <= vx < fw and 0 <= vy < fh:
-                    diff.putpixel((fx + vx, fy + vy), crack_hi if (vx, vy) != hot else crack_hot)
-                    glow.putpixel((fx + vx, fy + vy), crack_hi if (vx, vy) != hot else crack_hot)
-                    # Subtle dim purple halo on one neighbor
-                    if vy + 1 < fh and (vx, vy + 1) not in vein:
-                        diff.putpixel((fx + vx, fy + vy + 1), blend(diff.getpixel((fx + vx, fy + vy + 1)), crack_dim, 0.55))
-                        glow.putpixel((fx + vx, fy + vy + 1), (72, 32, 140, 255))
-
-            for sx, sy in stars:
-                if 0 <= sx < fw and 0 <= sy < fh and (sx, sy) not in vein:
-                    diff.putpixel((fx + sx, fy + sy), (176, 134, 244, 255))
-                    glow.putpixel((fx + sx, fy + sy), (156, 108, 240, 255))
+                    c = crack_hot if (vx, vy) == hot else crack_hi
+                    diff.putpixel((fx + vx, fy + vy), c)
+                    glow.putpixel((fx + vx, fy + vy), c)
 
 
 def paint_gyro_bar(diff, glow, u, v, w, h, d):
-    """Gilded gold-framed octagonal gyroscopic bar with glowing violet rune channel."""
-    gold_hi   = (252, 232, 138, 255)
-    gold_mid  = (224, 178, 72, 255)
-    gold_dark = (156, 108, 34, 255)
-    gold_deep = (108, 70, 22, 255)
-    vio_dark  = (92, 42, 168, 255)
-    vio_mid   = (156, 86, 236, 255)
-    vio_hi    = (220, 168, 255, 255)
+    """Clean brushed-gold octagonal gyroscopic bar with smooth glowing violet energy channel."""
+    gold_hi   = (244, 218, 122, 255)
+    gold_mid  = (214, 170, 68, 255)
+    gold_dark = (164, 122, 42, 255)
+    gold_deep = (128, 90, 30, 255)
+    vio_mid   = (156, 92, 236, 255)
+    vio_hi    = (214, 166, 255, 255)
 
     for fname, (fx, fy, fw, fh) in box_faces(u, v, w, h, d).items():
         for py in range(fh):
             for px in range(fw):
                 if fname in ("left", "right"):
-                    # Small 3x3 end caps (tucked inside corner clasps)
-                    is_center = (px == fw // 2 and py == fh // 2)
-                    diff.putpixel((fx + px, fy + py), gold_hi if is_center else gold_dark)
+                    # Clean end cap
+                    diff.putpixel((fx + px, fy + py), gold_mid if py == 0 else gold_dark)
                     continue
 
-                # Long faces (w x 3): top/bottom rows are gilded gold rails, middle row is violet rune channel!
+                # Smooth brushed-gold top & bottom rails (long calm sheen, zero 1px jitter)
+                center = fw // 2
+                near_center = abs(px - center) <= 2
                 if py == 0:
-                    col = gold_hi if (px % 4 in (1, 2)) else gold_mid
+                    col = gold_hi if near_center else gold_mid
                     diff.putpixel((fx + px, fy + py), col)
                 elif py == fh - 1:
-                    col = gold_dark if (px % 4 in (0, 3)) else gold_mid
+                    col = gold_mid if near_center else gold_dark
                     diff.putpixel((fx + px, fy + py), col)
                 else:
-                    # Middle channel: golden cross-rivet every 5 pixels, glowing amethyst crystal between
-                    if px == 0 or px == fw - 1 or (px % 5 == 0):
-                        diff.putpixel((fx + px, fy + py), gold_mid if px % 2 == 0 else gold_deep)
+                    # Clean continuous glowing violet channel with solid gold end-collars & center band
+                    if px == 0 or px == fw - 1:
+                        diff.putpixel((fx + px, fy + py), gold_dark)
+                    elif px == center:
+                        diff.putpixel((fx + px, fy + py), gold_mid)
+                    elif abs(px - center) == 1:
+                        diff.putpixel((fx + px, fy + py), gold_deep)
                     else:
-                        is_bright = (px % 5 in (2, 3))
+                        # Smooth glowing amethyst energy inlay
+                        is_bright = (abs(px - center) in (2, 3, 4))
                         vcol = vio_hi if is_bright else vio_mid
                         diff.putpixel((fx + px, fy + py), vcol)
-                        glow.putpixel((fx + px, fy + py), vcol if is_bright else vio_dark)
+                        glow.putpixel((fx + px, fy + py), vcol)
 
 
 def paint_gold_clasp(diff, glow, u, v, w, h, d):
-    """Octagonal ring corner bracket: burnished gold frame with central violet jewel."""
-    gold_hi   = (255, 238, 152, 255)
-    gold_mid  = (226, 178, 72, 255)
-    gold_dark = (146, 98, 30, 255)
-    gold_deep = (98, 62, 18, 255)
-    gem_hi    = (228, 178, 255, 255)
-    gem_mid   = (156, 82, 238, 255)
+    """Clean brushed-gold corner bracket framing a crisp 2x2 glowing violet jewel."""
+    gold_hi   = (244, 218, 122, 255)
+    gold_mid  = (214, 170, 68, 255)
+    gold_dark = (158, 116, 38, 255)
+    gem_hi    = (226, 180, 255, 255)
+    gem_mid   = (162, 94, 238, 255)
 
     for fname, (fx, fy, fw, fh) in box_faces(u, v, w, h, d).items():
         for py in range(fh):
@@ -210,48 +216,65 @@ def paint_gold_clasp(diff, glow, u, v, w, h, d):
                     col = gem_hi if (px == 1 and py == 1) else gem_mid
                     diff.putpixel((fx + px, fy + py), col)
                     glow.putpixel((fx + px, fy + py), col)
-                elif px == 0 or py == 0:
-                    diff.putpixel((fx + px, fy + py), gold_hi if (px + py) % 2 == 0 else gold_mid)
-                elif px == fw - 1 and py == fh - 1:
-                    diff.putpixel((fx + px, fy + py), gold_deep)
-                else:
+                elif py == 0:
+                    diff.putpixel((fx + px, fy + py), gold_hi)
+                elif py == fh - 1:
                     diff.putpixel((fx + px, fy + py), gold_dark)
+                else:
+                    diff.putpixel((fx + px, fy + py), gold_mid)
 
 
 def paint_asteroid_box(diff, glow, u, v, w, h, d, seed_offset=0):
-    """Rough weathered meteorite asteroid rock with dark craters and rare violet star flecks."""
-    pal = [
-        (36, 30, 42, 255),   # deep crater
-        (54, 46, 58, 255),   # dark stone
-        (74, 64, 76, 255),   # mid stone
-        (96, 85, 96, 255),   # light stone
-        (118, 106, 114, 255) # ridge highlight
-    ]
-    r = random.Random(9001 + seed_offset * 37)
+    """Smooth, simple End-City/Basalt-style cosmic meteorite rock — zero static pixel noise."""
+    # Tight 4-step calm slate-violet basalt ramp (~12-14 RGB per step)
+    rock_deep = (42, 37, 52, 255)
+    rock_dark = (54, 48, 66, 255)
+    rock_mid  = (68, 61, 82, 255)
+    rock_hi   = (82, 74, 98, 255)
+
     for fname, (fx, fy, fw, fh) in box_faces(u, v, w, h, d).items():
-        top_bias = 1 if fname == "top" else (-1 if fname == "bottom" else 0)
+        # Broad calm base fill with gentle vertical top-to-bottom lighting (no random noise, no harsh frame!)
         for py in range(fh):
             for px in range(fw):
-                edge = (px == 0 or py == 0 or px == fw - 1 or py == fh - 1)
-                idx = r.choices([0, 1, 2, 3, 4], weights=[10, 26, 36, 20, 8])[0]
-                if edge and (px == fw - 1 or py == fh - 1):
-                    idx = max(0, idx - 1)
-                elif edge and (px == 0 or py == 0):
-                    idx = min(4, idx + 1)
-                idx = max(0, min(4, idx + top_bias))
-                diff.putpixel((fx + px, fy + py), pal[idx])
+                if fname == "top":
+                    col = rock_hi if py < max(1, fh - 1) else rock_mid
+                elif fname == "bottom":
+                    col = rock_deep
+                else:
+                    if py == 0:
+                        col = rock_mid
+                    elif py == fh - 1:
+                        col = rock_deep
+                    else:
+                        col = rock_dark
+                diff.putpixel((fx + px, fy + py), col)
 
-        # Add 1 dark crater pit + 1 tiny starlight fleck on larger faces
-        if fw >= 5 and fh >= 5:
-            cx = r.randint(1, fw - 2)
-            cy = r.randint(1, fh - 2)
-            diff.putpixel((fx + cx, fy + cy), pal[0])
-            if cx + 1 < fw:
-                diff.putpixel((fx + cx + 1, fy + cy), pal[1])
-            sx = (cx + 2) % fw
-            sy = (cy + 2) % fh
-            diff.putpixel((fx + sx, fy + sy), (178, 118, 245, 255))
-            glow.putpixel((fx + sx, fy + sy), (156, 94, 235, 255))
+        # Clean 2x2 clustered stone facet & gentle crater depression on larger faces
+        if fw >= 4 and fh >= 4 and fname != "bottom":
+            # Deterministic clean offset based on seed_offset + face
+            ox = (seed_offset + (1 if fname in ("left", "back") else 0)) % max(1, fw - 2)
+            oy = 1 if fh >= 5 else 0
+            # Soft 2x2 slightly lighter stone patch
+            patch_c = rock_hi if fname == "top" else rock_mid
+            for dy in range(2):
+                for dx in range(2):
+                    if 0 <= ox + dx < fw and 0 <= oy + dy < fh:
+                        diff.putpixel((fx + ox + dx, fy + oy + dy), patch_c)
+
+            # One subtle 2x1 recessed crater shadow on larger 5x5+ faces
+            if fw >= 5 and fh >= 5:
+                cx = (fw - 2 - ox) % max(1, fw - 1)
+                cy = fh - 2
+                diff.putpixel((fx + cx, fy + cy), rock_deep)
+                if cx + 1 < fw:
+                    diff.putpixel((fx + cx + 1, fy + cy), rock_deep)
+
+        # Subtle single amethyst glint ONLY on the two largest asteroids' front/top faces (calm focal touch)
+        if seed_offset in (1, 2) and fname in ("front", "top") and fw >= 6 and fh >= 5:
+            gx = 2 if seed_offset == 1 else fw - 3
+            gy = fh // 2
+            diff.putpixel((fx + gx, fy + gy), (168, 112, 238, 255))
+            glow.putpixel((fx + gx, fy + gy), (144, 86, 224, 255))
 
 
 def build_entity_textures():

@@ -114,15 +114,15 @@ def hhash(x, y, seed=0):
     return ((n ^ (n >> 16)) & 0xFF) / 255.0
 
 
-# Palette ramps (cool-grey vampire skin, antique bone-gold crown, royal charcoal-plum robes, deep blood crimson, glowing ruby)
-SKIN = [hex_c(0x636773), hex_c(0x828694), hex_c(0xA4A8B5), hex_c(0xC2C6D2), hex_c(0xDADEE8)]
-HAIR = [hex_c(0x282730), hex_c(0x3D3B47), hex_c(0x545160)]
-GOLD = [hex_c(0x5C421C), hex_c(0x8C682A), hex_c(0xBA9440), hex_c(0xDFBD65), hex_c(0xF6DE8D)]
-CHAR = [hex_c(0x141118), hex_c(0x1E1924), hex_c(0x2A2332), hex_c(0x3A3042), hex_c(0x4C3F54)]
-CRIM = [hex_c(0x380912), hex_c(0x58101E), hex_c(0x7C1626), hex_c(0xA82032), hex_c(0xD43242)]
-GLOW_RED = [hex_c(0xA81424), hex_c(0xE82438), hex_c(0xFF4252), hex_c(0xFF9EA8)]
-WING_BONE = [hex_c(0x1A131C), hex_c(0x2C202E), hex_c(0x423144), hex_c(0x5A445C)]
-WING_MEM = [hex_c(0x24141D), hex_c(0x361C28), hex_c(0x4B2533), hex_c(0x612F3F)]
+# Calm Mojang Jappa palette ramps (tight 3-4 tonal steps ~8-16 RGB apart; high contrast strictly on focal points)
+SKIN = [hex_c(0x888C9A), hex_c(0xA4A8B6), hex_c(0xBEC2CF), hex_c(0xCFD3DF), hex_c(0xDCE0EA)]
+HAIR = [hex_c(0x211F29), hex_c(0x2C2A36), hex_c(0x383544)]
+GOLD = [hex_c(0x8C6B28), hex_c(0xAE8836), hex_c(0xCCA446), hex_c(0xE2BF60), hex_c(0xF0D47E)]
+CHAR = [hex_c(0x1B1822), hex_c(0x231F2C), hex_c(0x2C2736), hex_c(0x363042), hex_c(0x413A4F)]
+CRIM = [hex_c(0x4D131E), hex_c(0x661A28), hex_c(0x802333), hex_c(0x9A2D3E), hex_c(0xB4384A)]
+GLOW_RED = [hex_c(0xA81424), hex_c(0xE62438), hex_c(0xFF4858), hex_c(0xFF9EA8)]
+WING_BONE = [hex_c(0x241A24), hex_c(0x322532), hex_c(0x413141), hex_c(0x503D50)]
+WING_MEM = [hex_c(0x341822), hex_c(0x44202D), hex_c(0x542838), hex_c(0x643143)]
 CLEAR = (0, 0, 0, 0)
 
 
@@ -203,20 +203,40 @@ def face_rects(box):
     }
 
 
-def fill_box_shaded(canvas, box, ramp, seed=1, outline_dark=True):
-    """Paints all 6 faces of a box with subtle Jappa top-lit gradient and crisp bevels."""
+def fill_box_calm(canvas, box, ramp):
+    """Paints all 6 faces of a box in calm Mojang Jappa style (broad smooth tones, soft top-to-bottom light, zero static noise or 1px box borders)."""
     rects = face_rects(box)
-    face_bias = {"top": 0.85, "north": 0.65, "east": 0.50, "west": 0.45, "south": 0.35, "bottom": 0.15}
+    # Pick calm middle indices with gentle face-level variation (~1 ramp step)
+    hi = min(len(ramp) - 1, 3 if len(ramp) >= 4 else len(ramp) - 1)
+    mid_hi = min(len(ramp) - 1, 2 if len(ramp) >= 3 else len(ramp) - 1)
+    mid = min(len(ramp) - 1, 1 if len(ramp) >= 2 else 0)
+    lo = 0
+
     for fname, (rx, ry, rw, rh) in rects.items():
-        bias = face_bias[fname]
         for y in range(rh):
             for x in range(rw):
-                vy = 1.0 - (y / max(1, rh - 1)) if rh > 1 else 0.5
-                t = bias * 0.65 + vy * 0.25 + (hhash(x, y, seed + len(fname)) - 0.5) * 0.12
-                if outline_dark and (x == 0 or x == rw - 1 or y == rh - 1) and rw >= 3 and rh >= 3:
-                    t -= 0.18
-                idx = max(0, min(len(ramp) - 1, int(round(t * (len(ramp) - 1)))))
-                canvas.set(rx + x, ry + y, ramp[idx])
+                if fname == "top":
+                    c = ramp[hi if (rh > 2 and y == 0) else mid_hi]
+                elif fname == "bottom":
+                    c = ramp[lo]
+                elif fname == "north":
+                    if rh >= 5 and y == 0:
+                        c = ramp[mid_hi]
+                    elif rh >= 5 and y == rh - 1:
+                        c = ramp[lo]
+                    else:
+                        c = ramp[mid]
+                elif fname in ("east", "west"):
+                    if rh >= 5 and y == rh - 1:
+                        c = ramp[lo]
+                    else:
+                        c = ramp[mid]
+                else:  # south (back)
+                    if rh >= 5 and y >= rh - 2:
+                        c = ramp[lo]
+                    else:
+                        c = ramp[mid]
+                canvas.set(rx + x, ry + y, c)
 
 
 def build_sovereign_textures():
@@ -224,95 +244,90 @@ def build_sovereign_textures():
     tex = Canvas(128, 128, CLEAR)
     glow = Canvas(128, 128, CLEAR)
 
-    # 1. SKULL (8x8x8) — pale vampire face, dark brows, glowing crimson eyes, solemn mouth
+    # 1. SKULL (8x8x8) — smooth pale vampire face, stern brow, glowing crimson eyes, calm dark hair
     skull = BOX_UV["skull"]
-    fill_box_shaded(tex, skull, SKIN, seed=10, outline_dark=False)
+    fill_box_calm(tex, skull, SKIN)
     sr = face_rects(skull)
-    # Dark swept hairline on top, back, and upper sides
+    # Smooth swept dark hair on top, back, and upper sides (no diagonal stripes!)
     tx, ty, tw, th = sr["top"]
     tex.fill(tx, ty, tw, th, HAIR[1])
-    for y in range(th):
-        for x in range(tw):
-            tex.set(tx + x, ty + y, HAIR[2] if (x + y) % 3 == 0 else HAIR[1])
+    for x in range(2, tw - 2):
+        tex.set(tx + x, ty + 1, HAIR[2])
+        tex.set(tx + x, ty + 2, HAIR[2])
     sx, sy, sw, sh = sr["south"]
-    for y in range(sh):
-        for x in range(sw):
-            tex.set(sx + x, sy + y, HAIR[0] if y >= 6 else (HAIR[2] if x in (2, 5) and y < 5 else HAIR[1]))
+    tex.fill(sx, sy, sw, sh, HAIR[1])
+    for x in range(sw):
+        tex.set(sx + x, sy + sh - 1, HAIR[0])
+        tex.set(sx + x, sy + sh - 2, HAIR[0])
     for side in ("east", "west"):
         ex, ey, ew, eh = sr[side]
         for y in range(eh):
             for x in range(ew):
-                # Hair sweeps down over back of head and slightly over temple
                 back_edge = x if side == "west" else (ew - 1 - x)
                 if y < 2 or back_edge < 3 or (back_edge == 3 and y < 5):
                     tex.set(ex + x, ey + y, HAIR[0] if y == 0 else HAIR[1])
-                elif y == 4 and back_edge == 4:
-                    # Subtle ear shade
-                    tex.set(ex + x, ey + y, SKIN[1])
                 elif y == 7:
                     tex.set(ex + x, ey + y, SKIN[1])
+                else:
+                    tex.set(ex + x, ey + y, SKIN[2])
 
-    # Front face (north: 8x8)
+    # Front face (north: 8x8) — calm smooth pale Illager/vampire visage
     nx, ny, nw, nh = sr["north"]
-    for y in range(nh):
-        for x in range(nw):
-            # Subtle cheekbones and forehead highlight
-            if y in (0, 1):
-                c = SKIN[4] if 2 <= x <= 5 else SKIN[3]
-            elif y in (5, 6):
-                c = SKIN[2] if x in (0, 7) else SKIN[3]
-            elif y == 7:
-                c = SKIN[1] if x in (0, 1, 6, 7) else SKIN[2]
-            else:
-                c = SKIN[3] if 1 <= x <= 6 else SKIN[2]
-            tex.set(nx + x, ny + y, c)
-    # Widow's peak hairline at very top
+    tex.fill(nx, ny, nw, nh, SKIN[2])
+    # Gentle forehead & nose highlight
+    for x in range(2, 6):
+        tex.set(nx + x, ny + 1, SKIN[3])
+    # Soft chin/jaw shadow
+    for x in range(nw):
+        tex.set(nx + x, ny + 7, SKIN[1])
+    tex.set(nx + 0, ny + 6, SKIN[1])
+    tex.set(nx + 7, ny + 6, SKIN[1])
+    # Widow's peak hairline at top
     tex.set(nx + 0, ny + 0, HAIR[1]); tex.set(nx + 7, ny + 0, HAIR[1])
     tex.set(nx + 3, ny + 0, HAIR[0]); tex.set(nx + 4, ny + 0, HAIR[0])
     # Stern angled dark eyebrows (y=2)
     for x in (1, 2, 5, 6):
         tex.set(nx + x, ny + 2, HAIR[0])
-    tex.set(nx + 3, ny + 3, SKIN[1]); tex.set(nx + 4, ny + 3, SKIN[1])  # brow furrow shadow
-    # Dark eye sockets (y=3,4) with intense glowing crimson eyes (y=3)
+    tex.set(nx + 3, ny + 3, SKIN[1]); tex.set(nx + 4, ny + 3, SKIN[1])
+    # Intense glowing crimson eyes (focal point!)
     tex.set(nx + 1, ny + 3, GLOW_RED[1]); tex.set(nx + 2, ny + 3, GLOW_RED[3])
     tex.set(nx + 5, ny + 3, GLOW_RED[3]); tex.set(nx + 6, ny + 3, GLOW_RED[1])
-    # Emissive eyes!
     glow.set(nx + 1, ny + 3, GLOW_RED[1]); glow.set(nx + 2, ny + 3, GLOW_RED[3])
     glow.set(nx + 5, ny + 3, GLOW_RED[3]); glow.set(nx + 6, ny + 3, GLOW_RED[1])
-    # Under-eye gaunt vampire shadow
+    # Soft gaunt under-eye shadow (gentle, not harsh black)
     tex.set(nx + 1, ny + 4, SKIN[0]); tex.set(nx + 2, ny + 4, SKIN[1])
     tex.set(nx + 5, ny + 4, SKIN[1]); tex.set(nx + 6, ny + 4, SKIN[0])
-    # Nose bridge highlight
-    tex.set(nx + 3, ny + 4, SKIN[4]); tex.set(nx + 4, ny + 4, SKIN[3])
-    tex.set(nx + 3, ny + 5, SKIN[2]); tex.set(nx + 4, ny + 5, SKIN[2])
-    # Stern pale mouth with subtle fangs
+    # Nose bridge
+    tex.set(nx + 3, ny + 4, SKIN[3]); tex.set(nx + 4, ny + 4, SKIN[3])
+    tex.set(nx + 3, ny + 5, SKIN[1]); tex.set(nx + 4, ny + 5, SKIN[1])
+    # Stern mouth with subtle pale fangs
     for x in (2, 3, 4, 5):
         tex.set(nx + x, ny + 6, SKIN[0])
-    tex.set(nx + 2, ny + 6, SKIN[4])  # tiny fang glint left
-    tex.set(nx + 5, ny + 6, SKIN[4])  # tiny fang glint right
+    tex.set(nx + 2, ny + 6, SKIN[4])
+    tex.set(nx + 5, ny + 6, SKIN[4])
 
-    # 2. GILDED SPIKED CROWN & RUBY
+    # 2. GILDED SPIKED CROWN & RUBY (clean brushed gold, zero 1px checkerboard!)
     for k in ("crown_band", "crown_spire_c", "crown_spire_f", "crown_spire_m", "crown_spire_b", "crown_spire_bc"):
-        fill_box_shaded(tex, BOX_UV[k], GOLD, seed=20 + len(k), outline_dark=False)
-    # Add ornate dark gold filigree rivets to crown band
+        fill_box_calm(tex, BOX_UV[k], GOLD)
     cb = face_rects(BOX_UV["crown_band"])
     for fn in ("north", "south", "east", "west"):
         fx, fy, fw, fh = cb[fn]
         for x in range(fw):
-            tex.set(fx + x, fy + 0, GOLD[4] if x % 2 == 0 else GOLD[3])
-            tex.set(fx + x, fy + 1, GOLD[1] if x % 2 == 0 else GOLD[2])
-    # Make crown spires gleam bright gold at tips
+            # Smooth upper gold sheen, shaded lower band
+            is_mid = (fw // 3 <= x < fw - fw // 3)
+            tex.set(fx + x, fy + 0, GOLD[4] if is_mid else GOLD[3])
+            tex.set(fx + x, fy + 1, GOLD[2] if is_mid else GOLD[1])
     for k in ("crown_spire_c", "crown_spire_f", "crown_spire_m", "crown_spire_b", "crown_spire_bc"):
         rr = face_rects(BOX_UV[k])
         tx, ty, tw, th = rr["top"]
         tex.fill(tx, ty, tw, th, GOLD[4])
         for fn in ("north", "south", "east", "west"):
             fx, fy, fw, fh = rr[fn]
-            for x in range(fw):
-                tex.set(fx + x, fy + 0, GOLD[4])
-                tex.set(fx + x, fy + fh - 1, GOLD[1])
-    # Glowing crimson crown ruby (2x2x1)
-    fill_box_shaded(tex, BOX_UV["crown_ruby"], GLOW_RED, seed=31, outline_dark=False)
+            for y in range(fh):
+                for x in range(fw):
+                    tex.set(fx + x, fy + y, GOLD[4] if y == 0 else (GOLD[2] if y < fh - 1 else GOLD[1]))
+    # Glowing crimson crown ruby (2x2x1 focal point)
+    fill_box_calm(tex, BOX_UV["crown_ruby"], GLOW_RED)
     cr = face_rects(BOX_UV["crown_ruby"])
     rx, ry, rw, rh = cr["north"]
     tex.set(rx, ry, GLOW_RED[3]); tex.set(rx + 1, ry, GLOW_RED[2])
@@ -320,234 +335,218 @@ def build_sovereign_textures():
     glow.set(rx, ry, GLOW_RED[3]); glow.set(rx + 1, ry, GLOW_RED[2])
     glow.set(rx, ry + 1, GLOW_RED[1]); glow.set(rx + 1, ry + 1, GLOW_RED[1])
 
-    # 3. TORSO (9x10x5) — royal crimson vest, pale cravat V at top, charcoal lapels, gold belt clasp!
-    fill_box_shaded(tex, BOX_UV["torso"], CHAR, seed=40)
+    # 3. TORSO (9x10x5) — calm Evoker charcoal coat, smooth crimson vest, pale cravat, clean gold belt buckle
+    fill_box_calm(tex, BOX_UV["torso"], CHAR)
     tr = face_rects(BOX_UV["torso"])
     tx, ty, tw, th = tr["north"]
     for y in range(th):
         for x in range(tw):
             if 2 <= x <= 6:
-                # Deep crimson doublet center
                 if y == 0 and 3 <= x <= 5:
-                    c = SKIN[4] if x == 4 else SKIN[3]  # pale aristocratic cravat
+                    c = SKIN[4] if x == 4 else SKIN[3]
                 elif y == 1 and x == 4:
                     c = SKIN[3]
                 else:
-                    c = CRIM[3] if x == 4 else (CRIM[2] if x in (3, 5) else CRIM[1])
-                    if y in (3, 5) and x == 4:
-                        c = CRIM[4]
+                    # Smooth crimson waistcoat with subtle center highlight
+                    c = CRIM[2] if 3 <= x <= 5 else CRIM[1]
             else:
-                # Charcoal royal coat sides with thin crimson lapel
-                c = CRIM[2] if x in (1, 7) and y < 7 else CHAR[2 if x in (0, 8) else 1]
+                # Calm charcoal coat sides with crisp vertical crimson lapel
+                c = CRIM[2] if x in (1, 7) and y < 7 else CHAR[1]
             tex.set(tx + x, ty + y, c)
-    # Waist belt (y=7,8) with bright gold rectangular buckle (x=3..5, y=7..8)
+    # Clean waist belt (y=7,8) with crisp gold buckle on front (x=3..5)
     for x in range(tw):
         tex.set(tx + x, ty + 7, CHAR[0])
-        tex.set(tx + x, ty + 8, CHAR[1])
+        tex.set(tx + x, ty + 8, CHAR[0])
     for y in (7, 8):
         for x in (3, 4, 5):
             tex.set(tx + x, ty + y, GOLD[4] if (y == 7 and x == 4) else (GOLD[1] if (y == 8 and x == 4) else GOLD[3]))
-    # Belt continues around sides & back
+    # Solid clean waist sash with subtle crimson trim around sides & back (zero dotted static!)
     for fn in ("east", "west", "south"):
         fx, fy, fw, fh = tr[fn]
         for x in range(fw):
             tex.set(fx + x, fy + 7, CHAR[0])
-            tex.set(fx + x, fy + 8, GOLD[2] if x % 2 == 0 else CHAR[1])
+            tex.set(fx + x, fy + 8, CRIM[1])
 
     # 4. MANTLE YOKE (12x3x6) & CHEST BROOCH (2x2x1)
-    fill_box_shaded(tex, BOX_UV["mantle_yoke"], CHAR, seed=50)
+    fill_box_calm(tex, BOX_UV["mantle_yoke"], CHAR)
     mr = face_rects(BOX_UV["mantle_yoke"])
     for fn in ("north", "east", "west", "south"):
         fx, fy, fw, fh = mr[fn]
         for x in range(fw):
-            # Bottom gold royal trim!
-            tex.set(fx + x, fy + fh - 1, GOLD[4] if x % 3 == 1 else GOLD[3])
-            tex.set(fx + x, fy + fh - 2, CRIM[2] if fn == "north" and 3 <= x <= 8 else CHAR[2])
-    # Two gold shoulder clasps on front of yoke
+            # Clean solid brushed-gold royal edging along bottom of mantle
+            tex.set(fx + x, fy + fh - 1, GOLD[3] if (fw // 3 <= x < fw - fw // 3) else GOLD[2])
+            if fn == "north" and 3 <= x <= 8:
+                tex.set(fx + x, fy + fh - 2, CRIM[1])
+    # Clean gold shoulder clasps on front of yoke
     fx, fy, fw, fh = mr["north"]
     for cx in (3, 8):
         tex.set(fx + cx, fy + 0, GOLD[4])
         tex.set(fx + cx, fy + 1, GOLD[3])
-    # Crimson & gold chest brooch
-    fill_box_shaded(tex, BOX_UV["brooch"], GOLD, seed=55, outline_dark=False)
+    # Glowing crimson & gold chest brooch (focal point)
+    fill_box_calm(tex, BOX_UV["brooch"], GOLD)
     br = face_rects(BOX_UV["brooch"])
     bx, by, bw, bh = br["north"]
     tex.set(bx, by, GLOW_RED[2]); tex.set(bx + 1, by, GLOW_RED[1])
     tex.set(bx, by + 1, GOLD[3]); tex.set(bx + 1, by + 1, GOLD[4])
     glow.set(bx, by, GLOW_RED[2]); glow.set(bx + 1, by, GLOW_RED[1])
 
-    # 5. HIGH ROYAL COLLAR (charcoal exterior, deep crimson silk interior, gold rim)
+    # 5. HIGH ROYAL COLLAR (smooth charcoal exterior, calm crimson velvet interior, crisp gold top edge)
     for k in ("collar_back", "collar_r", "collar_l"):
-        fill_box_shaded(tex, BOX_UV[k], CHAR, seed=60 + len(k))
-    # Inside of collar_back is north (-Z) facing the head!
+        fill_box_calm(tex, BOX_UV[k], CHAR)
     cbr = face_rects(BOX_UV["collar_back"])
     cx, cy, cw, ch = cbr["north"]
     for y in range(ch):
         for x in range(cw):
-            tex.set(cx + x, cy + y, GOLD[3] if y == 0 else (CRIM[3] if y < 3 else CRIM[2]))
-    # Top edge of collar_back has crimson-gold piping
+            tex.set(cx + x, cy + y, GOLD[3] if y == 0 else (CRIM[2] if y < 3 else CRIM[1]))
     tx, ty, tw, th = cbr["top"]
-    tex.fill(tx, ty, tw, th, CRIM[3])
-    # Inner face of collar_r (+X = east) and collar_l (-X = west)
+    tex.fill(tx, ty, tw, th, GOLD[2])
     for k, inner_face in (("collar_r", "east"), ("collar_l", "west")):
         rr = face_rects(BOX_UV[k])
         ix, iy, iw, ih = rr[inner_face]
         for y in range(ih):
             for x in range(iw):
-                tex.set(ix + x, iy + y, GOLD[3] if y == 0 else CRIM[3 if y < 3 else 2])
+                tex.set(ix + x, iy + y, GOLD[3] if y == 0 else (CRIM[2] if y < 3 else CRIM[1]))
 
-    # 6. LOWER ROBES & RAGGED BLOODY-EDGED HEM (with glowing blood-sigil accents!)
-    fill_box_shaded(tex, BOX_UV["robe_inner"], CRIM, seed=70)
+    # 6. LOWER ROBES & CAPE — calm Evoker-style smooth vertical cloth folds, crisp crimson & gold trim!
+    fill_box_calm(tex, BOX_UV["robe_inner"], CRIM)
     rir = face_rects(BOX_UV["robe_inner"])
-    ix, iy, iw, ih = rir["north"]
-    for y in range(ih):
-        for x in range(iw):
-            fold = CRIM[3] if x in (2, 5) else (CRIM[1] if x in (0, 3, 4, 7) else CRIM[2])
-            if y >= ih - 2:
-                fold = CRIM[0] if (x + y) % 2 == 0 else CHAR[1]
-            tex.set(ix + x, iy + y, fold)
-    # Ragged cutout notches on very bottom row of inner robe
     for fn in ("north", "south"):
         fx, fy, fw, fh = rir[fn]
+        for y in range(fh):
+            for x in range(fw):
+                # Clean broad crimson folds (gentle 2-step vertical pleats)
+                fold = CRIM[2] if x in (2, 5) else CRIM[1]
+                if y == fh - 1:
+                    fold = CRIM[0]
+                tex.set(fx + x, fy + y, fold)
+        # Clean subtle hem notches
         for x in (1, 4, 6):
             tex.set(fx + x, fy + fh - 1, CLEAR)
 
-    # Outer royal coat panels (robe_r, robe_l): dark charcoal with crimson inner border & glowing crimson flame hem
+    # Outer royal coat panels (robe_r, robe_l): calm charcoal cloth, crisp crimson vertical border & clean trimmed hem
     for k, inner_x_north in (("robe_r", 0), ("robe_l", 3)):
-        fill_box_shaded(tex, BOX_UV[k], CHAR, seed=75 + inner_x_north)
+        fill_box_calm(tex, BOX_UV[k], CHAR)
         rr = face_rects(BOX_UV[k])
         for fn in ("north", "south", "east", "west"):
             fx, fy, fw, fh = rr[fn]
             for y in range(fh):
                 for x in range(fw):
-                    # Crimson vertical border along the inner front split
                     if fn == "north" and x == inner_x_north:
-                        tex.set(fx + x, fy + y, CRIM[3] if y < fh - 2 else GLOW_RED[1])
-                        if y >= fh - 3:
-                            glow.set(fx + x, fy + y, GLOW_RED[1])
-                    # Glowing jagged crimson blood-sigil flames near bottom hem!
-                    elif y == fh - 2 and (x + (1 if fn == "east" else 0)) % 2 == 0:
-                        tex.set(fx + x, fy + y, CRIM[4])
-                        glow.set(fx + x, fy + y, GLOW_RED[1])
-                    elif y == fh - 3 and x == fw // 2:
-                        tex.set(fx + x, fy + y, CRIM[3])
-                        glow.set(fx + x, fy + y, GLOW_RED[0])
+                        # Crisp vertical crimson & gold robe trim along front split
+                        tex.set(fx + x, fy + y, CRIM[2] if y < fh - 2 else CRIM[3])
+                    elif y == fh - 2:
+                        # Clean solid crimson hem band (zero glowing zigzag spam!)
+                        tex.set(fx + x, fy + y, CRIM[2])
+                    elif y == fh - 3 and fn == "north" and x == (1 if inner_x_north == 0 else 2):
+                        tex.set(fx + x, fy + y, GOLD[2])
                     elif y == fh - 1:
-                        # Ragged tattered teeth along bottom edge
-                        if (x + (0 if k == "robe_r" else 1)) % 2 == 0:
-                            tex.set(fx + x, fy + y, CRIM[3])
-                        else:
+                        # Tailored hem notches
+                        if (x == 1 and k == "robe_r") or (x == fw - 2 and k == "robe_l"):
                             tex.set(fx + x, fy + y, CLEAR)
+                        else:
+                            tex.set(fx + x, fy + y, CRIM[1])
+                    else:
+                        # Gentle single vertical cloth fold on broad surface
+                        tex.set(fx + x, fy + y, CHAR[2] if x == fw // 2 and y < fh - 3 else CHAR[1])
 
-    # Trailing royal back cape (11x21x1): tattered crimson-lined charcoal cape
-    fill_box_shaded(tex, BOX_UV["cape"], CHAR, seed=82)
+    # Trailing royal back cape (11x21x1): smooth charcoal cloth with clean crimson side trim & crimson silk lining
+    fill_box_calm(tex, BOX_UV["cape"], CHAR)
     cpr = face_rects(BOX_UV["cape"])
-    # Back of cape (south)
     sx, sy, sw, sh = cpr["south"]
     for y in range(sh):
         for x in range(sw):
-            if x in (0, sw - 1):
-                c = CRIM[2] if y < sh - 3 else CRIM[4]
-            elif y == 0:
+            if y == 0:
                 c = GOLD[3]
-            elif y >= sh - 4 and ((x in (2, 5, 8) and y >= sh - 3) or y == sh - 2):
-                c = CRIM[3]
-                if y == sh - 3 and x in (2, 5, 8):
-                    glow.set(sx + x, sy + y, GLOW_RED[1])
+            elif x in (0, sw - 1):
+                c = CRIM[2]
+            elif y == sh - 2:
+                c = CRIM[2]
+            elif y == sh - 1:
+                c = CRIM[1]
+            elif x in (3, 7) and y < sh - 2:
+                c = CHAR[2]  # soft vertical drape fold
             else:
-                c = CHAR[2] if (x in (3, 7)) else CHAR[1]
+                c = CHAR[1]
             tex.set(sx + x, sy + y, c)
-    # Inner face of cape (north): deep crimson silk!
+    # Inner face of cape (north): calm deep crimson velvet
     nx, ny, nw, nh = cpr["north"]
     for y in range(nh):
         for x in range(nw):
-            tex.set(nx + x, ny + y, CRIM[2 if (x % 3 == 0) else 1])
-    # Tattered jagged bottom notches on cape (both north & south!)
+            tex.set(nx + x, ny + y, CRIM[2] if x in (3, 7) else CRIM[1])
+    # Clean tailored hem notches on cape bottom
     for fn in ("north", "south"):
         fx, fy, fw, fh = cpr[fn]
-        for x in (1, 4, 6, 9):
+        for x in (2, 5, 8):
             tex.set(fx + x, fy + fh - 1, CLEAR)
-        for x in (4, 9):
-            tex.set(fx + x, fy + fh - 2, CLEAR)
 
     # Boots (3x3x3)
-    fill_box_shaded(tex, BOX_UV["boot"], CHAR, seed=88)
+    fill_box_calm(tex, BOX_UV["boot"], CHAR)
     br = face_rects(BOX_UV["boot"])
     bx, by, bw, bh = br["north"]
-    tex.set(bx + 1, by, CRIM[2])
+    tex.set(bx + 1, by, GOLD[2])
 
-    # 7. ARMS: Pauldron (5x4x6) with bright gold rim, charcoal/crimson sleeve (4x9x4), pale clawed hand (3x3x3)
-    fill_box_shaded(tex, BOX_UV["pauldron"], CHAR, seed=90)
+    # 7. ARMS: Pauldron (5x4x6) with clean gold edging, smooth charcoal sleeve with crimson/gold cuff, pale hand
+    fill_box_calm(tex, BOX_UV["pauldron"], CHAR)
     pr = face_rects(BOX_UV["pauldron"])
     for fn in ("north", "south", "east", "west"):
         fx, fy, fw, fh = pr[fn]
         for x in range(fw):
-            tex.set(fx + x, fy + fh - 1, GOLD[4] if x % 2 == 0 else GOLD[3])
-            tex.set(fx + x, fy + 0, CHAR[3])
+            tex.set(fx + x, fy + fh - 1, GOLD[3] if 1 <= x <= fw - 2 else GOLD[2])
+            tex.set(fx + x, fy + 0, CHAR[2])
 
-    fill_box_shaded(tex, BOX_UV["sleeve"], CHAR, seed=94)
+    fill_box_calm(tex, BOX_UV["sleeve"], CHAR)
     slr = face_rects(BOX_UV["sleeve"])
     for fn in ("north", "south", "east", "west"):
         fx, fy, fw, fh = slr[fn]
         for x in range(fw):
-            # Crimson flame cuff at bottom of sleeve (just like Panel 2!)
-            tex.set(fx + x, fy + fh - 1, CRIM[4] if x % 2 == 0 else CRIM[3])
-            tex.set(fx + x, fy + fh - 2, CRIM[2] if x in (1, 2) else CHAR[1])
-            if x in (1, 2):
-                glow.set(fx + x, fy + fh - 1, GLOW_RED[1])
+            # Clean Evoker-style gold stripe + crimson velvet cuff
+            tex.set(fx + x, fy + fh - 3, GOLD[2])
+            tex.set(fx + x, fy + fh - 2, CRIM[2])
+            tex.set(fx + x, fy + fh - 1, CRIM[1])
 
-    fill_box_shaded(tex, BOX_UV["hand"], SKIN, seed=98, outline_dark=False)
+    fill_box_calm(tex, BOX_UV["hand"], SKIN)
     hr = face_rects(BOX_UV["hand"])
     for fn in ("north", "south", "east", "west"):
         fx, fy, fw, fh = hr[fn]
-        # Pale fingers with subtle dark claw tips on bottom row
         for x in range(fw):
-            tex.set(fx + x, fy + fh - 1, SKIN[0] if x != 1 else SKIN[1])
+            tex.set(fx + x, fy + fh - 1, SKIN[1])
 
-    # 8. WIDE FLARING BAT WINGS (leathery charcoal-plum-crimson with sculpted bone ribs & scalloped alpha cutout!)
+    # 8. WIDE BAT WINGS (clean leathery dark-burgundy membranes + simple bone struts, zero noisy streaks!)
     for k in ("wing_arm_in", "wing_arm_out"):
-        fill_box_shaded(tex, BOX_UV[k], WING_BONE, seed=105 + len(k), outline_dark=False)
-    fill_box_shaded(tex, BOX_UV["wing_thumb"], SKIN, seed=108, outline_dark=False)  # pale bone thumb-claw
+        fill_box_calm(tex, BOX_UV[k], WING_BONE)
+    fill_box_calm(tex, BOX_UV["wing_thumb"], SKIN)
 
-    # Inner wing membrane (10x11x1): alpha-cutout scalloped arches along bottom!
-    fill_box_shaded(tex, BOX_UV["wing_mem_in"], WING_MEM, seed=112, outline_dark=False)
+    # Inner wing membrane (10x11x1)
+    fill_box_calm(tex, BOX_UV["wing_mem_in"], WING_MEM)
     wmi = face_rects(BOX_UV["wing_mem_in"])
     for fn in ("north", "south"):
         fx, fy, fw, fh = wmi[fn]
         for y in range(fh):
             for x in range(fw):
-                # Mirror x on south face so front/back cutout matches perfectly!
                 mx = x if fn == "north" else (fw - 1 - x)
-                # Two scalloped bat arches: tips at mx=0, 5, 9; hollowed curves between
                 arch = min(abs(mx - 0), abs(mx - 5), abs(mx - 9))
                 max_y = fh - 1 - int(arch * 1.15)
                 if y > max_y:
                     tex.set(fx + x, fy + y, CLEAR)
                 elif mx in (0, 5, 9) or y == 0:
-                    # Darker leathery bone rib veins
-                    tex.set(fx + x, fy + y, WING_BONE[2 if y < fh // 2 else 1])
+                    tex.set(fx + x, fy + y, WING_BONE[1])
                 elif y == max_y:
-                    # Crisp darker scalloped edge
                     tex.set(fx + x, fy + y, WING_BONE[0])
                 else:
-                    # Warm maroon-charcoal translucent leather highlight near center of panels
-                    t = 1.0 - (y / max(1, max_y))
-                    tex.set(fx + x, fy + y, WING_MEM[3 if t > 0.65 else (2 if t > 0.35 else 1)])
-    # Clear bottom/side caps of thin membrane so cutout looks super crisp
+                    # Calm smooth leather gradient (2 close values)
+                    tex.set(fx + x, fy + y, WING_MEM[2] if y < fh // 2 else WING_MEM[1])
     for fn in ("bottom", "east", "west"):
         fx, fy, fw, fh = wmi[fn]
         tex.fill(fx, fy, fw, fh, CLEAR)
 
-    # Outer wing membranes (10x12x1): mirrored left/right so both sweep symmetrically to pointed bat wingtips!
+    # Outer wing membranes (10x12x1)
     for key, flip in (("wing_mem_out_r", False), ("wing_mem_out_l", True)):
-        fill_box_shaded(tex, BOX_UV[key], WING_MEM, seed=118, outline_dark=False)
+        fill_box_calm(tex, BOX_UV[key], WING_MEM)
         wmo = face_rects(BOX_UV[key])
         for fn in ("north", "south"):
             fx, fy, fw, fh = wmo[fn]
             for y in range(fh):
                 for x in range(fw):
-                    # On right wing north face: x=0 is +X (inner joint), x=fw-1 is -X (outer tip)
-                    # On left wing north face: x=fw-1 is inner joint, x=0 is outer tip -> mirror!
                     mx = x if fn == "north" else (fw - 1 - x)
                     if flip:
                         mx = fw - 1 - mx
@@ -559,13 +558,12 @@ def build_sovereign_textures():
                     max_y = fh - 1 - slope - int(arch * 1.1)
                     if y > max_y:
                         tex.set(fx + x, fy + y, CLEAR)
-                    elif mx in (0, 4, 8) or y == 0 or abs(y - mx) <= 0:
-                        tex.set(fx + x, fy + y, WING_BONE[2 if y < 6 else 1])
+                    elif mx in (0, 4, 8) or y == 0:
+                        tex.set(fx + x, fy + y, WING_BONE[1])
                     elif y == max_y:
                         tex.set(fx + x, fy + y, WING_BONE[0])
                     else:
-                        t = 1.0 - (y / max(1, max_y))
-                        tex.set(fx + x, fy + y, WING_MEM[3 if t > 0.6 else (2 if t > 0.3 else 1)])
+                        tex.set(fx + x, fy + y, WING_MEM[2] if y < fh // 2 else WING_MEM[1])
         for fn in ("bottom", "east", "west"):
             fx, fy, fw, fh = wmo[fn]
             tex.fill(fx, fy, fw, fh, CLEAR)
@@ -580,6 +578,7 @@ def build_sovereign_textures():
 # ---------------------------------------------------------------------------
 def build_blood_sigil_texture():
     c = Canvas(32, 32, CLEAR)
+    sigil_red = [hex_c(0xA81424), hex_c(0xE82438), hex_c(0xFF4252), hex_c(0xFF9EA8)]
     cx, cy = 15.5, 15.5
     for y in range(32):
         for x in range(32):
@@ -590,18 +589,18 @@ def build_blood_sigil_texture():
             spike = 1.8 * max(0.0, math.cos(ang * 4.0)) ** 3
             if 10.6 <= r <= 13.0 + spike:
                 alpha = 255 if 11.2 <= r <= 12.6 + spike * 0.7 else 160
-                col = GLOW_RED[2] if abs(r - 11.8) < 0.7 else GLOW_RED[0]
+                col = sigil_red[2] if abs(r - 11.8) < 0.7 else sigil_red[0]
                 c.set(x, y, (col[0], col[1], col[2], alpha))
             # Inner rotated diamond / rune cross (|dx| + |dy| ~ 7..9)
             manh = abs(dx) + abs(dy)
             if 7.0 <= manh <= 9.0:
-                c.set(x, y, GLOW_RED[2])
+                c.set(x, y, sigil_red[2])
             # Rune spokes along 45-deg diagonals
             if 3.0 <= r <= 11.0 and abs(abs(dx) - abs(dy)) <= 0.8:
-                c.set(x, y, GLOW_RED[1])
+                c.set(x, y, sigil_red[1])
             # Blazing crimson-white core
             if r <= 4.2:
-                col = GLOW_RED[3] if r <= 2.1 else GLOW_RED[2]
+                col = sigil_red[3] if r <= 2.1 else sigil_red[2]
                 c.set(x, y, col)
             elif r <= 6.0 and c.get(x, y)[3] == 0:
                 # Soft crimson aura halo
@@ -627,19 +626,19 @@ def build_crimson_bat_textures():
     tex = Canvas(64, 64, CLEAR)
     glow = Canvas(64, 64, CLEAR)
 
-    fill_box_shaded(tex, BAT_UV["body"], CHAR, seed=201)
-    fill_box_shaded(tex, BAT_UV["head"], CHAR, seed=202)
-    fill_box_shaded(tex, BAT_UV["ear"], WING_BONE, seed=203, outline_dark=False)
+    fill_box_calm(tex, BAT_UV["body"], CHAR)
+    fill_box_calm(tex, BAT_UV["head"], CHAR)
+    fill_box_calm(tex, BAT_UV["ear"], WING_BONE)
     # Glowing crimson eyes on bat head front!
     hr = face_rects(BAT_UV["head"])
     nx, ny, nw, nh = hr["north"]
     tex.set(nx + 0, ny + 1, GLOW_RED[2]); tex.set(nx + 3, ny + 1, GLOW_RED[2])
     glow.set(nx + 0, ny + 1, GLOW_RED[3]); glow.set(nx + 3, ny + 1, GLOW_RED[3])
-    # Tiny crimson fangs
+    # Tiny pale fangs
     tex.set(nx + 1, ny + 3, SKIN[4]); tex.set(nx + 2, ny + 3, SKIN[4])
 
-    # Scalloped crimson-charcoal bat wings
-    fill_box_shaded(tex, BAT_UV["wing"], WING_MEM, seed=205, outline_dark=False)
+    # Clean dark-burgundy bat wings with simple bone struts
+    fill_box_calm(tex, BAT_UV["wing"], WING_MEM)
     wr = face_rects(BAT_UV["wing"])
     for fn in ("north", "south"):
         fx, fy, fw, fh = wr[fn]
@@ -649,9 +648,9 @@ def build_crimson_bat_textures():
                 if y == fh - 1 and mx in (1, 2, 5, 6):
                     tex.set(fx + x, fy + y, CLEAR)
                 elif y == 0 or mx in (0, 4, 7):
-                    tex.set(fx + x, fy + y, WING_BONE[2])
+                    tex.set(fx + x, fy + y, WING_BONE[1])
                 else:
-                    tex.set(fx + x, fy + y, CRIM[2] if y == 2 else WING_MEM[2])
+                    tex.set(fx + x, fy + y, WING_MEM[2] if y <= 2 else WING_MEM[1])
     for fn in ("bottom", "east", "west"):
         fx, fy, fw, fh = wr[fn]
         tex.fill(fx, fy, fw, fh, CLEAR)
@@ -691,13 +690,13 @@ def build_trophy_sprite():
     pal = {
         ".": CLEAR,
         "o": hex_c(0x3B260F),
-        "d": GOLD[1],
-        "g": GOLD[2],
-        "h": GOLD[3],
-        "S": GOLD[4],
-        "r": CRIM[2],
-        "R": GLOW_RED[1],
-        "W": GLOW_RED[3],
+        "d": hex_c(0x8C682A),
+        "g": hex_c(0xBA9440),
+        "h": hex_c(0xDFBD65),
+        "S": hex_c(0xF6DE8D),
+        "r": hex_c(0x7C1626),
+        "R": hex_c(0xE82438),
+        "W": hex_c(0xFF9EA8),
     }
     for y, row in enumerate(art):
         for x, ch in enumerate(row):
@@ -730,12 +729,12 @@ def build_spawn_egg_sprite():
     pal = {
         ".": CLEAR,
         "o": hex_c(0x110C14),
-        "C": CHAR[2],
-        "c": CHAR[3],
-        "h": GOLD[4],
-        "G": GOLD[2],
-        "r": CRIM[3],
-        "R": GLOW_RED[2],
+        "C": hex_c(0x2A2332),
+        "c": hex_c(0x3A3042),
+        "h": hex_c(0xF6DE8D),
+        "G": hex_c(0xBA9440),
+        "r": hex_c(0xA82032),
+        "R": hex_c(0xFF4252),
     }
     for y, row in enumerate(art):
         for x, ch in enumerate(row):

@@ -83,43 +83,42 @@ def lerp_c(c1, c2, t):
 
 
 # ---------------------------------------------------------------------------
-# Color Palette (faithful to Panel 2 — Ancient Cinder Drake concept art)
+# Calm Mojang Jappa Palette (Ender Dragon-style broad matte scales + ivory bone + crisp magma core)
 # ---------------------------------------------------------------------------
-# Charred obsidian / dark burnt-umber dragon scales
-SCALE_DEEP    = (29, 20, 21, 255)
-SCALE_DARK    = (46, 30, 29, 255)
-SCALE_MID     = (67, 42, 36, 255)
-SCALE_LIGHT   = (92, 57, 44, 255)
-SCALE_HIGH    = (114, 71, 52, 255)
-SCALE_RUST    = (136, 70, 42, 255)
+# Broad matte dark-charcoal / warm burnt-umber dragon scales (~12-14 RGB steps!)
+SCALE_DEEP    = (31, 23, 23, 255)
+SCALE_DARK    = (43, 32, 30, 255)
+SCALE_MID     = (56, 42, 38, 255)
+SCALE_LIGHT   = (70, 53, 46, 255)
+SCALE_HIGH    = (84, 64, 55, 255)
 
-# Molten magma cracks & glowing core
-MAGMA_DARK    = (166, 48, 16, 255)
-MAGMA_RED     = (216, 78, 18, 255)
-MAGMA_ORANGE  = (248, 128, 24, 255)
-MAGMA_GOLD    = (255, 194, 52, 255)
-MAGMA_WHITE   = (255, 242, 160, 255)
+# Molten magma cracks & glowing core (focal points ONLY: chest, belly keel, throat, inner jaw, eyes)
+MAGMA_DARK    = (146, 46, 18, 255)
+MAGMA_RED     = (196, 72, 20, 255)
+MAGMA_ORANGE  = (238, 122, 26, 255)
+MAGMA_GOLD    = (255, 192, 56, 255)
+MAGMA_WHITE   = (255, 242, 166, 255)
 
-# Emissive glow colors (additive EyesLayer; black/transparent = no glow)
+# Emissive glow colors (additive EyesLayer; transparent = no glow)
 GLOW_NONE     = (0, 0, 0, 0)
-GLOW_DIM      = (115, 36, 8, 255)
-GLOW_EMBER    = (190, 68, 14, 255)
-GLOW_ORANGE   = (245, 120, 20, 255)
-GLOW_GOLD     = (255, 198, 56, 255)
-GLOW_CORE     = (255, 246, 175, 255)
+GLOW_DIM      = (110, 36, 10, 255)
+GLOW_EMBER    = (184, 68, 16, 255)
+GLOW_ORANGE   = (240, 118, 22, 255)
+GLOW_GOLD     = (255, 194, 56, 255)
+GLOW_CORE     = (255, 244, 172, 255)
 
-# Pale fossilized dragon bone (horns, dorsal spikes, claws, teeth)
-BONE_SHADOW   = (124, 108, 86, 255)
-BONE_MID      = (176, 160, 128, 255)
-BONE_LIGHT    = (218, 204, 168, 255)
-BONE_BRIGHT   = (242, 234, 208, 255)
+# Smooth cream-ivory fossilized dragon bone (horns, dorsal spikes, claws, teeth)
+BONE_SHADOW   = (146, 134, 112, 255)
+BONE_MID      = (182, 170, 144, 255)
+BONE_LIGHT    = (214, 204, 178, 255)
+BONE_BRIGHT   = (236, 228, 204, 255)
 
-# Wing membrane (charred burnt-orange to amber leather)
-WING_EDGE     = (44, 25, 22, 255)
-WING_DARK     = (98, 41, 21, 255)
-WING_MID      = (156, 66, 24, 255)
-WING_AMBER    = (208, 98, 28, 255)
-WING_VEIN     = (244, 148, 38, 255)
+# Calm dark-amber veined wing membrane (clean leathery panels)
+WING_EDGE     = (44, 26, 23, 255)
+WING_DARK     = (86, 39, 23, 255)
+WING_MID      = (124, 56, 27, 255)
+WING_AMBER    = (160, 76, 32, 255)
+WING_VEIN     = (194, 96, 34, 255)
 
 
 # ---------------------------------------------------------------------------
@@ -195,134 +194,116 @@ def face_rects(name):
     }
 
 
-def paint_scales(albedo, glow, rect, seed, top_bright=0.0, molten_bottom=0.0, crack_density=0.0, face_kind="side"):
-    """Paints Jappa-style armored obsidian/charred-brown dragonscales with optional magma cracks."""
+def paint_scales(albedo, glow, rect, seed, face_kind="side", chest_seam=False):
+    """Paints calm Ender-Dragon-style broad matte dark-umber scales (large 3x2/2x2 blocks, zero random noise or 1px box frames)."""
     rx, ry, rw, rh = rect
+    # Gentle face-level lighting (like vanilla Ender Dragon)
     for ly in range(rh):
         for lx in range(rw):
             x, y = rx + lx, ry + ly
-            # Staggered brick/scale tile pattern (2x2 or 2x3 overlapping scales)
+            # Large staggered 3x2 scale plates (calm broad blocks, low contrast!)
             row = ly // 2
-            col = (lx + (row % 2)) // 2
-            tile_h = h2(col, row, seed)
-            local_x = (lx + (row % 2)) % 2
+            offset = (row % 2) * 1
+            col = (lx + offset) // 3
+            local_x = (lx + offset) % 3
             local_y = ly % 2
-            edge = (local_x == 0 and local_y == 1)
 
-            # Vertical shading gradient
-            v_frac = ly / max(1, rh - 1)
-            shade = tile_h * 0.55 + (1.0 - v_frac) * 0.25 + top_bright
-            if edge:
-                shade -= 0.22
-            if lx == 0 or lx == rw - 1 or ly == 0 or ly == rh - 1:
-                shade -= 0.10
-
-            if shade < 0.22:
-                c = SCALE_DEEP
-            elif shade < 0.42:
-                c = SCALE_DARK
-            elif shade < 0.64:
-                c = SCALE_MID
-            elif shade < 0.82:
-                c = SCALE_LIGHT
+            # Broad calm base: ~65-75% SCALE_DARK/MID, subtle 1-step scale shading
+            if face_kind == "top":
+                # Slightly lighter dorsal plates along spine
+                if local_y == 1 and local_x == 2 and rw >= 4 and rh >= 4:
+                    c = SCALE_DARK
+                elif (row + col) % 3 == 0:
+                    c = SCALE_LIGHT
+                else:
+                    c = SCALE_MID
+            elif face_kind == "bottom":
+                c = SCALE_DEEP if local_y == 1 else SCALE_DARK
             else:
-                c = SCALE_HIGH
-
-            # Subtle warm scorched rust accent on occasional scale edges
-            if tile_h > 0.83 and local_y == 0:
-                c = SCALE_RUST
+                # Side/front/back: smooth top-to-bottom shading + subtle overlapping scale plates
+                v_frac = ly / max(1, rh - 1) if rh > 1 else 0.5
+                if v_frac < 0.22:
+                    c = SCALE_MID if (col + row) % 2 == 0 else SCALE_DARK
+                elif v_frac > 0.80:
+                    c = SCALE_DEEP
+                else:
+                    # Broad calm matte surface with gentle 2x2 / 3x2 scale block variation
+                    if (col + row * 2) % 3 == 0 and local_y == 0:
+                        c = SCALE_MID
+                    elif local_x == 0 and local_y == 1 and rw >= 6 and rh >= 5 and (col + row) % 2 == 0:
+                        c = SCALE_DEEP
+                    else:
+                        c = SCALE_DARK
 
             albedo.set(x, y, c)
 
-            # Optional glowing magma cracks along scale mortar seams
-            is_seam = (local_x == 0) or (local_y == 1)
-            if crack_density > 0.0 and is_seam:
-                # Veined crack wave across the face
-                wave = math.sin((lx * 0.85 + ly * 0.55) + seed * 0.7) * 0.5 + 0.5
-                chance = h2(lx, ly, seed + 91)
-                if wave * 0.6 + chance * 0.4 > (1.0 - crack_density):
-                    if v_frac > 0.45 or face_kind == "front":
-                        albedo.set(x, y, MAGMA_ORANGE)
-                        glow.set(x, y, GLOW_ORANGE)
-                    else:
-                        albedo.set(x, y, MAGMA_RED)
-                        glow.set(x, y, GLOW_EMBER)
-
-            # Molten glow rising from the bottom/belly edge
-            if molten_bottom > 0.0 and v_frac > (1.0 - molten_bottom):
-                b_strength = (v_frac - (1.0 - molten_bottom)) / molten_bottom
-                n = h2(lx, ly, seed + 33)
-                if b_strength > 0.65 or (is_seam and b_strength > 0.25) or n < b_strength * 0.55:
-                    if b_strength > 0.82 and n > 0.35:
-                        albedo.set(x, y, MAGMA_GOLD)
-                        glow.set(x, y, GLOW_GOLD)
-                    elif b_strength > 0.45:
-                        albedo.set(x, y, MAGMA_ORANGE)
-                        glow.set(x, y, GLOW_ORANGE)
-                    else:
-                        albedo.set(x, y, MAGMA_RED)
-                        glow.set(x, y, GLOW_EMBER)
+    # Optional single crisp ember fissure ONLY on chest sides near the glowing sternum!
+    if chest_seam and rw >= 8 and rh >= 8:
+        cy = rh - 3
+        vein = [(1, cy), (2, cy), (3, cy - 1), (4, cy - 1)]
+        for vx, vy in vein:
+            if 0 <= vx < rw and 0 <= vy < rh:
+                is_hot = (vx == 2)
+                albedo.set(rx + vx, ry + vy, MAGMA_ORANGE if is_hot else MAGMA_RED)
+                glow.set(rx + vx, ry + vy, GLOW_ORANGE if is_hot else GLOW_EMBER)
 
 
 def paint_molten_plates(albedo, glow, rect, seed, intensity=1.0):
-    """Paints segmented blazing-molten chest/belly magma plates with dark charred ribs."""
+    """Paints clean segmented draconic belly scutes with crisp glowing molten-orange/gold cracks (zero random speckles!)."""
     rx, ry, rw, rh = rect
     for ly in range(rh):
         for lx in range(rw):
             x, y = rx + lx, ry + ly
-            cx = abs((lx + 0.5) / max(1, rw) - 0.5) * 2.0  # 0 at center, 1 at edge
-            # Horizontal rib bands every 3px
-            rib = (ly % 3 == 0)
-            center_vein = cx < 0.38
-            mid_glow = cx < 0.72
-            n = h2(lx, ly, seed)
+            # Distance from horizontal center (0 at center keel, 1 at outer edge)
+            cx = abs((lx + 0.5) / max(1, rw) - 0.5) * 2.0
+            # Clean broad 3px-tall armored belly scutes separated by crisp 1px molten fissures!
+            is_crack_row = (ly % 3 == 1)
+            is_center_crack = (cx < 0.24)
+            is_mid_band = (cx < 0.62)
 
-            if rib and not center_vein and cx > 0.55:
-                albedo.set(x, y, SCALE_DARK)
-            elif rib and cx >= 0.28:
-                albedo.set(x, y, MAGMA_DARK if n < 0.5 else SCALE_MID)
-                if n >= 0.5:
-                    glow.set(x, y, GLOW_DIM)
-            elif center_vein:
-                if (ly % 3 == 1) and cx < 0.22 and intensity > 0.8:
+            if is_center_crack:
+                # Crisp bright molten core line running cleanly down sternum/belly keel
+                if is_crack_row and intensity > 0.85:
                     albedo.set(x, y, MAGMA_WHITE)
                     glow.set(x, y, GLOW_CORE)
-                elif n > 0.25:
+                elif is_crack_row:
                     albedo.set(x, y, MAGMA_GOLD)
                     glow.set(x, y, GLOW_GOLD)
                 else:
                     albedo.set(x, y, MAGMA_ORANGE)
                     glow.set(x, y, GLOW_ORANGE)
-            elif mid_glow:
-                if (ly % 3 == 2) or n > 0.45:
-                    albedo.set(x, y, MAGMA_ORANGE)
-                    glow.set(x, y, GLOW_ORANGE)
+            elif is_crack_row and is_mid_band:
+                # Crisp horizontal molten cracks branching cleanly between dark scute plates
+                if cx < 0.42:
+                    albedo.set(x, y, MAGMA_GOLD if intensity > 0.9 else MAGMA_ORANGE)
+                    glow.set(x, y, GLOW_GOLD if intensity > 0.9 else GLOW_ORANGE)
                 else:
                     albedo.set(x, y, MAGMA_RED)
                     glow.set(x, y, GLOW_EMBER)
-            else:
-                if n > 0.72 and not rib:
-                    albedo.set(x, y, MAGMA_RED)
+            elif is_mid_band:
+                # Calm dark-charred scute plate with warm ember edge near center
+                if cx < 0.36:
+                    albedo.set(x, y, MAGMA_DARK)
                     glow.set(x, y, GLOW_DIM)
                 else:
-                    albedo.set(x, y, SCALE_DARK if n < 0.5 else SCALE_MID)
+                    albedo.set(x, y, SCALE_MID if (ly % 3 == 0) else SCALE_DARK)
+            else:
+                # Calm dark armored outer flank blending smoothly into side scales
+                albedo.set(x, y, SCALE_DARK if (ly % 3 != 2) else SCALE_DEEP)
 
 
 def paint_bone(albedo, rect, seed, tip_up=True):
-    """Paints pale fossilized bone with Jappa-style weathered shading."""
+    """Paints smooth cream-ivory fossilized bone (gentle clean top-to-bottom gradient, zero static grain!)."""
     rx, ry, rw, rh = rect
     for ly in range(rh):
         for lx in range(rw):
             x, y = rx + lx, ry + ly
-            t = (1.0 - ly / max(1, rh - 1)) if tip_up else (ly / max(1, rh - 1))
-            edge = (lx == 0 or lx == rw - 1)
-            n = h2(lx, ly, seed) * 0.25
-            val = t * 0.75 + n - (0.18 if edge and rw > 2 else 0.0)
-            if val < 0.25:
+            t = (1.0 - ly / max(1, rh - 1)) if tip_up else (ly / max(1, rh - 1)) if rh > 1 else 0.65
+            if t < 0.25:
                 c = BONE_SHADOW
-            elif val < 0.55:
+            elif t < 0.58:
                 c = BONE_MID
-            elif val < 0.82:
+            elif t < 0.85:
                 c = BONE_LIGHT
             else:
                 c = BONE_BRIGHT
@@ -330,53 +311,38 @@ def paint_bone(albedo, rect, seed, tip_up=True):
 
 
 def paint_wing_membrane(albedo, glow, rect, seed, is_outer=False):
-    """Paints fiery charred-amber veined draconic wing membrane with dark scalloped trailing edge."""
+    """Paints clean, calm dark-amber leathery wing membranes with simple bone finger struts and subtle ember veins."""
     rx, ry, rw, rh = rect
     for ly in range(rh):
         for lx in range(rw):
             x, y = rx + lx, ry + ly
-            u_f = lx / max(1, rw - 1)
-            v_f = ly / max(1, rh - 1)  # 0 near leading bone spar, 1 at trailing edge
+            u_f = lx / max(1, rw - 1) if rw > 1 else 0.5
+            v_f = ly / max(1, rh - 1) if rh > 1 else 0.5
 
-            # Subtle scalloped dark border at trailing edge
-            scallop = math.sin(u_f * math.pi * (3.0 if is_outer else 2.0)) * 0.10
+            # Clean scalloped dark trailing edge
+            scallop = math.sin(u_f * math.pi * (3.0 if is_outer else 2.0)) * 0.08
             if v_f > 0.88 - scallop:
-                albedo.set(x, y, WING_EDGE if v_f > 0.93 - scallop else SCALE_DARK)
-                continue
-
-            # Radiating bone finger veins fanning from leading edge
-            vein_dist = min(
-                abs(u_f - 0.18 - v_f * 0.10),
-                abs(u_f - 0.52 - v_f * 0.08),
-                abs(u_f - 0.84 - v_f * 0.06),
-            )
-            if vein_dist < 0.045:
-                albedo.set(x, y, SCALE_DARK if v_f < 0.4 else WING_EDGE)
-                continue
-
-            # Glowing magma veins branching near the rib struts & center
-            glow_vein = (
-                abs(math.sin((u_f * 5.0 + v_f * 2.5) * math.pi)) < 0.14
-                and v_f > 0.12 and v_f < 0.80
-            )
-            n = h2(lx, ly, seed)
-
-            # Warm ember gradient: darker near leading bone & trailing edge, blazing amber in the center
-            heat = math.sin(v_f * math.pi) * (0.85 if not is_outer else 0.95) + n * 0.25
-            if glow_vein and heat > 0.45:
-                albedo.set(x, y, MAGMA_GOLD if heat > 0.85 else WING_VEIN)
-                glow.set(x, y, GLOW_GOLD if heat > 0.85 else GLOW_ORANGE)
-            elif heat > 0.82:
-                albedo.set(x, y, WING_AMBER)
-                glow.set(x, y, GLOW_EMBER)
-            elif heat > 0.55:
-                albedo.set(x, y, WING_MID)
-                if n > 0.65:
-                    glow.set(x, y, GLOW_DIM)
-            elif heat > 0.30:
-                albedo.set(x, y, WING_DARK)
-            else:
                 albedo.set(x, y, WING_EDGE)
+                continue
+
+            # Simple crisp bone finger struts fanning cleanly across membrane
+            if lx in (2, rw // 2, rw - 3) or ly == 0:
+                albedo.set(x, y, WING_EDGE if ly > 1 else SCALE_DARK)
+                continue
+
+            # Calm broad dark-amber leather panel with gentle gradient (brightest near upper-mid, darker toward trailing edge)
+            if v_f < 0.16:
+                albedo.set(x, y, WING_DARK)
+            elif v_f < 0.62:
+                # Subtle warm glowing ember sheen running gently beside main finger ribs
+                near_rib = (lx in (3, rw // 2 + 1)) and (2 <= ly <= rh - 4)
+                if near_rib:
+                    albedo.set(x, y, WING_VEIN)
+                    glow.set(x, y, GLOW_DIM)
+                else:
+                    albedo.set(x, y, WING_AMBER if v_f < 0.44 else WING_MID)
+            else:
+                albedo.set(x, y, WING_DARK)
 
 
 def build_entity_textures():
@@ -384,56 +350,54 @@ def build_entity_textures():
     albedo = Canvas(128, 128, (0, 0, 0, 0))
     glow = Canvas(128, 128, GLOW_NONE)
 
-    # 1. CHEST: dark armored obsidian back/sides with dramatic glowing molten chest plate on front & bottom!
+    # 1. CHEST: broad calm Ender-Dragon matte dark scales on back/sides + crisp molten chest plate on front/bottom!
     cf = face_rects("chest")
-    paint_scales(albedo, glow, cf["top"],    11, top_bright=0.14, crack_density=0.10)
-    paint_scales(albedo, glow, cf["back"],   12, top_bright=0.05, crack_density=0.10)
-    paint_scales(albedo, glow, cf["left"],   13, molten_bottom=0.18, crack_density=0.18)
-    paint_scales(albedo, glow, cf["right"],  14, molten_bottom=0.18, crack_density=0.18)
+    paint_scales(albedo, glow, cf["top"],    11, face_kind="top")
+    paint_scales(albedo, glow, cf["back"],   12, face_kind="side")
+    paint_scales(albedo, glow, cf["left"],   13, face_kind="side", chest_seam=True)
+    paint_scales(albedo, glow, cf["right"],  14, face_kind="side", chest_seam=True)
     paint_molten_plates(albedo, glow, cf["front"],  15, intensity=1.0)
     paint_molten_plates(albedo, glow, cf["bottom"], 16, intensity=1.0)
 
-    # 2. ABDOMEN: dark armored scales on top/sides, molten belly underside
+    # 2. ABDOMEN: calm broad matte scales on top/sides, clean molten belly underside
     af = face_rects("abdomen")
-    paint_scales(albedo, glow, af["top"],    21, top_bright=0.12, crack_density=0.08)
-    paint_scales(albedo, glow, af["front"],  22, molten_bottom=0.25, crack_density=0.16)
-    paint_scales(albedo, glow, af["back"],   23, molten_bottom=0.15, crack_density=0.12)
-    paint_scales(albedo, glow, af["left"],   24, molten_bottom=0.16, crack_density=0.16)
-    paint_scales(albedo, glow, af["right"],  25, molten_bottom=0.16, crack_density=0.16)
-    paint_molten_plates(albedo, glow, af["bottom"], 26, intensity=0.95)
+    paint_scales(albedo, glow, af["top"],    21, face_kind="top")
+    paint_scales(albedo, glow, af["front"],  22, face_kind="side")
+    paint_scales(albedo, glow, af["back"],   23, face_kind="side")
+    paint_scales(albedo, glow, af["left"],   24, face_kind="side")
+    paint_scales(albedo, glow, af["right"],  25, face_kind="side")
+    paint_molten_plates(albedo, glow, af["bottom"], 26, intensity=0.92)
 
-    # 3. BELLY CORE: blazing molten sternum & belly keel
+    # 3. BELLY CORE: crisp segmented glowing magma keel
     bf = face_rects("belly_core")
     for k, r in bf.items():
         paint_molten_plates(albedo, glow, r, 30 + len(k), intensity=1.0)
 
-    # 4. NECK: armored top/sides, blazing magma throat on bottom & front
+    # 4. NECK: calm dark scales on top/sides, clean glowing magma throat on front & underside
     nf = face_rects("neck")
-    paint_scales(albedo, glow, nf["top"],    41, top_bright=0.14, crack_density=0.12)
-    paint_scales(albedo, glow, nf["back"],   42, top_bright=0.05, crack_density=0.12)
-    paint_scales(albedo, glow, nf["left"],   43, molten_bottom=0.40, crack_density=0.20)
-    paint_scales(albedo, glow, nf["right"],  44, molten_bottom=0.40, crack_density=0.20)
-    paint_molten_plates(albedo, glow, nf["front"],  45, intensity=0.95)
-    paint_molten_plates(albedo, glow, nf["bottom"], 46, intensity=1.0)
+    paint_scales(albedo, glow, nf["top"],    41, face_kind="top")
+    paint_scales(albedo, glow, nf["back"],   42, face_kind="side")
+    paint_scales(albedo, glow, nf["left"],   43, face_kind="side")
+    paint_scales(albedo, glow, nf["right"],  44, face_kind="side")
+    paint_molten_plates(albedo, glow, nf["front"],  45, intensity=0.92)
+    paint_molten_plates(albedo, glow, nf["bottom"], 46, intensity=0.95)
 
-    # 5. CRANIUM: armored head with fierce glowing fiery eyes!
+    # 5. CRANIUM: clean dark matte dragon skull with fierce glowing fiery eyes (focal point!)
     hf = face_rects("cranium")
-    paint_scales(albedo, glow, hf["top"],    51, top_bright=0.16, crack_density=0.12)
-    paint_scales(albedo, glow, hf["back"],   52, top_bright=0.05, crack_density=0.10)
-    paint_scales(albedo, glow, hf["front"],  53, top_bright=0.06, crack_density=0.16)
-    paint_scales(albedo, glow, hf["left"],   54, top_bright=0.05, crack_density=0.16)
-    paint_scales(albedo, glow, hf["right"],  55, top_bright=0.05, crack_density=0.16)
-    paint_molten_plates(albedo, glow, hf["bottom"], 56, intensity=0.85)
+    paint_scales(albedo, glow, hf["top"],    51, face_kind="top")
+    paint_scales(albedo, glow, hf["back"],   52, face_kind="side")
+    paint_scales(albedo, glow, hf["front"],  53, face_kind="side")
+    paint_scales(albedo, glow, hf["left"],   54, face_kind="side")
+    paint_scales(albedo, glow, hf["right"],  55, face_kind="side")
+    paint_scales(albedo, glow, hf["bottom"], 56, face_kind="bottom")
 
-    # Paint fierce slanted glowing dragon eyes on FRONT corners AND SIDE faces of cranium!
+    # Fierce slanted glowing dragon eyes on FRONT corners AND SIDE faces of cranium
     fx, fy, fw, fh = hf["front"]
-    # Front-facing inner eye glints (10x7 front face -> left eye x=1..2, right eye x=7..8, y=2..3)
     for ex in (1, 2, 7, 8):
         albedo.set(fx + ex, fy + 3, MAGMA_GOLD)
         glow.set(fx + ex, fy + 3, GLOW_CORE)
         albedo.set(fx + ex, fy + 2, MAGMA_ORANGE)
         glow.set(fx + ex, fy + 2, GLOW_ORANGE)
-    # Side-facing glowing eyes on left (+X) and right (-X) cranium faces (8x7)
     lx, ly, lw, lh = hf["left"]
     for dx_e, dy_e, col, gl in [
         (1, 3, MAGMA_WHITE, GLOW_CORE), (2, 3, MAGMA_GOLD, GLOW_GOLD), (3, 2, MAGMA_ORANGE, GLOW_ORANGE),
@@ -449,62 +413,60 @@ def build_entity_textures():
         albedo.set(rx + dx_e, ry + dy_e, col)
         glow.set(rx + dx_e, ry + dy_e, gl)
 
-    # 6. SNOUT: blocky sculpted snout with glowing molten upper palate & nostrils
+    # 6. SNOUT: clean sculpted matte scales with glowing molten upper palate & subtle ember nostrils
     sf = face_rects("snout")
-    paint_scales(albedo, glow, sf["top"],   61, top_bright=0.14, crack_density=0.14)
-    paint_scales(albedo, glow, sf["front"], 62, top_bright=0.08, molten_bottom=0.35, crack_density=0.18)
-    paint_scales(albedo, glow, sf["back"],  63, top_bright=0.04)
-    paint_scales(albedo, glow, sf["left"],  64, molten_bottom=0.30, crack_density=0.16)
-    paint_scales(albedo, glow, sf["right"], 65, molten_bottom=0.30, crack_density=0.16)
-    paint_molten_plates(albedo, glow, sf["bottom"], 66, intensity=1.0)
-    # Glowing nostril embers on front of snout
+    paint_scales(albedo, glow, sf["top"],   61, face_kind="top")
+    paint_scales(albedo, glow, sf["front"], 62, face_kind="side")
+    paint_scales(albedo, glow, sf["back"],  63, face_kind="side")
+    paint_scales(albedo, glow, sf["left"],  64, face_kind="side")
+    paint_scales(albedo, glow, sf["right"], 65, face_kind="side")
+    paint_molten_plates(albedo, glow, sf["bottom"], 66, intensity=0.95)
     sfx, sfy, sfw, sfh = sf["front"]
     for nx in (1, sfw - 2):
         albedo.set(sfx + nx, sfy + 1, MAGMA_ORANGE)
         glow.set(sfx + nx, sfy + 1, GLOW_ORANGE)
 
-    # 7. LOWER JAW: dark outer jaw with fiery molten inner mouth (top face) & molten chin cracks
+    # 7. LOWER JAW: calm dark outer jaw with clean fiery molten inner mouth (top face) & ivory teeth
     jf = face_rects("jaw")
-    paint_molten_plates(albedo, glow, jf["top"],    71, intensity=1.0)  # glowing inner mouth!
-    paint_scales(albedo, glow, jf["front"],  72, molten_bottom=0.35, crack_density=0.22)
-    paint_scales(albedo, glow, jf["back"],   73, molten_bottom=0.35)
-    paint_scales(albedo, glow, jf["left"],   74, molten_bottom=0.25, crack_density=0.22)
-    paint_scales(albedo, glow, jf["right"],  75, molten_bottom=0.25, crack_density=0.22)
-    paint_scales(albedo, glow, jf["bottom"], 76, crack_density=0.38)
-    # Glowing rim along upper edge of jaw sides (matches glowing maw in concept art!)
+    paint_molten_plates(albedo, glow, jf["top"],    71, intensity=0.95)
+    paint_scales(albedo, glow, jf["front"],  72, face_kind="side")
+    paint_scales(albedo, glow, jf["back"],   73, face_kind="side")
+    paint_scales(albedo, glow, jf["left"],   74, face_kind="side")
+    paint_scales(albedo, glow, jf["right"],  75, face_kind="side")
+    paint_scales(albedo, glow, jf["bottom"], 76, face_kind="bottom")
+    # Clean alternating ivory fangs along upper jaw rim (no harsh orange static on outer lip!)
     for side in ("left", "right", "front"):
         jx, jy, jw, jh = jf[side]
-        for ix in range(jw):
-            if ix % 2 == 0:
-                albedo.set(jx + ix, jy, MAGMA_GOLD)
-                glow.set(jx + ix, jy, GLOW_GOLD)
-            else:
-                albedo.set(jx + ix, jy, BONE_LIGHT)  # tiny fangs!
+        for ix in range(1, jw - 1, 2):
+            albedo.set(jx + ix, jy, BONE_LIGHT)
 
-    # 8. TAIL SEGMENTS 1, 2, 3: armored scales + glowing molten underside & subtle ember seams
+    # 8. TAIL SEGMENTS 1, 2, 3: calm Ender-Dragon scales + subtle molten keel on underside only
     for idx, tname in enumerate(("tail1", "tail2", "tail3")):
         tf = face_rects(tname)
-        paint_scales(albedo, glow, tf["top"],    80 + idx * 7, top_bright=0.12, crack_density=0.08)
-        paint_scales(albedo, glow, tf["front"],  81 + idx * 7, crack_density=0.10)
-        paint_scales(albedo, glow, tf["back"],   82 + idx * 7, molten_bottom=0.20, crack_density=0.14)
-        paint_scales(albedo, glow, tf["left"],   83 + idx * 7, molten_bottom=0.18, crack_density=0.14)
-        paint_scales(albedo, glow, tf["right"],  84 + idx * 7, molten_bottom=0.18, crack_density=0.14)
-        paint_molten_plates(albedo, glow, tf["bottom"], 85 + idx * 7, intensity=0.82 - idx * 0.1)
+        paint_scales(albedo, glow, tf["top"],    80 + idx * 7, face_kind="top")
+        paint_scales(albedo, glow, tf["front"],  81 + idx * 7, face_kind="side")
+        paint_scales(albedo, glow, tf["back"],   82 + idx * 7, face_kind="side")
+        paint_scales(albedo, glow, tf["left"],   83 + idx * 7, face_kind="side")
+        paint_scales(albedo, glow, tf["right"],  84 + idx * 7, face_kind="side")
+        if idx < 2:
+            paint_molten_plates(albedo, glow, tf["bottom"], 85 + idx * 7, intensity=0.80 - idx * 0.1)
+        else:
+            paint_scales(albedo, glow, tf["bottom"], 85 + idx * 7, face_kind="bottom")
 
-    # 9. WINGS (struts + fiery amber veined membranes)
+    # 9. WINGS (clean dark struts + calm dark-amber veined membranes)
     for wname, is_outer, seed in (("wing_mem_inner", False, 101), ("wing_mem_outer", True, 111)):
         wf = face_rects(wname)
         paint_wing_membrane(albedo, glow, wf["top"], seed, is_outer)
         paint_wing_membrane(albedo, glow, wf["bottom"], seed + 1, is_outer)
         for edge_face in ("front", "back", "left", "right"):
-            paint_scales(albedo, glow, wf[edge_face], seed + 2, top_bright=-0.05)
+            paint_scales(albedo, glow, wf[edge_face], seed + 2, face_kind="bottom")
 
     for sname, seed in (("wing_strut_inner", 121), ("wing_strut_outer", 131)):
         stf = face_rects(sname)
         for k, r in stf.items():
-            paint_scales(albedo, glow, r, seed + len(k), top_bright=0.05, crack_density=0.14)
+            paint_scales(albedo, glow, r, seed + len(k), face_kind="top" if k == "top" else "side")
 
-    # 10. LEGS & FEET: dark charred armored scales with subtle orange magma fissures (no harsh knee bands!)
+    # 10. LEGS & FEET: 100% calm matte Ender-Dragon scales (zero orange speckle confetti!)
     for lname, seed in (
         ("upper_leg", 141),
         ("back_thigh", 151),
@@ -513,14 +475,9 @@ def build_entity_textures():
     ):
         lf = face_rects(lname)
         for k, r in lf.items():
-            paint_scales(
-                albedo, glow, r, seed + len(k),
-                top_bright=0.12 if k == "top" else 0.0,
-                molten_bottom=0.0,
-                crack_density=0.20 if k in ("left", "right", "front") else 0.06,
-            )
+            paint_scales(albedo, glow, r, seed + len(k), face_kind="top" if k == "top" else ("bottom" if k == "bottom" else "side"))
 
-    # 11. PALE FOSSILIZED BONE PARTS (horns, dorsal spikes, claws, teeth, tail fin)
+    # 11. SMOOTH CREAM-IVORY FOSSILIZED BONE PARTS (horns, dorsal spikes, claws, teeth, tail fin)
     for bname, seed, tip_up in (
         ("horn_base",   181, False),
         ("horn_tip",    182, False),
@@ -535,11 +492,11 @@ def build_entity_textures():
         for k, r in bf.items():
             paint_bone(albedo, r, seed + len(k), tip_up=tip_up)
 
-    # 12. NOSTRIL & BROW RIDGE (dark charred scales with slight highlight)
+    # 12. NOSTRIL & BROW RIDGE (clean matte dark scales)
     for dname, seed in (("nostril", 191), ("brow_ridge", 195)):
         df = face_rects(dname)
         for k, r in df.items():
-            paint_scales(albedo, glow, r, seed + len(k), top_bright=0.16, crack_density=0.05)
+            paint_scales(albedo, glow, r, seed + len(k), face_kind="top")
 
     albedo.save(ENTITY_TEX)
     glow.save(GLOW_TEX)
