@@ -1,0 +1,28 @@
+{
+  "parent": "tomyen:exploration/meteorite",
+  "display": {
+    "icon": {
+      "id": "tomyen:moon_cheese_wedge"
+    },
+    "title": {
+      "translate": "advancements.tomyen.exploration.moon_cheese.title"
+    },
+    "description": {
+      "translate": "advancements.tomyen.exploration.moon_cheese.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "ate_moon_cheese": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "ate_moon_cheese"
+    ]
+  ]
+}

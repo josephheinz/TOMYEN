@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "tomyen:moon_cheese_block"
+  ],
+  "result": {
+    "count": 4,
+    "id": "tomyen:moon_cheese_wedge"
+  }
+}
