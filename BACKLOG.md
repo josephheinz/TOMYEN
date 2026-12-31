@@ -7,8 +7,7 @@ Ideas approved for later. Not started yet.
 - **Abandoned shopping mall structure.** Vending mimics, mannequins that move when you aren't looking, and a food court full of loot. We might base the building on an existing structure, e.g. from Planet Minecraft (check the license and give credit).
 - **Dance-off.** Villagers challenge you to a rhythm minigame that reuses the fishing QTE system.
 - **Slot machine block.** Eats emeralds. The jackpot is guaranteed trophy-class bait (plus other prizes).
-- **Item fusing: the ranged batch.** Fusing is built (pond, reactor, hints) with 21 fusions in. Still to build, paused partway with unfinished work in `.claude/worktrees/agent-ac00d875ed4ca8956`: Fish Gun + Remington 870 → Chum Cannon (pond); Grapple Claw + Harpoon Gun → Harpoon Hookshot (pond); Crucifix + Ray Gun → Holy Ray (reactor); Shrimp Pistol + Crow Feather → Feather Duster (pond); Leaf Blower + Soul Vacuum → Soul Gale (reactor). Their recipes and riddles are already in `tools/fusion_data.py`.
-  - Rejected, don't pitch again: banana bomb, pistol shrimp blaster, comet launcher, snot rocket launcher, olfactory Neuralink module, Skullcrane rig, Sea Monster Mortar, Exorcist.
+  - *Rejected fusions (don't pitch again):* banana bomb, pistol shrimp blaster, comet launcher, snot rocket launcher, olfactory Neuralink module, Skullcrane rig, Sea Monster Mortar, Exorcist.
 
 ## Cosmic and Feywild
 - **Moon cheese meteorite.** A meteorite variant that's literally cheese. Mine it and eat it for low gravity.
