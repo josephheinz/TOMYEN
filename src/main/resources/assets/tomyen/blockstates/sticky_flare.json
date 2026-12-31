@@ -1,0 +1,108 @@
+{
+    "variants":  {
+                     "facing=up,stage=0":  {
+                                               "model":  "tomyen:block/sticky_flare"
+                                           },
+                     "facing=up,stage=1":  {
+                                               "model":  "tomyen:block/sticky_flare"
+                                           },
+                     "facing=up,stage=2":  {
+                                               "model":  "tomyen:block/sticky_flare"
+                                           },
+                     "facing=up,stage=3":  {
+                                               "model":  "tomyen:block/sticky_flare"
+                                           },
+                     "facing=down,stage=0":  {
+                                                 "model":  "tomyen:block/sticky_flare",
+                                                 "x":  180
+                                             },
+                     "facing=down,stage=1":  {
+                                                 "model":  "tomyen:block/sticky_flare",
+                                                 "x":  180
+                                             },
+                     "facing=down,stage=2":  {
+                                                 "model":  "tomyen:block/sticky_flare",
+                                                 "x":  180
+                                             },
+                     "facing=down,stage=3":  {
+                                                 "model":  "tomyen:block/sticky_flare",
+                                                 "x":  180
+                                             },
+                     "facing=north,stage=0":  {
+                                                  "model":  "tomyen:block/sticky_flare",
+                                                  "x":  90
+                                              },
+                     "facing=north,stage=1":  {
+                                                  "model":  "tomyen:block/sticky_flare",
+                                                  "x":  90
+                                              },
+                     "facing=north,stage=2":  {
+                                                  "model":  "tomyen:block/sticky_flare",
+                                                  "x":  90
+                                              },
+                     "facing=north,stage=3":  {
+                                                  "model":  "tomyen:block/sticky_flare",
+                                                  "x":  90
+                                              },
+                     "facing=south,stage=0":  {
+                                                  "model":  "tomyen:block/sticky_flare",
+                                                  "x":  90,
+                                                  "y":  180
+                                              },
+                     "facing=south,stage=1":  {
+                                                  "model":  "tomyen:block/sticky_flare",
+                                                  "x":  90,
+                                                  "y":  180
+                                              },
+                     "facing=south,stage=2":  {
+                                                  "model":  "tomyen:block/sticky_flare",
+                                                  "x":  90,
+                                                  "y":  180
+                                              },
+                     "facing=south,stage=3":  {
+                                                  "model":  "tomyen:block/sticky_flare",
+                                                  "x":  90,
+                                                  "y":  180
+                                              },
+                     "facing=east,stage=0":  {
+                                                 "model":  "tomyen:block/sticky_flare",
+                                                 "x":  90,
+                                                 "y":  90
+                                             },
+                     "facing=east,stage=1":  {
+                                                 "model":  "tomyen:block/sticky_flare",
+                                                 "x":  90,
+                                                 "y":  90
+                                             },
+                     "facing=east,stage=2":  {
+                                                 "model":  "tomyen:block/sticky_flare",
+                                                 "x":  90,
+                                                 "y":  90
+                                             },
+                     "facing=east,stage=3":  {
+                                                 "model":  "tomyen:block/sticky_flare",
+                                                 "x":  90,
+                                                 "y":  90
+                                             },
+                     "facing=west,stage=0":  {
+                                                 "model":  "tomyen:block/sticky_flare",
+                                                 "x":  90,
+                                                 "y":  270
+                                             },
+                     "facing=west,stage=1":  {
+                                                 "model":  "tomyen:block/sticky_flare",
+                                                 "x":  90,
+                                                 "y":  270
+                                             },
+                     "facing=west,stage=2":  {
+                                                 "model":  "tomyen:block/sticky_flare",
+                                                 "x":  90,
+                                                 "y":  270
+                                             },
+                     "facing=west,stage=3":  {
+                                                 "model":  "tomyen:block/sticky_flare",
+                                                 "x":  90,
+                                                 "y":  270
+                                             }
+                 }
+}

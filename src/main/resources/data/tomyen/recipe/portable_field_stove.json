@@ -1,0 +1,19 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "category":  "misc",
+    "key":  {
+                "K":  "tomyen:kettle",
+                "I":  "minecraft:iron_ingot",
+                "B":  "minecraft:iron_bars",
+                "C":  "minecraft:campfire"
+            },
+    "pattern":  [
+                    " K ",
+                    "IBI",
+                    " C "
+                ],
+    "result":  {
+                   "count":  1,
+                   "id":  "tomyen:portable_field_stove"
+               }
+}

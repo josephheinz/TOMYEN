@@ -1,0 +1,20 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "category":  "equipment",
+    "key":  {
+                "C":  "tomyen:computer_chip",
+                "E":  "minecraft:emerald",
+                "P":  "minecraft:ender_pearl",
+                "S":  "tomyen:steel_ingot",
+                "G":  "minecraft:copper_ingot"
+            },
+    "pattern":  [
+                    "CEP",
+                    "SCS",
+                    "GGG"
+                ],
+    "result":  {
+                   "count":  1,
+                   "id":  "tomyen:pocket_vault_relay"
+               }
+}

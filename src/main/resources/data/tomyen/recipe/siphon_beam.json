@@ -1,0 +1,19 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "category":  "equipment",
+    "key":  {
+                "G":  "minecraft:glass",
+                "C":  "tomyen:soul_charge",
+                "S":  "tomyen:steel_ingot",
+                "V":  "tomyen:soul_vacuum"
+            },
+    "pattern":  [
+                    "GCG",
+                    "SVS",
+                    " C "
+                ],
+    "result":  {
+                   "count":  1,
+                   "id":  "tomyen:siphon_beam"
+               }
+}

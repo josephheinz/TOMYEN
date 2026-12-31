@@ -1,0 +1,20 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "category":  "equipment",
+    "key":  {
+                "P":  "tomyen:steel_plate",
+                "C":  "tomyen:computer_chip",
+                "D":  "minecraft:dispenser",
+                "R":  "minecraft:redstone",
+                "I":  "minecraft:copper_ingot"
+            },
+    "pattern":  [
+                    "PCP",
+                    "DRD",
+                    "PIP"
+                ],
+    "result":  {
+                   "count":  1,
+                   "id":  "tomyen:turret_briefcase"
+               }
+}

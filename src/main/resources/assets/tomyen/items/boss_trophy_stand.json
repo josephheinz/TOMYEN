@@ -1,0 +1,6 @@
+{
+    "model":  {
+                  "type":  "minecraft:model",
+                  "model":  "tomyen:block/boss_trophy_stand"
+              }
+}
