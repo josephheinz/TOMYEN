@@ -190,6 +190,7 @@ public class MyMod implements ModInitializer {
 		com.jheinz.tomyen.boss.summoners.BossSummoners.initialize();
 		com.jheinz.tomyen.boss.starbound.StarboundBoss.initialize();
 		com.jheinz.tomyen.boss.crimson.CrimsonBoss.initialize();
+		com.jheinz.tomyen.boss.drake.CinderDrakeBoss.initialize();
 		linkBlockItems();
 	}
 

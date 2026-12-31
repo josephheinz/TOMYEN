@@ -3557,5 +3557,13 @@
   "tooltip.tomyen.sovereign_crown_trophy.stand": "Mount on a Boss Trophy Stand to radiate a base-wide sanguine aura.",
   "tooltip.tomyen.sovereign_crown_trophy.lore": "Wrested from the levitating monarch of the crimson night.",
   "advancements.tomyen.bosses.slay_crimson_sovereign.title": "Usurper of the Crimson Night",
-  "advancements.tomyen.bosses.slay_crimson_sovereign.description": "Defeat The Crimson Sovereign, Tier 3 Vampire Monarch"
+  "advancements.tomyen.bosses.slay_crimson_sovereign.description": "Defeat The Crimson Sovereign, Tier 3 Vampire Monarch",
+  "entity.tomyen.ancient_cinder_drake": "Ancient Cinder Drake",
+  "entity.tomyen.cinder_fireball": "Cinder Fireball",
+  "item.tomyen.ancient_cinder_drake_spawn_egg": "Ancient Cinder Drake Spawn Egg",
+  "item.tomyen.cinder_drake_skull_trophy": "Cinder Drake Horned Trophy",
+  "tooltip.tomyen.cinder_drake_skull_trophy.lore": "Tier 4 Boss Trophy — severed horned skull of an Ancient Cinder Drake, still glowing with ember-hot magma.",
+  "tooltip.tomyen.cinder_drake_skull_trophy.stand": "Mount on a Boss Trophy Stand to radiate a base-wide fiery aura.",
+  "advancements.tomyen.bosses.slay_ancient_cinder_drake.title": "Ashes of the Ancient",
+  "advancements.tomyen.bosses.slay_ancient_cinder_drake.description": "Slay the Ancient Cinder Drake, territorial dragon miniboss of arid mesas and stony peaks"
 }
