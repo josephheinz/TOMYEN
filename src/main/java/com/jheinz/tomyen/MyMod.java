@@ -181,6 +181,7 @@ public class MyMod implements ModInitializer {
 		FusionGear.initialize();
 		com.jheinz.tomyen.datacenter.DataCenters.initialize();
 		com.jheinz.tomyen.casino.Casinos.initialize();
+		com.jheinz.tomyen.arsenal.heavy.HeavyWeapons.initialize();
 		linkBlockItems();
 	}
 

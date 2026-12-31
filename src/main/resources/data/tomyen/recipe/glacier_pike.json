@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "F": "tomyen:froststeel_ingot",
+    "G": "minecraft:gold_ingot",
+    "I": "minecraft:blue_ice",
+    "R": "tomyen:steel_rod"
+  },
+  "pattern": [
+    " FI",
+    "GFI",
+    "R  "
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:glacier_pike"
+  }
+}

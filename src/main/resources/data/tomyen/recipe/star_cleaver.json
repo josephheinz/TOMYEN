@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": "tomyen:star_crystal_shard",
+    "G": "minecraft:gold_ingot",
+    "S": "tomyen:star_steel_ingot",
+    "W": "tomyen:star_steel_sword"
+  },
+  "pattern": [
+    "SCS",
+    "SWS",
+    " G "
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:star_cleaver"
+  }
+}

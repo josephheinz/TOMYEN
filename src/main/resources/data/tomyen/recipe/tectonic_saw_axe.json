@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": "tomyen:tungsten_carbide",
+    "K": "tomyen:kerosene_canister",
+    "O": "minecraft:copper_ingot",
+    "P": "tomyen:steel_plate",
+    "R": "tomyen:steel_rod"
+  },
+  "pattern": [
+    "OCC",
+    "PKC",
+    "R P"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:tectonic_saw_axe"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "P": "minecraft:piston",
+    "S": "tomyen:steel_ingot",
+    "T": "tomyen:steel_plate"
+  },
+  "pattern": [
+    " S ",
+    "TPT",
+    "CTC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:piston_pilebunker"
+  }
+}

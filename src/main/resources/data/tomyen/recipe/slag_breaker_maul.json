@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "tomyen:magmasteel_block",
+    "G": "minecraft:gold_ingot",
+    "M": "tomyen:magmasteel_ingot",
+    "R": "minecraft:blaze_rod"
+  },
+  "pattern": [
+    "MBM",
+    "GMG",
+    " R "
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:slag_breaker_maul"
+  }
+}
