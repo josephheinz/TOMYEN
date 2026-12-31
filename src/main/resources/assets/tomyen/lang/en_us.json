@@ -3565,5 +3565,13 @@
   "tooltip.tomyen.cinder_drake_skull_trophy.lore": "Tier 4 Boss Trophy — severed horned skull of an Ancient Cinder Drake, still glowing with ember-hot magma.",
   "tooltip.tomyen.cinder_drake_skull_trophy.stand": "Mount on a Boss Trophy Stand to radiate a base-wide fiery aura.",
   "advancements.tomyen.bosses.slay_ancient_cinder_drake.title": "Ashes of the Ancient",
-  "advancements.tomyen.bosses.slay_ancient_cinder_drake.description": "Slay the Ancient Cinder Drake, territorial dragon miniboss of arid mesas and stony peaks"
+  "advancements.tomyen.bosses.slay_ancient_cinder_drake.description": "Slay the Ancient Cinder Drake, territorial dragon miniboss of arid mesas and stony peaks",
+  "entity.tomyen.slag_colossus": "The Slag Colossus",
+  "entity.tomyen.slag_oil_glob": "Burning Crude-Oil Glob",
+  "item.tomyen.slag_colossus_core_trophy": "Molten Slag Heart",
+  "item.tomyen.slag_colossus_spawn_egg": "Slag Colossus Spawn Egg",
+  "tooltip.tomyen.slag_colossus_core_trophy.lore": "Still radiates deep-cavern volcanic heat from the fallen Slag Colossus.",
+  "tooltip.tomyen.slag_colossus_core_trophy.mount": "Boss Trophy: Mount on a Boss Trophy Stand to display your victory!",
+  "advancements.tomyen.bosses.slay_slag_colossus.title": "Breaker of the Shale Vein",
+  "advancements.tomyen.bosses.slay_slag_colossus.description": "Defeat The Slag Colossus in the deep caverns"
 }
