@@ -90,6 +90,27 @@ public class BossTrophyStandBlockEntity extends BlockEntity {
 			return Component.literal("None");
 		}
 		String path = BuiltInRegistries.ITEM.getKey(trophy.getItem()).getPath();
+		if (path.equals("cinder_drake_skull_trophy")) {
+			return Component.literal("Strength II & Fire Resistance");
+		}
+		if (path.equals("starbound_gyro_trophy")) {
+			return Component.literal("Haste II, Speed & Jump Boost");
+		}
+		if (path.equals("sovereign_crown_trophy")) {
+			return Component.literal("Regeneration II & Night Vision");
+		}
+		if (path.equals("overlord_optic_trophy")) {
+			return Component.literal("Haste II & Speed");
+		}
+		if (path.equals("matriarch_lantern_trophy")) {
+			return Component.literal("Water Breathing, Dolphin's Grace & Luck II");
+		}
+		if (path.equals("slag_colossus_core_trophy")) {
+			return Component.literal("Fire Resistance & Resistance");
+		}
+		if (path.equals("scrap_king_crown_trophy")) {
+			return Component.literal("Haste & Luck");
+		}
 		if (trophy.is(Items.DRAGON_EGG) || trophy.is(Items.DRAGON_HEAD) || path.contains("dragon_scale")) {
 			return Component.literal("Strength & Fire Resistance");
 		}
@@ -122,6 +143,43 @@ public class BossTrophyStandBlockEntity extends BlockEntity {
 
 	private List<MobEffectInstance> buildAuraEffects() {
 		String path = BuiltInRegistries.ITEM.getKey(trophy.getItem()).getPath();
+		if (path.equals("cinder_drake_skull_trophy")) {
+			return List.of(
+					ambient(MobEffects.STRENGTH, 1),
+					ambient(MobEffects.FIRE_RESISTANCE, 0));
+		}
+		if (path.equals("starbound_gyro_trophy")) {
+			return List.of(
+					ambient(MobEffects.HASTE, 1),
+					ambient(MobEffects.SPEED, 0),
+					ambient(MobEffects.JUMP_BOOST, 0));
+		}
+		if (path.equals("sovereign_crown_trophy")) {
+			return List.of(
+					ambient(MobEffects.REGENERATION, 1),
+					ambient(MobEffects.NIGHT_VISION, 0));
+		}
+		if (path.equals("overlord_optic_trophy")) {
+			return List.of(
+					ambient(MobEffects.HASTE, 1),
+					ambient(MobEffects.SPEED, 0));
+		}
+		if (path.equals("matriarch_lantern_trophy")) {
+			return List.of(
+					ambient(MobEffects.WATER_BREATHING, 0),
+					ambient(MobEffects.DOLPHINS_GRACE, 0),
+					ambient(MobEffects.LUCK, 1));
+		}
+		if (path.equals("slag_colossus_core_trophy")) {
+			return List.of(
+					ambient(MobEffects.FIRE_RESISTANCE, 0),
+					ambient(MobEffects.RESISTANCE, 0));
+		}
+		if (path.equals("scrap_king_crown_trophy")) {
+			return List.of(
+					ambient(MobEffects.HASTE, 0),
+					ambient(MobEffects.LUCK, 0));
+		}
 		if (trophy.is(Items.DRAGON_EGG) || trophy.is(Items.DRAGON_HEAD) || path.contains("dragon_scale")) {
 			return List.of(
 					ambient(MobEffects.STRENGTH, 0),

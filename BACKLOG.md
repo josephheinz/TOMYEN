@@ -56,13 +56,3 @@ The Isle itself is built (gravestone, Revenant, depths, shades, Soul Tide). Stil
 ## Gear
 - **Weapon skins.** Cosmetic finishes from rare drops, e.g. UFO chrome, a werewolf-fur grip, a fae-wood stock.
 - **Taxidermy.** Extend the Fish Mount idea to mobs you've killed, e.g. a werewolf head or a Cathode Walker screen on the wall.
-
-## Terraria-Style Stepped Boss Ladder & Summoners
-- **Craftable Boss Summoner Items** (Terraria *Suspicious Looking Eye* style) for both existing encounters (Skullcrane Leader, Vampire/Werewolf hunt, Giant Catfish, UFO landing) and new stepped early/mid-game mini-bosses (120–400 HP, 2–3 readable attacks, Boss Bar, signature Equipment/Weapon drops — not just giant final mega-bosses):
-  - Tier 1 (Early/Scrap): *The Scrap King* (Scrap Lure)
-  - Tier 1.5 (Caves/Shale): *The Slag Colossus* (Shale Effigy)
-  - Tier 2 (Water/Fishing): *Abyssal Angler / Dread Catfish Matriarch* (Chum Bomb)
-  - Tier 2.5 (Tech): *Skullcrane Overlord* (Signal Beacon)
-  - Tier 3 (Night/Silver): *The Crimson Sovereign* (Silver Blood Chalice)
-  - Tier 3.5 (Cosmic): *Starbound Core* (Star Core at Meteorite crater)
-  - Tier 4 (Overworld/Dragonscale): *Overworld Dragon Miniboss* (e.g. a territorial Ancient/Cinder Wyvern or Drake roosting over Badlands/Deserts/Mountains — or summoned at a Dragon Fossil — giving a direct combat path to Ancient Dragon Scales & Dragonbone without only blind-mining fossils or killing the Ender Dragon)
