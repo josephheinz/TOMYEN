@@ -3479,5 +3479,15 @@
   "advancements.tomyen.arsenal.trick_weapons.title": "Trick of the Trade",
   "advancements.tomyen.arsenal.trick_weapons.description": "Craft any of the 7 Trick & Transforming Weapons",
   "advancements.tomyen.arsenal.trick_master.title": "Grand Artificer of Tricks",
-  "advancements.tomyen.arsenal.trick_master.description": "Collect all 7 Trick & Transforming Weapons"
+  "advancements.tomyen.arsenal.trick_master.description": "Collect all 7 Trick & Transforming Weapons",
+  "entity.tomyen.crimson_sovereign": "The Crimson Sovereign",
+  "entity.tomyen.blood_sigil": "Blood Sigil",
+  "entity.tomyen.crimson_bat": "Crimson Bat",
+  "item.tomyen.sovereign_crown_trophy": "Sovereign's Blood Crown",
+  "item.tomyen.crimson_sovereign_spawn_egg": "Crimson Sovereign Spawn Egg",
+  "tooltip.tomyen.sovereign_crown_trophy.tier": "Tier 3 Boss Trophy",
+  "tooltip.tomyen.sovereign_crown_trophy.stand": "Mount on a Boss Trophy Stand to radiate a base-wide sanguine aura.",
+  "tooltip.tomyen.sovereign_crown_trophy.lore": "Wrested from the levitating monarch of the crimson night.",
+  "advancements.tomyen.bosses.slay_crimson_sovereign.title": "Usurper of the Crimson Night",
+  "advancements.tomyen.bosses.slay_crimson_sovereign.description": "Defeat The Crimson Sovereign, Tier 3 Vampire Monarch"
 }

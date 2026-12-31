@@ -1,0 +1,37 @@
+{
+  "parent": "tomyen:exploration/silver_hunter",
+  "display": {
+    "icon": {
+      "id": "tomyen:sovereign_crown_trophy"
+    },
+    "title": {
+      "translate": "advancements.tomyen.bosses.slay_crimson_sovereign.title"
+    },
+    "description": {
+      "translate": "advancements.tomyen.bosses.slay_crimson_sovereign.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "killed_crimson_sovereign": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "tomyen:crimson_sovereign"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "killed_crimson_sovereign"
+    ]
+  ]
+}
