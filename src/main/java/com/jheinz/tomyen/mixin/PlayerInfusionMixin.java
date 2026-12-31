@@ -10,14 +10,18 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import com.jheinz.tomyen.herbalism.HerbalCoating;
 import com.jheinz.tomyen.starforge.InfusionEffects;
 
-/** Starlit tools dig faster by night; Soulbound gear is set aside before a dying player's inventory drops. */
+/** Starlit tools &amp; Moonpetal drills dig faster in the dark; Soulbound gear is set aside before a dying player's inventory drops. */
 @Mixin(Player.class)
 public abstract class PlayerInfusionMixin {
 	@Inject(method = "getDestroySpeed", at = @At("RETURN"), cancellable = true)
 	private void tomyen$starlitDigging(BlockState state, CallbackInfoReturnable<Float> cir) {
-		cir.setReturnValue(InfusionEffects.destroySpeed((Player) (Object) this, state, cir.getReturnValueF()));
+		Player self = (Player) (Object) this;
+		float speed = InfusionEffects.destroySpeed(self, state, cir.getReturnValueF());
+		speed = HerbalCoating.destroySpeed(self, state, speed);
+		cir.setReturnValue(speed);
 	}
 
 	@Inject(method = "dropEquipment", at = @At("HEAD"))

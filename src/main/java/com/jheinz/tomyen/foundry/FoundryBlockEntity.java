@@ -1,12 +1,20 @@
 package com.jheinz.tomyen.foundry;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
@@ -43,6 +51,9 @@ public class FoundryBlockEntity extends BaseContainerBlockEntity implements Worl
 	/** Degrees a tick it heats up while burning: from cold to 1400°C in about 17 seconds. */
 	public static final int TEMPERATURE_RISE = 4;
 	public static final int TEMPERATURE_FALL = 2;
+	/** Fish Oil bellows boost: 30 seconds per bottle, stacking up to 2 minutes, granting 2x warm-up & smelt speed. */
+	public static final int OIL_BOOST_PER_BOTTLE = 600;
+	public static final int MAX_OIL_BOOST = 2400;
 
 	// ContainerData indices, shared with the menu.
 	public static final int DATA_HEAT = 0;
@@ -69,6 +80,7 @@ public class FoundryBlockEntity extends BaseContainerBlockEntity implements Worl
 	private int temperature = AMBIENT_TEMPERATURE;
 	private int requiredTemperature;
 	private int maxTemperature;
+	private int oilBoostTicks;
 
 	private final ContainerData data = new ContainerData() {
 		@Override
@@ -110,6 +122,31 @@ public class FoundryBlockEntity extends BaseContainerBlockEntity implements Worl
 		super(ModBlocks.FOUNDRY_ENTITY, pos, state);
 	}
 
+	public void applyOilBoost(ServerLevel server, Player player, ItemStack oilStack) {
+		if (oilBoostTicks >= MAX_OIL_BOOST) {
+			if (player instanceof ServerPlayer sp) {
+				sp.sendOverlayMessage(Component.translatable("message.tomyen.foundry.oil_boosted",
+						(oilBoostTicks + 19) / 20).withStyle(ChatFormatting.GOLD));
+			}
+			return;
+		}
+		oilBoostTicks = Math.min(MAX_OIL_BOOST, oilBoostTicks + OIL_BOOST_PER_BOTTLE);
+		if (!player.hasInfiniteMaterials()) {
+			oilStack.shrink(1);
+			player.getInventory().placeItemBackInInventory(new ItemStack(Items.GLASS_BOTTLE), Prediction.SERVER_ONLY);
+		}
+		double x = worldPosition.getX() + 0.5, y = worldPosition.getY() + 0.7, z = worldPosition.getZ() + 0.5;
+		server.sendParticles(ParticleTypes.DRIPPING_HONEY, x, y, z, 10, 0.3, 0.2, 0.3, 0.02);
+		server.sendParticles(ParticleTypes.FLAME, x, y + 0.1, z, 10, 0.25, 0.2, 0.25, 0.03);
+		server.playSound(null, worldPosition, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.55f, 1.25f);
+		server.playSound(null, worldPosition, SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.BLOCKS, 0.7f, 1.1f);
+		if (player instanceof ServerPlayer sp) {
+			sp.sendOverlayMessage(Component.translatable("message.tomyen.foundry.oil_boosted",
+					(oilBoostTicks + 19) / 20).withStyle(ChatFormatting.GOLD));
+		}
+		setChanged();
+	}
+
 	public static void serverTick(Level level, BlockPos pos, BlockState state, FoundryBlockEntity foundry) {
 		FoundryRecipe recipe = FoundryRecipes.find(foundry);
 		boolean canSmelt = recipe != null && foundry.hasRoomFor(recipe.result(foundry));
@@ -124,10 +161,16 @@ public class FoundryBlockEntity extends BaseContainerBlockEntity implements Worl
 		// A quench won't start in a Foundry hotter than it allows: the Foundry sits unlit until it has cooled down to it.
 		boolean tooHot = canSmelt && recipe.hasMaxTemperature() && foundry.temperature > recipe.maxTemperature();
 		boolean smelting = canSmelt && foundry.heat > 0 && !tooHot;
+		boolean boosted = smelting && foundry.oilBoostTicks > 0;
+		if (boosted) {
+			foundry.oilBoostTicks--;
+			changed = true;
+		}
 		foundry.requiredTemperature = recipe == null ? 0 : recipe.minTemperature();
 		foundry.maxTemperature = recipe == null ? 0 : recipe.maxTemperature();
 		int ceiling = recipe != null && recipe.hasMaxTemperature() ? recipe.maxTemperature() : MAX_TEMPERATURE;
-		int temperature = smelting ? Math.min(ceiling, foundry.temperature + TEMPERATURE_RISE)
+		int rise = boosted ? TEMPERATURE_RISE * 2 : TEMPERATURE_RISE;
+		int temperature = smelting ? Math.min(ceiling, foundry.temperature + rise)
 				: Math.max(AMBIENT_TEMPERATURE, foundry.temperature - TEMPERATURE_FALL);
 		if (temperature != foundry.temperature) {
 			foundry.temperature = temperature;
@@ -141,7 +184,8 @@ public class FoundryBlockEntity extends BaseContainerBlockEntity implements Worl
 		} else if (smelting) {
 			foundry.heat--;
 			foundry.progressTotal = recipe.cookTicks();
-			if (++foundry.progress >= foundry.progressTotal) {
+			foundry.progress += boosted ? 2 : 1;
+			if (foundry.progress >= foundry.progressTotal) {
 				foundry.progress = 0;
 				ItemStack result = recipe.result(foundry);
 				recipe.consume(foundry);
@@ -183,6 +227,7 @@ public class FoundryBlockEntity extends BaseContainerBlockEntity implements Worl
 		progress = input.getIntOr("progress", 0);
 		progressTotal = input.getIntOr("progress_total", 0);
 		temperature = input.getIntOr("temperature", AMBIENT_TEMPERATURE);
+		oilBoostTicks = input.getIntOr("oil_boost", 0);
 	}
 
 	@Override
@@ -193,6 +238,7 @@ public class FoundryBlockEntity extends BaseContainerBlockEntity implements Worl
 		output.putInt("progress", progress);
 		output.putInt("progress_total", progressTotal);
 		output.putInt("temperature", temperature);
+		output.putInt("oil_boost", oilBoostTicks);
 		ContainerHelper.saveAllItems(output, items);
 	}
 

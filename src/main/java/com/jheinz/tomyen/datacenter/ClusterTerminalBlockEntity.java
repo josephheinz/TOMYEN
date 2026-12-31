@@ -63,6 +63,7 @@ public class ClusterTerminalBlockEntity extends BlockEntity implements MenuProvi
 	private int killSwitchTicks;
 	private int unguardedFrontierSeconds;
 	private int singularityCooldown;
+	private int decryptComputeBuffer;
 	private int cachedUplinks;
 	private ClusterStats cachedStats = ClusterStats.OFFLINE;
 
@@ -120,6 +121,33 @@ public class ClusterTerminalBlockEntity extends BlockEntity implements MenuProvi
 
 	public boolean isKillSwitchActive() {
 		return killSwitchTicks > 0;
+	}
+
+	public int decryptComputeBuffer() {
+		return decryptComputeBuffer;
+	}
+
+	/**
+	 * Spends {@code cost} compute cycles for Encrypted Data Drive decryption.
+	 * High-FLOPS clusters (>= cost) always cover the cost immediately; smaller clusters draw from accumulated cycles.
+	 */
+	public boolean consumeComputeForDecryption(int cost) {
+		if (!cachedStats.isOnline()) {
+			return false;
+		}
+		if (cachedStats.flops() >= cost) {
+			decryptComputeBuffer = Math.max(0, decryptComputeBuffer - cost);
+			currentHeat = Math.min(120, currentHeat + 5);
+			setChanged();
+			return true;
+		}
+		if (decryptComputeBuffer >= cost) {
+			decryptComputeBuffer -= cost;
+			currentHeat = Math.min(120, currentHeat + 5);
+			setChanged();
+			return true;
+		}
+		return false;
 	}
 
 	/** Starts streamlined training toward the next Model Tier (1..5), once AI Training is researched in the Tech Tree! */
@@ -304,9 +332,10 @@ public class ClusterTerminalBlockEntity extends BlockEntity implements MenuProvi
 			totalFlops = (int) Math.min(1_000_000_000L, Math.round(totalFlops * uplinkMult));
 		}
 
-		// Feed online Compute Points into the world's Computing Tech Tree!
+		// Feed online Compute Points into the world's Computing Tech Tree & decryption cycle buffer!
 		if (online) {
 			techTree.feedCompute(serverLevel, totalFlops, terminal.modelTier);
+			terminal.decryptComputeBuffer = Math.min(5000, terminal.decryptComputeBuffer + totalFlops);
 		}
 
 		// Streamlined training progress!
@@ -515,6 +544,7 @@ public class ClusterTerminalBlockEntity extends BlockEntity implements MenuProvi
 		trainingActive = input.getBooleanOr("training_active", false);
 		currentHeat = input.getIntOr("heat", 22);
 		singularityCooldown = input.getIntOr("singularity_cd", 0);
+		decryptComputeBuffer = input.getIntOr("decrypt_compute", 0);
 		String owner = input.getStringOr("owner", "");
 		if (!owner.isEmpty()) {
 			try {
@@ -533,6 +563,7 @@ public class ClusterTerminalBlockEntity extends BlockEntity implements MenuProvi
 		output.putBoolean("training_active", trainingActive);
 		output.putInt("heat", currentHeat);
 		output.putInt("singularity_cd", singularityCooldown);
+		output.putInt("decrypt_compute", decryptComputeBuffer);
 		if (ownerId != null) {
 			output.putString("owner", ownerId.toString());
 		}

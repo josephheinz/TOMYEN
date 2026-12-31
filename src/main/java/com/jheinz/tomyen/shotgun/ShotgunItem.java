@@ -50,6 +50,7 @@ import com.jheinz.tomyen.ModDamageTypes;
 import com.jheinz.tomyen.attachment.AttachmentItem;
 import com.jheinz.tomyen.attachment.Attachments;
 import com.jheinz.tomyen.gunsmith.GunsmithAttachments;
+import com.jheinz.tomyen.herbalism.HerbalCoating;
 import com.jheinz.tomyen.silver.EvilBane;
 
 /**
@@ -308,10 +309,18 @@ public class ShotgunItem extends GunItem {
 				GunItem.drawTracer(level, muzzle, stop, false);
 			}
 		}
+		boolean[] coated = {false};
 		blows.forEach((target, damage) -> {
-			target.hurtServer(level, source, damage * EvilBane.multiplier(shell.item(), target));
+			float mult = EvilBane.multiplier(shell.item(), target) * HerbalCoating.gunDamageMultiplier(level, gun, target);
+			target.hurtServer(level, source, damage * mult);
 			EvilBane.afterHit(level, shell.item(), target);
+			if (HerbalCoating.afterGunHit(level, player, gun, target)) {
+				coated[0] = true;
+			}
 		});
+		if (coated[0]) {
+			HerbalCoating.consumeUse(gun, player);
+		}
 
 		// A shotgun's bark: a fat puff of smoke and a lick of flame that others see.
 		level.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 8, 0.06, 0.06, 0.06, 0.02);

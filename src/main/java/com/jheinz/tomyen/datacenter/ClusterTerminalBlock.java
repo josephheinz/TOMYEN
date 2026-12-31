@@ -73,6 +73,13 @@ public class ClusterTerminalBlock extends BaseEntityBlock {
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
 			InteractionHand hand, BlockHitResult hit) {
+		if (stack.is(DataCenters.ENCRYPTED_DATA_DRIVE)) {
+			if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer
+					&& level.getBlockEntity(pos) instanceof ClusterTerminalBlockEntity terminal) {
+				EncryptedDriveLoot.decryptAt((ServerLevel) level, pos, serverPlayer, stack, terminal);
+			}
+			return InteractionResult.SUCCESS;
+		}
 		if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
 			ClusterPos link = new ClusterPos(level.dimension(), pos.immutable());
 			if (stack.is(DataCenters.DATA_LINKER) || stack.is(DataCenters.DEEPFAKE_MASK)

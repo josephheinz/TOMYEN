@@ -16,6 +16,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
+import com.jheinz.tomyen.datacenter.DataCenters;
+
 /**
  * Physical Casino Chip with an exact 1:1 value in Emeralds ($1, $5, $25, $100, $500, $1,000, or $5,000).
  * <ul>
@@ -56,10 +58,11 @@ public class CasinoChipItem extends Item {
 		BlockPos clicked = context.getClickedPos();
 		BlockState clickedState = level.getBlockState(clicked);
 
-		// Never override Casino Table or Cashier Cage clicks
+		// Never override Casino Table, Cashier Cage, or AI Kiosk clicks
 		if (clickedState.getBlock() instanceof AbstractCasinoTableBlock
 				|| clickedState.getBlock() instanceof CasinoTablePartBlock
-				|| clickedState.is(Casinos.CHIP_CAGE)) {
+				|| clickedState.is(Casinos.CHIP_CAGE)
+				|| clickedState.is(DataCenters.AI_KIOSK)) {
 			return InteractionResult.PASS;
 		}
 

@@ -43,6 +43,7 @@ import com.jheinz.tomyen.ModComponents;
 import com.jheinz.tomyen.ModDamageTypes;
 import com.jheinz.tomyen.attachment.AttachmentItem;
 import com.jheinz.tomyen.attachment.Attachments;
+import com.jheinz.tomyen.herbalism.HerbalCoating;
 import com.jheinz.tomyen.shotgun.ShotgunAction;
 import com.jheinz.tomyen.shotgun.ShotgunItem;
 import com.jheinz.tomyen.shotgun.Shotguns;
@@ -207,10 +208,18 @@ public class GunsmithGunItem extends ShotgunItem {
 				trail(level, shell, muzzle, stop, Attachments.suppressed(gun));
 			}
 		}
+		boolean[] coated = {false};
 		blows.forEach((target, damage) -> {
-			target.hurtServer(level, source, damage * EvilBane.multiplier(shell.item(), target));
+			float mult = EvilBane.multiplier(shell.item(), target) * HerbalCoating.gunDamageMultiplier(level, gun, target);
+			target.hurtServer(level, source, damage * mult);
 			EvilBane.afterHit(level, shell.item(), target);
+			if (HerbalCoating.afterGunHit(level, player, gun, target)) {
+				coated[0] = true;
+			}
 		});
+		if (coated[0]) {
+			HerbalCoating.consumeUse(gun, player);
+		}
 		if (traits.powder()) {
 			level.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 4 + 3 * rounds, 0.06, 0.06, 0.06, 0.02);
 			level.sendParticles(ParticleTypes.FLAME, muzzle.x, muzzle.y, muzzle.z, 2 * rounds, 0.03, 0.03, 0.03, 0.01);

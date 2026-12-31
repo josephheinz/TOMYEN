@@ -39,6 +39,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 
 import com.jheinz.tomyen.MyMod;
+import com.jheinz.tomyen.datacenter.AiKioskBlockEntity;
+import com.jheinz.tomyen.datacenter.DataCenters;
 
 /**
  * TOMYEN Diegetic Casino: 100% in-world tabletop Roulette, Blackjack, and Craps with physical 3D chips
@@ -226,6 +228,14 @@ public final class Casinos {
 				if (state.is(CHIP_STACK) && held.getItem() instanceof CasinoChipItem chip) {
 					if (!level.isClientSide() && player instanceof ServerPlayer sp) {
 						ChipStackBlock.addHeldToStack(sp, (ServerLevel) level, hitPos, held, chip);
+					}
+					return InteractionResult.SUCCESS;
+				}
+				// Priority E: Shift+Right-Click holding Casino Chips on an AI Kiosk opens the High-Roller Chip Exchange!
+				if (state.is(DataCenters.AI_KIOSK) && CasinoChipItem.isChip(held)) {
+					if (!level.isClientSide() && player instanceof ServerPlayer sp
+							&& level.getBlockEntity(hitPos) instanceof AiKioskBlockEntity kiosk) {
+						kiosk.openChipExchangeMenu(sp);
 					}
 					return InteractionResult.SUCCESS;
 				}

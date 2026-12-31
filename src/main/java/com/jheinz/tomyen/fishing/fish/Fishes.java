@@ -159,9 +159,23 @@ public final class Fishes {
 
 	// --- Not fish -------------------------------------------------------------------------------------------------
 	public static final Item OLD_BOOT = register("old_boot", Item::new, new Item.Properties().stacksTo(16));
-	/** Burns like coal and leaves its bottle behind; four make a canister of crude for the Refinery. */
-	public static final Item FISH_OIL = register("fish_oil", Item::new, new Item.Properties().stacksTo(16)
-			.craftRemainder(Items.GLASS_BOTTLE).cookingFuel(ContextIntProviders.COOKING_TIME_COAL));
+	/** Burns like coal and leaves its bottle behind; lubricates Metal Presses & Foundries, and refines into Kerosene. */
+	public static final Item FISH_OIL = register("fish_oil",
+			p -> new Item(p) {
+				@Override
+				public void appendHoverText(net.minecraft.world.item.ItemStack stack, TooltipContext context,
+						net.minecraft.world.item.component.TooltipDisplay display,
+						java.util.function.Consumer<net.minecraft.network.chat.Component> tooltip,
+						net.minecraft.world.item.TooltipFlag flag) {
+					tooltip.accept(net.minecraft.network.chat.Component.translatable("tooltip.tomyen.fish_oil.press")
+							.withStyle(net.minecraft.ChatFormatting.GOLD));
+					tooltip.accept(net.minecraft.network.chat.Component.translatable("tooltip.tomyen.fish_oil.foundry")
+							.withStyle(net.minecraft.ChatFormatting.YELLOW));
+					tooltip.accept(net.minecraft.network.chat.Component.translatable("tooltip.tomyen.fish_oil.refinery")
+							.withStyle(net.minecraft.ChatFormatting.GRAY));
+				}
+			}, new Item.Properties().stacksTo(16)
+					.craftRemainder(Items.GLASS_BOTTLE).cookingFuel(ContextIntProviders.COOKING_TIME_COAL));
 	/** Somebody's lost tackle: opens into rod parts, bait and odds and ends (loot_table/gameplay/tackle_box). */
 	public static final Item TACKLE_BOX = register("tackle_box", properties -> new LootBagItem(properties, lootTable("tackle_box"), null),
 			new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));

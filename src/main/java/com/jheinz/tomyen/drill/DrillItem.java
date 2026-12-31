@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -37,6 +38,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import com.jheinz.tomyen.MyMod;
+import com.jheinz.tomyen.herbalism.HerbalCoating;
 import com.jheinz.tomyen.industry.Industry;
 import com.jheinz.tomyen.uranium.Uranium;
 
@@ -186,9 +188,11 @@ public class DrillItem extends Item {
 	@Override
 	public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity owner) {
 		boolean mined = super.mineBlock(stack, level, state, pos, owner);
-		if (!level.isClientSide() && !stack.isEmpty() && hasTank() && state.getDestroySpeed(level, pos) != 0.0f
-				&& state.is(BlockTags.MINEABLE_WITH_PICKAXE) && !(owner instanceof Player player && player.hasInfiniteMaterials())) {
-			setFuel(stack, fuel(stack) - 1);
+		if (level instanceof ServerLevel serverLevel && !stack.isEmpty() && state.getDestroySpeed(level, pos) != 0.0f) {
+			if (hasTank() && state.is(BlockTags.MINEABLE_WITH_PICKAXE) && !(owner instanceof Player player && player.hasInfiniteMaterials())) {
+				setFuel(stack, fuel(stack) - 1);
+			}
+			HerbalCoating.onDrillMineBlock(stack, serverLevel, owner);
 		}
 		return mined;
 	}
