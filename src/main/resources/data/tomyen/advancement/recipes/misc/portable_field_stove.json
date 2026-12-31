@@ -1,30 +1,32 @@
 {
-    "parent":  "minecraft:recipes/root",
-    "criteria":  {
-                     "has_item":  {
-                                      "conditions":  {
-                                                         "items":  [
-                                                                       {
-                                                                           "items":  "tomyen:kettle"
-                                                                       }
-                                                                   ]
-                                                     },
-                                      "trigger":  "minecraft:inventory_changed"
-                                  },
-                     "has_the_recipe":  {
-                                            "conditions":  {
-                                                               "recipes":  "tomyen:portable_field_stove"
-                                                           },
-                                            "trigger":  "minecraft:recipe_unlocked"
-                                        }
-                 },
-    "requirements":  [
-                         "has_item",
-                         "has_the_recipe"
-                     ],
-    "rewards":  {
-                    "recipes":  [
-                                    "tomyen:portable_field_stove"
-                                ]
-                }
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_item": {
+      "conditions": {
+        "items": [
+          {
+            "items": "tomyen:kettle"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "tomyen:portable_field_stove"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_item",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "tomyen:portable_field_stove"
+    ]
+  }
 }
