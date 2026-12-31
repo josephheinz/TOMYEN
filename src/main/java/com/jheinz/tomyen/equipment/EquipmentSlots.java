@@ -63,14 +63,20 @@ public final class EquipmentSlots {
 		return copyOf(player).get(index);
 	}
 
-	/** Writes the full 4-slot list back to the player's Fabric Attachment. */
-	public static void save(Player player, NonNullList<ItemStack> items) {
+	/** Writes the full 4-slot list back to the player's Fabric Attachment and returns the stored contents. */
+	public static ItemContainerContents saveAndGet(Player player, NonNullList<ItemStack> items) {
 		ItemContainerContents contents = ItemContainerContents.fromItems(items);
 		if (contents.equals(ItemContainerContents.EMPTY)) {
 			player.removeAttached(EQUIPMENT);
-		} else {
-			player.setAttached(EQUIPMENT, contents);
+			return ItemContainerContents.EMPTY;
 		}
+		player.setAttached(EQUIPMENT, contents);
+		return contents;
+	}
+
+	/** Writes the full 4-slot list back to the player's Fabric Attachment. */
+	public static void save(Player player, NonNullList<ItemStack> items) {
+		saveAndGet(player, items);
 	}
 
 	/** True if {@code stack} is a valid wearable accessory for equipment slot {@code index}. */
@@ -118,6 +124,7 @@ public final class EquipmentSlots {
 		ItemStack toEquip = held.copyWithCount(1);
 		items.set(targetSlot, toEquip);
 		save(player, items);
+		player.inventoryMenu.broadcastChanges();
 
 		if (held.getCount() <= 1) {
 			player.setItemInHand(hand, previous);
@@ -253,24 +260,71 @@ public final class EquipmentSlots {
 	}
 
 	/**
-	 * Live {@link SimpleContainer} backed directly by the player's {@link #EQUIPMENT} attachment,
-	 * writing every change immediately back to the player (mirroring {@code VaultContainer}).
+	 * Live {@link SimpleContainer} backed directly by the player's {@link #EQUIPMENT} attachment.
+	 * Automatically stays synchronized when the player's attachment updates externally (NBT load,
+	 * respawn {@code copyOnDeath()}, or right-click quick-equip), and writes every slot edit back
+	 * immediately so server effects, client tooltips, and {@link net.minecraft.world.inventory.InventoryMenu}
+	 * always stay in lockstep.
 	 */
 	public static class EquipmentContainer extends SimpleContainer {
 		private final Player owner;
+		private ItemContainerContents lastSynced;
 
 		public EquipmentContainer(Player owner) {
 			super(COUNT);
 			this.owner = owner;
-			owner.getAttachedOrElse(EQUIPMENT, ItemContainerContents.EMPTY).copyInto(getItems());
+			syncFromAttachment();
+		}
+
+		private void syncFromAttachment() {
+			ItemContainerContents current = owner.getAttachedOrElse(EQUIPMENT, ItemContainerContents.EMPTY);
+			if (current == lastSynced) {
+				return;
+			}
+			NonNullList<ItemStack> items = getItems();
+			for (int i = 0; i < COUNT; i++) {
+				items.set(i, ItemStack.EMPTY);
+			}
+			current.copyInto(items);
+			lastSynced = current;
+		}
+
+		@Override
+		public ItemStack getItem(int index) {
+			syncFromAttachment();
+			return super.getItem(index);
+		}
+
+		@Override
+		public void setItem(int index, ItemStack stack) {
+			syncFromAttachment();
+			super.setItem(index, stack);
+		}
+
+		@Override
+		public ItemStack removeItem(int index, int count) {
+			syncFromAttachment();
+			return super.removeItem(index, count);
+		}
+
+		@Override
+		public ItemStack removeItemNoUpdate(int index) {
+			syncFromAttachment();
+			ItemStack removed = super.removeItemNoUpdate(index);
+			lastSynced = saveAndGet(owner, getItems());
+			return removed;
+		}
+
+		@Override
+		public boolean isEmpty() {
+			syncFromAttachment();
+			return super.isEmpty();
 		}
 
 		@Override
 		public void setChanged() {
 			super.setChanged();
-			if (!owner.level().isClientSide()) {
-				save(owner, getItems());
-			}
+			lastSynced = saveAndGet(owner, getItems());
 		}
 
 		@Override

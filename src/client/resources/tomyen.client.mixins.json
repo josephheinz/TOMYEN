@@ -53,7 +53,13 @@
 		"WhipFirstPersonMixin",
 		"WhipHeldItemMixin",
 		"WhipLevelEntitiesMixin",
-		"WhipViewBobMixin"
+		"WhipViewBobMixin",
+		"SlotPositionAccessor",
+		"InventoryScreenEquipmentMixin",
+		"AbstractRecipeBookScreenEquipmentMixin",
+		"AbstractContainerScreenEquipmentMixin",
+		"CreativeModeInventoryScreenEquipmentMixin",
+		"EffectsInInventoryEquipmentMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

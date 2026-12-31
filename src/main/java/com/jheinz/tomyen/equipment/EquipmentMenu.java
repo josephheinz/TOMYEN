@@ -1,7 +1,5 @@
 package com.jheinz.tomyen.equipment;
 
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -103,35 +101,5 @@ public class EquipmentMenu extends AbstractContainerMenu {
 	public void removed(Player player) {
 		super.removed(player);
 		equipment.stopOpen(player);
-	}
-
-	private static class TypedEquipmentSlot extends Slot {
-		private final int equipmentIndex;
-		private final Player owner;
-
-		TypedEquipmentSlot(Container container, int index, int x, int y, Player owner) {
-			super(container, index, x, y);
-			this.equipmentIndex = index;
-			this.owner = owner;
-		}
-
-		@Override
-		public boolean mayPlace(ItemStack stack) {
-			return EquipmentSlots.accepts(equipmentIndex, stack);
-		}
-
-		@Override
-		public int getMaxStackSize() {
-			return 1;
-		}
-
-		@Override
-		public void setByPlayer(ItemStack newStack, ItemStack oldStack) {
-			super.setByPlayer(newStack, oldStack);
-			if (!newStack.isEmpty() && !owner.level().isClientSide()) {
-				owner.level().playSound(null, owner.getX(), owner.getY(), owner.getZ(),
-						SoundEvents.ARMOR_EQUIP_GOLD.value(), SoundSource.PLAYERS, 0.7f, 1.2f);
-			}
-		}
 	}
 }

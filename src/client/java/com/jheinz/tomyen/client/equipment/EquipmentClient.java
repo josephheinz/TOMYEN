@@ -2,27 +2,16 @@ package com.jheinz.tomyen.client.equipment;
 
 import java.util.List;
 
-import com.mojang.blaze3d.platform.InputConstants;
-
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.Screens;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
-import com.jheinz.tomyen.GunItem;
-import com.jheinz.tomyen.MyMod;
 import com.jheinz.tomyen.equipment.ArmorSetBonuses;
 import com.jheinz.tomyen.equipment.Equipment;
 import com.jheinz.tomyen.equipment.EquipmentNetworking;
@@ -30,20 +19,15 @@ import com.jheinz.tomyen.equipment.EquipmentSlots;
 import com.jheinz.tomyen.voidsteel.Voidsteel;
 
 /**
- * Client integration for the 4-slot Equipment panel and 6 Armor Set Bonuses:
+ * Client integration for TOMYEN's embedded inventory accessory slots and 6 Armor Set Bonuses:
  * <ul>
- *   <li>Registers {@link EquipmentScreen}</li>
- *   <li>Registers the {@code Equipment} keybind (default {@code B})</li>
- *   <li>Adds a compact {@code Equip} button inside the vanilla Survival {@link InventoryScreen}</li>
  *   <li>Handles sneak+jump Phase-Blink and mid-air Fae-Wing Double-Jump triggers</li>
  *   <li>Displays dynamic Full Set Bonus (X/4) tooltips on all 6 metal armor sets</li>
  * </ul>
+ * The 4 accessory slots themselves live directly inside the vanilla Survival &amp; Creative Inventory
+ * via {@link InventoryAccessoryPanel} and the inventory screen mixins.
  */
 public final class EquipmentClient {
-	private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(MyMod.id("equipment"));
-	public static final KeyMapping EQUIPMENT_KEY = KeyMappingHelper.registerKeyMapping(
-			new KeyMapping("key.tomyen.equipment", InputConstants.Type.KEYBOARD, InputConstants.KEY_B, CATEGORY));
-
 	private static boolean wasJumping;
 	private static int airborneTicks;
 	private static boolean doubleJumpSentThisAir;
@@ -52,21 +36,8 @@ public final class EquipmentClient {
 	}
 
 	public static void initialize() {
+		// Kept harmlessly registered for backwards compatibility; gameplay uses the embedded inventory wing.
 		MenuScreens.register(Equipment.MENU, EquipmentScreen::new);
-
-		// Compact "Equip" button inside the vanilla Survival Inventory screen.
-		ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
-			if (screen instanceof InventoryScreen) {
-				int left = (scaledWidth - 176) / 2;
-				int top = (scaledHeight - 166) / 2;
-				Button equipBtn = Button.builder(Component.translatable("button.tomyen.equipment"),
-								button -> ClientPlayNetworking.send(EquipmentNetworking.OpenEquipment.INSTANCE))
-						.bounds(left + 127, top + 62, 42, 16)
-						.tooltip(Tooltip.create(Component.translatable("button.tomyen.equipment.tooltip")))
-						.build();
-				Screens.getWidgets(screen).add(equipBtn);
-			}
-		});
 
 		// Dynamic armor set bonus tooltip lines on all 6 metal armor sets.
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> appendArmorSetTooltip(stack, lines));
@@ -83,18 +54,6 @@ public final class EquipmentClient {
 		}
 
 		boolean inWorld = client.mouseHandler != null && client.mouseHandler.isMouseGrabbed();
-
-		// Equipment keybind (default B). If holding a GunItem, keep B free for fire-mode cycling unless remapped.
-		while (EQUIPMENT_KEY.consumeClick()) {
-			if (inWorld) {
-				boolean holdingGunOnB = client.player.getMainHandItem().getItem() instanceof GunItem
-						&& EQUIPMENT_KEY.matches(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_B, 0, 0));
-				if (!holdingGunOnB) {
-					ClientPlayNetworking.send(EquipmentNetworking.OpenEquipment.INSTANCE);
-				}
-			}
-		}
-
 		if (!inWorld || client.player.isSpectator()) {
 			wasJumping = false;
 			return;

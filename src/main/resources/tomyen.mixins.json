@@ -54,7 +54,9 @@
 		"ItemStackInfusionMixin",
 		"CraftingMenuTechTreeMixin",
 		"LivingEntityAiCopilotMixin",
-		"ItemEntityShaleCauldronMixin"
+		"ItemEntityShaleCauldronMixin",
+		"InventoryMenuEquipmentMixin",
+		"ServerGamePacketListenerEquipmentMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
