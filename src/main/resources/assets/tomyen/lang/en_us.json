@@ -3763,5 +3763,21 @@
   "message.tomyen.dance_off.loss_quip_4": "Villager: \"Hrrr-ha! That'll be 47 emeralds for dance lessons!\"",
   "message.tomyen.dance_off.loss_quip_5": "Villager: \"Hrmmm! Not bad, outsider, but this square belongs to me!\"",
   "advancements.tomyen.exploration.dance_off_champion.title": "Lord of the Square",
-  "advancements.tomyen.exploration.dance_off_champion.description": "Defeat a Villager in an 8-beat Dance-Off rhythm showdown"
+  "advancements.tomyen.exploration.dance_off_champion.description": "Defeat a Villager in an 8-beat Dance-Off rhythm showdown",
+  "block.tomyen.microwave": "Microwave",
+  "block.tomyen.fax_machine": "Fax Machine",
+  "item.tomyen.cursed_fish": "Cursed Fish",
+  "item.tomyen.fax_number_slip": "Fax Number Slip",
+  "tooltip.tomyen.microwave.1": "Right-Click with any item for a chaotic 4-second cooking cycle",
+  "tooltip.tomyen.microwave.2": "WARNING: Do NOT put metal, eggs, or fish inside!",
+  "tooltip.tomyen.cursed_fish.1": "Microwaved for 4 seconds. Still faintly humming.",
+  "tooltip.tomyen.cursed_fish.2": "Eating grants chaotic randomized effects!",
+  "tooltip.tomyen.fax_machine.1": "Right-Click with Paper for a Slip; right-click another Fax Machine to link!",
+  "tooltip.tomyen.fax_machine.2": "Transmits item stacks across any distance & dimension (watch for paper jams!)",
+  "tooltip.tomyen.fax_number_slip.linked": "Right-Click another Fax Machine to dial & link it",
+  "tooltip.tomyen.fax_number_slip.blank": "Use Paper on a Fax Machine to stamp a Fax Number",
+  "advancements.tomyen.lifestyle.microwave.title": "Do Not Put Metal In",
+  "advancements.tomyen.lifestyle.microwave.description": "Craft a Microwave or create a steaming Cursed Fish",
+  "advancements.tomyen.lifestyle.fax_machine.title": "555-FAX-ITEM",
+  "advancements.tomyen.lifestyle.fax_machine.description": "Craft a Fax Machine or print a Fax Number Slip"
 }

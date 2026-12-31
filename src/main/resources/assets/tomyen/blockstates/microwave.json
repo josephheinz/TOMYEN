@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,running=false": { "model": "tomyen:block/microwave" },
+    "facing=north,running=true":  { "model": "tomyen:block/microwave_running" },
+    "facing=east,running=false":  { "model": "tomyen:block/microwave", "y": 90 },
+    "facing=east,running=true":   { "model": "tomyen:block/microwave_running", "y": 90 },
+    "facing=south,running=false": { "model": "tomyen:block/microwave", "y": 180 },
+    "facing=south,running=true":  { "model": "tomyen:block/microwave_running", "y": 180 },
+    "facing=west,running=false":  { "model": "tomyen:block/microwave", "y": 270 },
+    "facing=west,running=true":   { "model": "tomyen:block/microwave_running", "y": 270 }
+  }
+}

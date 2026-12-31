@@ -203,6 +203,7 @@ public class MyMod implements ModInitializer {
 		com.jheinz.tomyen.worldevents.WorldEvents.initialize();
 		com.jheinz.tomyen.casino.slot.SlotMachines.initialize();
 		com.jheinz.tomyen.danceoff.DanceOff.initialize();
+		com.jheinz.tomyen.wacky.WackyMachines.initialize();
 		linkBlockItems();
 	}
 

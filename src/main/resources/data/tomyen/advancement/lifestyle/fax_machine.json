@@ -1,0 +1,46 @@
+{
+  "parent": "tomyen:lifestyle/root",
+  "display": {
+    "icon": {
+      "id": "tomyen:fax_machine"
+    },
+    "title": {
+      "translate": "advancements.tomyen.lifestyle.fax_machine.title"
+    },
+    "description": {
+      "translate": "advancements.tomyen.lifestyle.fax_machine.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_fax": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "tomyen:fax_machine"
+          }
+        ]
+      }
+    },
+    "has_slip": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "tomyen:fax_number_slip"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_fax",
+      "has_slip"
+    ]
+  ]
+}

@@ -95,6 +95,8 @@
     "tomyen:deployed_turret",
     "tomyen:portable_field_stove",
     "tomyen:boss_trophy_stand",
-    "tomyen:slot_machine"
+    "tomyen:slot_machine",
+    "tomyen:microwave",
+    "tomyen:fax_machine"
   ]
 }
