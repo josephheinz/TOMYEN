@@ -39,6 +39,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import com.jheinz.tomyen.MyMod;
+import com.jheinz.tomyen.client.GunControls;
+import com.jheinz.tomyen.client.mech.MechClient;
+import com.jheinz.tomyen.client.tank.TankClient;
 import com.jheinz.tomyen.powerarmor.PowerArmor;
 import com.jheinz.tomyen.powerarmor.PowerArmorMotion;
 import com.jheinz.tomyen.powerarmor.PowerArmorNetworking;
@@ -154,15 +157,17 @@ public final class PowerArmorClient {
 		PowerArmorMotion motion = PowerArmor.motion(player);
 		boolean free = minecraft.gui.screen() == null && !motion.inSequence();
 
-		// The Power Armor key: a tap fires, a hold climbs out.
-		if (POWER_ARMOR_KEY.isDown() && free) {
+		// The Power Armor key (R by default): don't fire Repulsor or eject while reloading a gun, Tank, or Mech!
+		boolean armorKeyAllowed = free && !GunControls.canControlGun(minecraft)
+				&& TankClient.crewTank() == null && MechClient.pilotedMech() == null;
+		if (POWER_ARMOR_KEY.isDown() && armorKeyAllowed) {
 			exitHold++;
 			if (exitHold >= PowerArmor.EXIT_HOLD_TICKS && !exitSent) {
 				exitSent = true;
 				send(PowerArmorNetworking.Request.EXIT);
 			}
 		} else {
-			if (exitHold > 0 && exitHold < TAP_TICKS && free) {
+			if (exitHold > 0 && exitHold < TAP_TICKS && armorKeyAllowed) {
 				send(PowerArmorNetworking.Request.REPULSOR);
 			}
 			exitHold = 0;

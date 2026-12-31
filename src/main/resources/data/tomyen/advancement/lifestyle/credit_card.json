@@ -1,0 +1,57 @@
+{
+    "parent":  "tomyen:lifestyle/atm",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:platinum_credit_card"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.lifestyle.credit_card.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.lifestyle.credit_card.description"
+                                    },
+                    "frame":  "task",
+                    "show_toast":  true,
+                    "announce_to_chat":  false,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:credit_card"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_1":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:gold_credit_card"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_2":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:platinum_credit_card"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0",
+                             "has_1",
+                             "has_2"
+                         ]
+                     ]
+}

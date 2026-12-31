@@ -1,0 +1,90 @@
+{
+    "parent":  "tomyen:lifestyle/kettle",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:vigor_tonic"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.lifestyle.herbal_brew.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.lifestyle.herbal_brew.description"
+                                    },
+                    "frame":  "task",
+                    "show_toast":  true,
+                    "announce_to_chat":  false,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:anti_radiation_tea"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_1":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:calming_tea"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_2":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:hexbreaker_tea"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_3":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:moonpetal_tea"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_4":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:vigor_tonic"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_5":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:herb_stew"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0",
+                             "has_1",
+                             "has_2",
+                             "has_3",
+                             "has_4",
+                             "has_5"
+                         ]
+                     ]
+}

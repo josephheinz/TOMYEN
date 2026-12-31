@@ -1,514 +1,299 @@
 {
-  "parent": "minecraft:block/block",
-  "textures": {
-    "particle": "minecraft:block/dark_oak_planks",
-    "plaque": "tomyen:block/giant_fish_mount"
-  },
-  "elements": [
-    {
-      "name": "board_0",
-      "from": [
-        0,
-        1,
-        14.0
-      ],
-      "to": [
-        16,
-        2,
-        16.0
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            6.0,
-            3.625,
-            8.0,
-            3.75
-          ],
-          "texture": "#plaque"
-        },
-        "south": {
-          "uv": [
-            2.0,
-            3.625,
-            4.0,
-            3.75
-          ],
-          "texture": "#plaque",
-          "cullface": "south"
-        },
-        "down": {
-          "uv": [
-            2.0,
-            9.5,
-            4.0,
-            9.75
-          ],
-          "texture": "#plaque"
-        }
-      }
-    },
-    {
-      "name": "board_1",
-      "from": [
-        0,
-        2,
-        14.0
-      ],
-      "to": [
-        16,
-        3,
-        16.0
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            6.0,
-            3.5,
-            8.0,
-            3.625
-          ],
-          "texture": "#plaque"
-        },
-        "south": {
-          "uv": [
-            2.0,
-            3.5,
-            4.0,
-            3.625
-          ],
-          "texture": "#plaque",
-          "cullface": "south"
-        }
-      }
-    },
-    {
-      "name": "board_2",
-      "from": [
-        0,
-        3,
-        14.0
-      ],
-      "to": [
-        16,
-        4,
-        16.0
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            6.0,
-            3.375,
-            8.0,
-            3.5
-          ],
-          "texture": "#plaque"
-        },
-        "south": {
-          "uv": [
-            2.0,
-            3.375,
-            4.0,
-            3.5
-          ],
-          "texture": "#plaque",
-          "cullface": "south"
-        }
-      }
-    },
-    {
-      "name": "board_3",
-      "from": [
-        0,
-        4,
-        14.0
-      ],
-      "to": [
-        16,
-        5,
-        16.0
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            6.0,
-            3.25,
-            8.0,
-            3.375
-          ],
-          "texture": "#plaque"
-        },
-        "south": {
-          "uv": [
-            2.0,
-            3.25,
-            4.0,
-            3.375
-          ],
-          "texture": "#plaque",
-          "cullface": "south"
-        }
-      }
-    },
-    {
-      "name": "board_4",
-      "from": [
-        0,
-        5,
-        14.0
-      ],
-      "to": [
-        16,
-        6,
-        16.0
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            6.0,
-            3.125,
-            8.0,
-            3.25
-          ],
-          "texture": "#plaque"
-        },
-        "south": {
-          "uv": [
-            2.0,
-            3.125,
-            4.0,
-            3.25
-          ],
-          "texture": "#plaque",
-          "cullface": "south"
-        }
-      }
-    },
-    {
-      "name": "board_5",
-      "from": [
-        0,
-        6,
-        14.0
-      ],
-      "to": [
-        16,
-        8,
-        16.0
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            6.0,
-            2.875,
-            8.0,
-            3.125
-          ],
-          "texture": "#plaque"
-        },
-        "south": {
-          "uv": [
-            2.0,
-            2.875,
-            4.0,
-            3.125
-          ],
-          "texture": "#plaque",
-          "cullface": "south"
-        }
-      }
-    },
-    {
-      "name": "board_6",
-      "from": [
-        0,
-        8,
-        14.0
-      ],
-      "to": [
-        16,
-        16,
-        16.0
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            6.0,
-            1.875,
-            8.0,
-            2.875
-          ],
-          "texture": "#plaque"
-        },
-        "south": {
-          "uv": [
-            2.0,
-            1.875,
-            4.0,
-            2.875
-          ],
-          "texture": "#plaque",
-          "cullface": "south"
-        }
-      }
-    },
-    {
-      "name": "bevel_0",
-      "from": [
-        0,
-        3,
-        13.5
-      ],
-      "to": [
-        16,
-        4,
-        14.0
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            5.75,
-            6.875,
-            7.75,
-            7.0
-          ],
-          "texture": "#plaque"
-        },
-        "down": {
-          "uv": [
-            1.75,
-            9.5,
-            3.75,
-            9.5625
-          ],
-          "texture": "#plaque"
-        }
-      }
-    },
-    {
-      "name": "bevel_1",
-      "from": [
-        0,
-        4,
-        13.5
-      ],
-      "to": [
-        16,
-        5,
-        14.0
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            5.75,
-            6.75,
-            7.75,
-            6.875
-          ],
-          "texture": "#plaque"
-        }
-      }
-    },
-    {
-      "name": "bevel_2",
-      "from": [
-        0,
-        5,
-        13.5
-      ],
-      "to": [
-        16,
-        6,
-        14.0
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            5.75,
-            6.625,
-            7.75,
-            6.75
-          ],
-          "texture": "#plaque"
-        }
-      }
-    },
-    {
-      "name": "bevel_3",
-      "from": [
-        0,
-        6,
-        13.5
-      ],
-      "to": [
-        16,
-        7,
-        14.0
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            5.75,
-            6.5,
-            7.75,
-            6.625
-          ],
-          "texture": "#plaque"
-        }
-      }
-    },
-    {
-      "name": "bevel_4",
-      "from": [
-        0,
-        7,
-        13.5
-      ],
-      "to": [
-        16,
-        9,
-        14.0
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            5.75,
-            6.25,
-            7.75,
-            6.5
-          ],
-          "texture": "#plaque"
-        }
-      }
-    },
-    {
-      "name": "bevel_5",
-      "from": [
-        0,
-        9,
-        13.5
-      ],
-      "to": [
-        16,
-        16,
-        14.0
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            5.75,
-            5.375,
-            7.75,
-            6.25
-          ],
-          "texture": "#plaque"
-        }
-      }
-    },
-    {
-      "name": "field_0",
-      "from": [
-        0,
-        10,
-        13.0
-      ],
-      "to": [
-        16,
-        11,
-        13.5
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            5.25,
-            9.0,
-            7.25,
-            9.125
-          ],
-          "texture": "#plaque"
-        },
-        "down": {
-          "uv": [
-            1.25,
-            9.5,
-            3.25,
-            9.5625
-          ],
-          "texture": "#plaque"
-        }
-      }
-    },
-    {
-      "name": "field_1",
-      "from": [
-        0,
-        11,
-        13.0
-      ],
-      "to": [
-        16,
-        12,
-        13.5
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            5.25,
-            8.875,
-            7.25,
-            9.0
-          ],
-          "texture": "#plaque"
-        }
-      }
-    },
-    {
-      "name": "field_2",
-      "from": [
-        0,
-        12,
-        13.0
-      ],
-      "to": [
-        16,
-        13,
-        13.5
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            5.25,
-            8.75,
-            7.25,
-            8.875
-          ],
-          "texture": "#plaque"
-        }
-      }
-    },
-    {
-      "name": "field_3",
-      "from": [
-        0,
-        13,
-        13.0
-      ],
-      "to": [
-        16,
-        16,
-        13.5
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            5.25,
-            8.375,
-            7.25,
-            8.75
-          ],
-          "texture": "#plaque"
-        }
-      }
-    }
-  ]
+    "parent":  "minecraft:block/block",
+    "textures":  {
+                     "particle":  "minecraft:block/dark_oak_planks",
+                     "0":  "tomyen:block/giant_fish_mount_atlas"
+                 },
+    "elements":  [
+                     {
+                         "name":  "board",
+                         "from":  [
+                                      0,
+                                      1,
+                                      14
+                                  ],
+                         "to":  [
+                                    16,
+                                    16,
+                                    16
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                8,
+                                                                3.75,
+                                                                4,
+                                                                7.5
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                4,
+                                                                3.75,
+                                                                8,
+                                                                7.5
+                                                            ],
+                                                     "texture":  "#0",
+                                                     "cullface":  "south"
+                                                 },
+                                       "down":  {
+                                                    "uv":  [
+                                                               0,
+                                                               15,
+                                                               4,
+                                                               15.5
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "bevel",
+                         "from":  [
+                                      0,
+                                      3,
+                                      13.5
+                                  ],
+                         "to":  [
+                                    16,
+                                    16,
+                                    14
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                7.5,
+                                                                10.75,
+                                                                3.5,
+                                                                14
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "down":  {
+                                                    "uv":  [
+                                                               0,
+                                                               15.625,
+                                                               4,
+                                                               15.75
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "field",
+                         "from":  [
+                                      0,
+                                      10,
+                                      13
+                                  ],
+                         "to":  [
+                                    16,
+                                    16,
+                                    13.5
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                12.75,
+                                                                6,
+                                                                14.25,
+                                                                2
+                                                            ],
+                                                     "texture":  "#0",
+                                                     "rotation":  90
+                                                 },
+                                       "down":  {
+                                                    "uv":  [
+                                                               0,
+                                                               15.625,
+                                                               4,
+                                                               15.75
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "brass_rail_bot",
+                         "from":  [
+                                      2,
+                                      4.5,
+                                      13
+                                  ],
+                         "to":  [
+                                    14,
+                                    5.5,
+                                    13.5
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                10,
+                                                                8.5,
+                                                                13,
+                                                                8.75
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               10,
+                                                               8.5,
+                                                               10.125,
+                                                               8.75
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               10,
+                                                               8.5,
+                                                               10.125,
+                                                               8.75
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             10,
+                                                             8.5,
+                                                             13,
+                                                             8.625
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               10,
+                                                               8.5,
+                                                               13,
+                                                               8.625
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "brass_cap_l",
+                         "from":  [
+                                      14,
+                                      4,
+                                      13
+                                  ],
+                         "to":  [
+                                    15,
+                                    6,
+                                    13.5
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                10,
+                                                                12.5,
+                                                                10.25,
+                                                                13
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               10,
+                                                               12.5,
+                                                               10.125,
+                                                               13
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               10,
+                                                               12.5,
+                                                               10.125,
+                                                               13
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             10,
+                                                             12.5,
+                                                             10.25,
+                                                             12.625
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               10,
+                                                               12.5,
+                                                               10.25,
+                                                               12.625
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "brass_cap_r",
+                         "from":  [
+                                      1,
+                                      4,
+                                      13
+                                  ],
+                         "to":  [
+                                    2,
+                                    6,
+                                    13.5
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                10,
+                                                                12.5,
+                                                                10.25,
+                                                                13
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               10,
+                                                               12.5,
+                                                               10.125,
+                                                               13
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               10,
+                                                               12.5,
+                                                               10.125,
+                                                               13
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             10,
+                                                             12.5,
+                                                             10.25,
+                                                             12.625
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               10,
+                                                               12.5,
+                                                               10.25,
+                                                               12.625
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     }
+                 ]
 }

@@ -1,0 +1,57 @@
+{
+    "parent":  "tomyen:arsenal/weapon_station",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:pig_flight_harness"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.arsenal.hogfire.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.arsenal.hogfire.description"
+                                    },
+                    "frame":  "goal",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:pig_flight_harness"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_1":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:pig_wings"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_2":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:rocket_engine"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0",
+                             "has_1",
+                             "has_2"
+                         ]
+                     ]
+}

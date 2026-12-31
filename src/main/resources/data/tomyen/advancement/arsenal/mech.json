@@ -1,0 +1,46 @@
+{
+    "parent":  "tomyen:arsenal/tank",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:mech_gantry"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.arsenal.mech.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.arsenal.mech.description"
+                                    },
+                    "frame":  "challenge",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:mech_gantry"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_1":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:mech_torso"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0",
+                             "has_1"
+                         ]
+                     ]
+}

@@ -1,0 +1,90 @@
+{
+    "parent":  "tomyen:arsenal/modern_gun",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:rpg7"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.arsenal.heavy_gun.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.arsenal.heavy_gun.description"
+                                    },
+                    "frame":  "goal",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:remington_870"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_1":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:spas12"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_2":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:awp"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_3":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:m249"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_4":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:rpg7"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_5":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:flamethrower"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0",
+                             "has_1",
+                             "has_2",
+                             "has_3",
+                             "has_4",
+                             "has_5"
+                         ]
+                     ]
+}

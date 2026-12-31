@@ -43,40 +43,50 @@ TP_GRIP_TARGET = (0.0, 1.01 + 0.65 * (4.507 - 8), -1.23 + 0.65 * (12.2 - 8))
 
 # ============================================================================================================ palette
 
-# Metal ramps, brightest to darkest (highlight, light, mid, low, dark), from the vanilla textures named.
+# Metal ramps, 6-tone hue-shifted (specular, highlight, light, mid, low, deep shadow) in authentic Mojang Jappa style.
 RAMPS = {
-    "pipe": (0xE2E2E2, 0xBDBDBD, 0x9C9C9C, 0x7C7F7A, 0x5E5E5E),     # galvanised pipe: iron_bars, iron_ingot
-    "blue": (0x8A93AC, 0x5A6278, 0x495065, 0x3E4453, 0x252C3D),     # blued steel: iron_chain, lantern
-    "iron": (0x8E8C8C, 0x676161, 0x595858, 0x494848, 0x343438),     # dark wrought iron: anvil, hopper, cauldron
-    "rust": (0xD08A4E, 0xB0602E, 0x8A4129, 0x6D3421, 0x542716),     # rusted fittings: copper_ingot, leather
-    "copper": (0xFBA894, 0xE3826C, 0xC26B4C, 0x9A5038, 0x6D3421),   # copper_block, raw_copper_block
-    "brass": (0xF2DC8E, 0xD4AE52, 0xB08A3E, 0x8C6A2A, 0x5E4418),    # gold_block and gold_ingot, toned down
-    "servo": (0xC4CCD4, 0xA0A8B0, 0x70767E, 0x50555E, 0x3E424A),    # the Skullcrane's own metal (gen_skullcrane.py)
-    "rubber": (0x5D5D5D, 0x4A4A4F, 0x3F3E42, 0x343438, 0x2D2D32),   # hopper_outside, darkest end
-    "tin": (0xF2F2F2, 0xD6D6D6, 0xB9B9B9, 0x9A9A9A, 0x7A7A7A),      # iron_block
+    # Cool blue-slate oxidized galvanized plumbing steel with crisp steel-cyan specular
+    "pipe":   (0xE8F0F6, 0xC8D4DF, 0x9EABB8, 0x798694, 0x566270, 0x3A4350),
+    # Forged blued gunmetal with rich navy-indigo shadows and crisp sky-steel edges
+    "blue":   (0xAEBFD9, 0x7D90B0, 0x586985, 0x414F68, 0x2D384C, 0x1D2534),
+    # Dark wrought / cast iron with cool violet-charcoal shadows
+    "iron":   (0x9FA3AE, 0x777A84, 0x5A5C65, 0x44454E, 0x31323A, 0x212228),
+    # Flaking oxidized rust: warm ochre edge -> terracotta -> sienna -> deep oxblood
+    "rust":   (0xE5A362, 0xCA7B3E, 0xA4512B, 0x7F381E, 0x5D2716, 0x3E180D),
+    # Warm hammered copper: peach-rose glint -> rich penny -> dark umber-maroon
+    "copper": (0xF9BE9F, 0xE6926D, 0xC76B48, 0x9E4F33, 0x733622, 0x4E2215),
+    # Tarnished brass: champagne-gold highlight -> warm honey -> deep bronze-olive
+    "brass":  (0xF9E9A6, 0xE2C165, 0xBE943F, 0x956E2A, 0x6B4D1C, 0x473110),
+    # Skullcrane brushed aluminum-steel housing
+    "servo":  (0xD8E2EB, 0xB2BFC9, 0x84919C, 0x606C77, 0x444E58, 0x2E353D),
+    # Scuffed charcoal-indigo recoil rubber
+    "rubber": (0x6B6F7A, 0x545762, 0x41434C, 0x32333B, 0x24252B, 0x191A1F),
+    # Bright tinplate (tin can magazine)
+    "tin":    (0xF5F8FA, 0xDCE3E8, 0xB8C3CC, 0x8F9BA6, 0x67727D, 0x454E58),
 }
-# Plank colours, darkest to lightest (vanilla's seven per plank), and how much each is lifted so the side faces, which
-# the item lighting darkens to about half, still read as wood next to dark metal.
+VERDIGRIS = (0x7DB8A6, 0x538F7F, 0x356458)  # subtle copper/brass oxidation flecks
+
+# Salvaged timber palettes (7 tones darkest->lightest, hue-shifted: cool umber shadow -> warm honey highlight)
 WOODS = {
-    "oak": ((0x67502C, 0x7E6237, 0x967441, 0x9F844D, 0xAF8F55, 0xB8945F, 0xC29D62), 1.0),
-    "spruce": ((0x553A1F, 0x5A4424, 0x614B2E, 0x70522E, 0x7A5A34, 0x82613A, 0x886539), 1.0),
-    "dark_oak": ((0x291A0C, 0x301E0E, 0x3A2411, 0x3E2912, 0x492F17, 0x4F3218, 0x53381A), 1.35),
+    "oak":      ((0x48311C, 0x5C3F23, 0x72502C, 0x8A6238, 0xA17545, 0xB78A55, 0xCCA168), 1.0),
+    "spruce":   ((0x3B2514, 0x4C311B, 0x603F23, 0x744D2B, 0x885C34, 0x9D6E41, 0xB28252), 1.02),
+    "dark_oak": ((0x27170C, 0x342011, 0x442A17, 0x56361E, 0x684327, 0x7C5131, 0x91633E), 1.08),
 }
-# Wraps: highlight, body, shadow.
+# Wraps: (specular, highlight, body, shadow)
 WRAPS = {
-    "tape_red": (0xB8342C, 0xA42822, 0x8F2020),     # red_wool
-    "tape_black": (0x3A3A42, 0x1C1C20, 0x0E0F14),   # black_wool
-    "string": (0xF7F7F7, 0xDBDBDB, 0xA9A9A0),       # string
-    "wire": (0xE3826C, 0xB26247, 0x6D3421),         # copper_block
-    "spring": (0xE2E2E2, 0x9C9C9C, 0x4E4E4E),       # iron_bars
-    "cable": (0xE62008, 0xBD2008, 0x941400),        # redstone_block
+    "tape_red":   (0xDF6A58, 0xC44438, 0x9E2D26, 0x6E1B18),  # weathered crimson cloth/duct tape
+    "tape_black": (0x5E6370, 0x40444F, 0x2B2D35, 0x1A1C22),  # scuffed charcoal friction/duct tape
+    "string":     (0xE8D8B5, 0xD2BE94, 0xB49D72, 0x85714E),  # braided hemp twine
+    "wire":       (0xF9BE9F, 0xDE8862, 0xB55F3D, 0x763721),  # wound bare copper wire
+    "spring":     (0xEDF3F8, 0xB9C5D0, 0x7B8793, 0x3F4852),  # high-contrast coiled steel spring
+    "cable":      (0xF25C43, 0xD13322, 0x9F1E14, 0x66120C),  # braided red servo cable
 }
-# Wrap lines across each turn: tape shows each overlap, wire and springs each coil.
-WRAP_PERIOD = {"tape_red": (0, 1, 1, 2), "tape_black": (0, 1, 1, 2), "string": (0, 1, 2), "wire": (0, 1, 2),
-               "spring": (0, 1, 2), "cable": (1, 1, 1)}
+# Wrap lines across each turn: tape shows overlapping ridge, twine/wire/spring show twist/coil.
+WRAP_PERIOD = {"tape_red": (0, 1, 2, 2, 2, 3), "tape_black": (0, 1, 2, 2, 2, 3), "string": (0, 1, 2, 3),
+               "wire": (0, 1, 2, 3), "spring": (0, 1, 2, 3), "cable": (0, 1, 2, 2)}
 PAPER = 0xD8D0B8
-LENS, LENS_HOT = 0xD61A1E, 0xFF8C6E
-BLACK = 0x101112
+LENS, LENS_HOT, LENS_DARK = 0xD61A1E, 0xFFB399, 0x8A0D10
+BLACK = 0x0E1014
 # The ammo keeps its old colours (and the Crude Round and Scrap Shell sprites with it).
 PIPE, PIPE_DARK = 0x8F959B, 0x676D73
 IRON, IRON_DARK = 0x565A60, 0x3C3F44
@@ -88,20 +98,28 @@ def lift(hx, k):
     return sum(min(255, int(((hx >> s) & 255) * k)) << s for s in (16, 8, 0))
 
 
+def _hash(a, b, seed=0):
+    """Deterministic integer hash for intentional hand-placed texture marks (never random static noise)."""
+    n = (a * 374761393 + b * 668265263 + seed * 2147483647) & 0xFFFFFFFF
+    n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
+    return (n ^ (n >> 16)) & 0xFFFF
+
+
 class Atlas(Kit):
-    """The shared atlas: swatches shelf-packed in texels, and UV cuts that start at the swatch's top-left corner (so
-    the first row, a highlight, always lands on a face's top edge). Flat colours are cut from inside a 4 x 4 block, so
-    mipmapping never bleeds a neighbour in."""
+    """Shared 256x256 Mojang Jappa scrap atlas: swatches shelf-packed in texels, UV cuts starting at the swatch's
+    top-left corner so highlight edges and grain direction always land consistently. Flat colours sit inside a padded
+    6x6 block so mipmapping never bleeds a neighbour in."""
 
     def __init__(self):
-        super().__init__("shoddy", "item/shoddy_guns", seed=4040, size=128)
+        super().__init__("shoddy", "item/shoddy_guns", seed=4040, size=256)
         self.skyline = [0] * self.size
 
     def add(self, name, w, h, f, picture=False):
-        """Paints swatch name (w x h texels, f(i, j) -> colour) at the lowest free spot (a skyline packer)."""
+        """Paints swatch name (w x h texels, f(i, j) -> colour) at the lowest free spot (skyline packer)."""
         assert name not in self.sw, name
+        # Align X to 4px boundary for clean packing.
         y, x = min((max(self.skyline[x:x + w]), x) for x in range(0, self.size - w + 1, 4))
-        assert y + h <= self.size, ("atlas full", name)
+        assert y + h <= self.size, ("atlas full", name, y, h)
         for i in range(x, x + w):
             self.skyline[i] = y + h
         for j in range(h):
@@ -112,186 +130,596 @@ class Atlas(Kit):
         self.sw[name] = ((x * t, y * t, (x + w) * t, (y + h) * t), picture)
 
     def flat(self, name, hx):
-        self.add(name, 4, 4, lambda i, j: hx, picture=True)
+        self.add(name, 6, 6, lambda i, j: hx, picture=True)
         (u0, v0, u1, v1), _ = self.sw[name]
         t = 16.0 / self.size
-        self.sw[name] = ((u0 + t, v0 + t, u1 - t, v1 - t), True)
+        self.sw[name] = ((u0 + 2 * t, v0 + 2 * t, u1 - 2 * t, v1 - 2 * t), True)
 
     def uv(self, name, du, dv):
         (u0, v0, u1, v1), picture = self.sw[name]
         if picture:
             return [round(u0, 4), round(v0, 4), round(u1, 4), round(v1, 4)]
         t = 16.0 / self.size
-        # Two texels per pixel of face, stretched if the face is bigger than the swatch.
-        su, sv = min(u1 - u0, max(du * 2 * t, t)), min(v1 - v0, max(dv * 2 * t, t))
+        # 4 texels per model voxel at 256x256, clamped cleanly to swatch bounds.
+        su = min(u1 - u0, max(du * 4 * t, 2 * t))
+        sv = min(v1 - v0, max(dv * 4 * t, 2 * t))
         return [round(u0, 4), round(v0, 4), round(u0 + su, 4), round(v0 + sv, 4)]
 
 
 K = Atlas()
 CLEAR = (0, 0, 0, 0)
 
-for ramp, (hi, lt, md, lo, dk) in RAMPS.items():
-    for tone, hx in zip(("hi", "lt", "md", "lo", "dk"), (hi, lt, md, lo, dk)):
-        K.flat(f"{ramp}_{tone}", hx)
-    # Sides: a crisp highlight line along the top edge, then the light and mid tones. Tops: the line along one edge.
-    K.add(f"{ramp}_side", 4, 16, lambda i, j, c=(hi, lt, md): c[min(j, 2)])
-    K.add(f"{ramp}_top", 16, 4, lambda i, j, c=(hi, lt): c[min(i, 1)])
 
-
-def grain(base, pattern, jogs):
-    """Lines along one axis: pattern[k] is the plank tone at offset k across the grain; each jog (k, a, b) steps line k
-    over by one between a and b along the grain, like vanilla's planks."""
-    def tone(along, across):
-        t = pattern[across]
-        for k, a, b in jogs:
-            if a <= along < b:
-                if across == k:
-                    t = pattern[k - 1]
-                elif across == k + 1:
-                    t = pattern[k]
-        return base[t]
-    return tone
-
-
-GRAIN = (6, 5, 4, 2, 4, 4, 3, 4, 4, 5, 2, 4, 4, 4, 3, 4, 4, 2, 4, 5, 4, 3, 4, 4)
-GRAIN_JOGS = ((3, 9, 18), (10, 3, 11), (14, 19, 27), (17, 6, 14), (21, 14, 23))
-for sp, (planks, k) in WOODS.items():
-    base = [lift(c, k) for c in planks]
-    # Grain along u (the long faces of parts running along z), its first row the lighter top edge.
-    g = grain(base, GRAIN, GRAIN_JOGS)
-    K.add(f"{sp}_rows", 32, 24, lambda i, j, g=g: g(i, j))
-    # Grain along v (tops of parts along z, sides of upright ones): no edge highlight.
-    gv = grain(base, (4,) + GRAIN[1:], GRAIN_JOGS)
-    K.add(f"{sp}_cols", 24, 32, lambda i, j, g=gv: g(j, i))
-
-    def end(i, j, b=base):
-        if i in (0, 7) or j in (0, 7):
-            return b[1]
-        d = math.hypot(i - 3.5, j - 3.5)
-        return b[2] if 1.4 < d < 2.4 or d < 0.8 else b[3]
-    K.add(f"{sp}_end", 8, 8, end, picture=True)
-
-for kind, cols in WRAPS.items():
-    period = WRAP_PERIOD[kind]
-    K.add(f"{kind}_cols", 16, 4, lambda i, j, c=cols, p=period: c[p[i % len(p)]])
-    K.add(f"{kind}_rows", 4, 16, lambda i, j, c=cols, p=period: c[p[j % len(p)]])
-    K.flat(f"{kind}_md", cols[1])
-
-
-def bore_picture(ramp):
-    _, lt, _, lo, dk = RAMPS[ramp]
+def _metal_plate_fn(ramp, seed=1, weathered=True, vertical=False):
+    """Painterly Mojang Jappa metal swatch with soft bevels, diagonal sheen, brushed grain, and deliberate rust/patina."""
+    sp, hi, lt, md, lo, dk = RAMPS[ramp]
+    r_md, r_lo = RAMPS["rust"][2], RAMPS["rust"][4]
+    max_u, max_v = 24, 16
 
     def f(i, j):
-        d = math.hypot(i - 7.5, j - 7.5)
-        return BLACK if d < 4.6 else dk if d < 5.6 else lo if d < 6.6 else lt if d < 7.9 else CLEAR
+        u, v = (j, i) if vertical else (i, j)
+        # Soft 1-step beveled top highlight & lower shadow (never harsh black borders)
+        if v == 0:
+            return sp if (u % 7 != 3) else hi
+        if v == 1:
+            return hi if (u % 5 != 2) else lt
+        if v == max_v - 1:
+            return dk if (u % 6 != 4) else lo
+        if v == max_v - 2:
+            return lo if ((u + v) % 4 != 0) else dk
+        # Crisp diagonal brushed metallic specular band
+        diag = (u + v * 2) % 20
+        if diag in (2, 3):
+            c = hi
+        elif diag in (4, 11):
+            c = lt
+        elif diag in (15, 16):
+            c = lo
+        else:
+            streak = (v * 3 + (u // 5)) % 7
+            c = lt if streak == 0 else lo if streak == 5 else md
+        if ramp in ("pipe", "tin"):
+            h = _hash(u // 3, v // 2, seed)
+            if h % 17 == 0 and c == md:
+                c = lt
+            elif h % 19 == 0 and c == lt:
+                c = hi
+            elif h % 23 == 0 and c == md:
+                c = lo
+        if ramp in ("copper", "brass", "iron"):
+            h = _hash(u // 2, v // 2, seed + 5)
+            if h % 13 == 0 and (u % 2 == 0 and v % 2 == 0):
+                c = hi if ramp != "iron" else lt
+            elif h % 15 == 0 and (u % 2 == 1 and v % 2 == 1):
+                c = lo
+        if weathered and ramp in ("pipe", "iron", "blue"):
+            h = _hash(u, v, seed + 11)
+            if (u < 3 or u > max_u - 4 or v > max_v - 4) and h % 19 == 0:
+                c = r_md
+            elif (u < 2 or v > max_v - 3) and h % 29 == 0:
+                c = r_lo
+        if weathered and ramp == "copper":
+            h = _hash(u, v, seed + 17)
+            if (v in (2, max_v - 3) or u in (1, max_u - 2)) and h % 13 == 0:
+                c = VERDIGRIS[1]
+        return c
     return f
 
 
-K.add("bore_pipe", 16, 16, bore_picture("pipe"), picture=True)
-K.add("bore_rust", 16, 16, bore_picture("rust"), picture=True)
-_, B_LT, B_MD, B_LO, B_DK = RAMPS["brass"]
-K.add("bell", 16, 16, lambda i, j: (lambda d: BLACK if d < 4.8 else B_DK if d < 5.8 else B_LO if d < 6.8 else B_MD
-                                    if d < 7.9 else CLEAR)(math.hypot(i - 7.5, j - 7.5)), picture=True)
+def _tube_fn(ramp, tone_idx, along_u=True, threaded=False, seed=1):
+    """Smooth brushed longitudinal pipe/barrel swatch for one octagonal cylinder facet (tone_idx 0=hi .. 4=dk)."""
+    cols = RAMPS[ramp]
+    hi, lt, md, lo, dk = cols[0], cols[1], cols[2], cols[3], cols[4]
+    deep = cols[5]
+    base_hi = cols[max(0, tone_idx)]
+    base = cols[min(5, tone_idx + 1)]
+    base_lo = cols[min(5, tone_idx + 2)]
+    r_md, r_lo = RAMPS["rust"][2], RAMPS["rust"][4]
+
+    def f(i, j):
+        along, across = (i, j) if along_u else (j, i)
+        if threaded:
+            phase = along % 4
+            if phase == 0:
+                c = base_hi
+            elif phase == 1:
+                c = base
+            elif phase == 2:
+                c = base_lo
+            else:
+                c = deep if tone_idx >= 3 else lo
+            if ramp in ("rust", "iron") and _hash(along, across, seed + 31) % 13 == 0:
+                c = r_md if phase < 2 else r_lo
+            return c
+        # Smooth brushed longitudinal sheen (continuous bands, zero blocky camo blotches!)
+        diag = (along + across * 3) % 16
+        if tone_idx <= 1 and diag in (2, 3, 4):
+            c = base_hi
+        elif tone_idx <= 2 and diag in (5, 11):
+            c = base_hi if across % 2 == 0 else base
+        elif diag in (14, 15):
+            c = base_lo
+        else:
+            c = base
+        # Crisp machined highlight streak running gently along upper pipe facets
+        if across == 1 and (along % 18 in (2, 3, 4, 5, 6, 7)):
+            c = base_hi if tone_idx > 0 else hi
+        # Soft joint seam shadow only on iron/rust (subtle warm patina ring on brass!)
+        if along == 0:
+            c = base if ramp == "brass" else base_lo
+        elif along == 1 and tone_idx <= 1:
+            c = base_hi
+        # Very subtle material character accents (never noisy!)
+        h = _hash(along // 3, across, seed + tone_idx * 7)
+        if ramp == "pipe":
+            if (along < 3 or along > 20) and h % 29 == 0:
+                c = r_md
+        elif ramp == "rust":
+            if h % 11 == 0:
+                c = base_hi
+            elif h % 13 == 0:
+                c = base_lo
+        elif ramp == "brass":
+            if (along % 6 == 0) and across == 2:
+                c = base_hi
+            elif h % 37 == 0 and tone_idx >= 2:
+                c = VERDIGRIS[2]
+        elif ramp == "blue":
+            if h % 23 == 0 and tone_idx <= 2:
+                c = hi
+        return c
+    return f
+
+
+for idx, (ramp, cols) in enumerate(RAMPS.items()):
+    sp, hi, lt, md, lo, dk = cols
+    for tone, hx in zip(("hi", "lt", "md", "lo", "dk"), (hi, lt, md, lo, dk)):
+        K.flat(f"{ramp}_{tone}", hx)
+    K.add(f"{ramp}_side", 24, 16, _metal_plate_fn(ramp, seed=10 + idx * 13, weathered=True, vertical=False))
+    K.add(f"{ramp}_top", 16, 24, _metal_plate_fn(ramp, seed=20 + idx * 13, weathered=True, vertical=True))
+    for ti, tname in enumerate(("hi", "lt", "md", "lo", "dk")):
+        K.add(f"{ramp}_tube_{tname}_u", 24, 4, _tube_fn(ramp, ti, along_u=True, threaded=False, seed=30 + idx * 19))
+        K.add(f"{ramp}_tube_{tname}_v", 4, 24, _tube_fn(ramp, ti, along_u=False, threaded=False, seed=30 + idx * 19))
+        if ramp in ("rust", "iron", "brass", "pipe", "copper"):
+            K.add(f"{ramp}_thr_{tname}_u", 12, 4, _tube_fn(ramp, ti, along_u=True, threaded=True, seed=50 + idx * 19))
+            K.add(f"{ramp}_thr_{tname}_v", 4, 12, _tube_fn(ramp, ti, along_u=False, threaded=True, seed=50 + idx * 19))
+
+
+def _wood_plank_fn(base, along_u=True, seed=1):
+    """Authentic Mojang Jappa weathered salvaged wood grain: soft beveled edge, flowing wavy grain, subtle knot
+    tucked off-center, hairline weathering cracks, and warm-to-cool tone variation — zero flat tan rectangles!"""
+    # Gentle off-center small knot so butt stocks show natural grain instead of a dark bullseye.
+    knots = [(34, 21, 1.8)]
+
+    def f(i, j):
+        along, across = (i, j) if along_u else (j, i)
+        max_al, max_ac = (48, 32)
+        if across == 0:
+            return base[6] if (along % 9 != 4) else base[5]
+        if across == 1:
+            return base[5] if (along % 6 != 2) else base[4]
+        if across == max_ac - 1:
+            return base[1] if (along % 8 != 3) else base[0]
+        if across == max_ac - 2:
+            return base[2] if (along % 5 != 1) else base[1]
+        deflect = 0.0
+        for kx, ky, kr in knots:
+            dx, dy = (along - kx) * 0.45, (across - ky)
+            dist = math.hypot(dx, dy)
+            if dist < kr:
+                return base[2] if dist < kr * 0.55 else base[3]
+            if dist < kr * 3.2:
+                t = 1.0 - dist / (kr * 3.2)
+                deflect += (1.0 if dy >= 0 else -1.0) * t * 1.4
+        wave = math.sin(along * 0.14 + seed * 1.7 + across * 0.28) * 1.0 + deflect
+        gpos = across + wave
+        band = int(gpos) % 7
+        tone = (4, 5, 3, 4, 2, 3, 4)[band]
+        if (along in range(9, 21) and across == 17) or (along in range(29, 39) and across == 6):
+            tone = max(1, tone - 2)
+        if along in range(10, 20) and across == 16:
+            tone = min(6, tone + 1)
+        if across == 14 and along % 11 in (0, 1, 2, 3, 4, 5, 6, 7):
+            tone = max(1, tone - 1)
+        if along == 0:
+            tone = max(1, tone - 1)
+        h = _hash(along // 3, across, seed + 41)
+        if h % 21 == 0 and tone < 5:
+            tone += 1
+        elif h % 25 == 0 and tone > 2:
+            tone -= 1
+        return base[tone]
+    return f
+
+
+for idx, (sp, (planks, k)) in enumerate(WOODS.items()):
+    base = [lift(c, k) for c in planks]
+    K.add(f"{sp}_rows", 48, 32, _wood_plank_fn(base, along_u=True, seed=idx * 11 + 3))
+    K.add(f"{sp}_cols", 32, 48, _wood_plank_fn(base, along_u=False, seed=idx * 11 + 7))
+
+    def end_fn(i, j, b=base):
+        # 12x12 detailed end-grain with concentric growth rings, radial split check, and dark chamfered rim
+        if i in (0, 11) or j in (0, 11):
+            return b[1] if (i + j) % 3 != 0 else b[0]
+        if i == 1 or j == 1:
+            return b[4]
+        d = math.hypot(i - 5.5, j - 5.5)
+        if abs(i - 5.5) < 0.7 and j > 5:
+            return b[0]  # radial drying crack
+        if d < 1.1:
+            return b[1]
+        if 1.8 < d < 2.7 or 3.6 < d < 4.5:
+            return b[2]
+        return b[3] if (i + j) % 2 == 0 else b[4]
+    K.add(f"{sp}_end", 12, 12, end_fn, picture=True)
+
+
+def _wrap_fn(kind, cols, period, vertical=False):
+    """Painterly cloth duct tape, twisted hemp twine, coiled copper wire, or steel spring wrap."""
+    sp, hi, md, dk = cols
+    n = len(period)
+
+    def f(i, j):
+        along, across = (j, i) if vertical else (i, j)
+        # Diagonal overlap twist makes wraps look truly wound around the gun instead of flat stripes!
+        shift = (across // 3) if kind in ("string", "wire", "spring", "cable") else (across // 6)
+        p = period[(along + shift) % n]
+        c = (sp, hi, md, dk)[p]
+        if kind in ("tape_red", "tape_black"):
+            # Crisp woven cloth duct-tape cross-weave + adhesive edge highlight
+            if (along + across) % 2 == 0 and p == 2:
+                c = hi if _hash(along, across, 7) % 5 == 0 else md
+            if across == 0 and p < 3:
+                c = sp
+            if across == 11:
+                c = dk
+        elif kind == "string":
+            # Twisted 2-ply hemp fiber texture
+            if (along * 2 + across) % 4 == 0 and p <= 1:
+                c = sp
+        elif kind == "wire":
+            # Bright specular gleam diagonally across each coil
+            if p == 0 and across % 6 in (1, 2):
+                c = sp
+            elif p == 3:
+                c = dk
+        elif kind == "spring":
+            if p == 0 and (across % 4 in (0, 1)):
+                c = sp
+        return c
+    return f
+
+
+for kind, cols in WRAPS.items():
+    period = WRAP_PERIOD[kind]
+    K.add(f"{kind}_cols", 24, 12, _wrap_fn(kind, cols, period, vertical=False))
+    K.add(f"{kind}_rows", 12, 24, _wrap_fn(kind, cols, period, vertical=True))
+    K.flat(f"{kind}_md", cols[2])
+
+
+def bore_picture(ramp):
+    sp, hi, lt, md, lo, dk = RAMPS[ramp]
+
+    def f(i, j):
+        dx, dy = i - 11.5, j - 11.5
+        d = math.hypot(dx, dy)
+        if d > 11.8:
+            return CLEAR
+        # Top-left directional rim specular lighting
+        lit = (-dx - dy) > 2.0
+        if d < 6.4:
+            return BLACK if d < 5.0 else 0x1A1D24
+        if d < 7.8:
+            return dk if not lit else lo
+        if d < 9.3:
+            return lo if not lit else md
+        if d < 10.6:
+            return lt if lit else md
+        return sp if lit else hi
+    return f
+
+
+K.add("bore_pipe", 24, 24, bore_picture("pipe"), picture=True)
+K.add("bore_rust", 24, 24, bore_picture("rust"), picture=True)
+
+
+def bell_picture(i, j):
+    """Tarnished hammered brass blunderbuss flared bell muzzle, 24x24: soot-black throat, stepped bronze interior,
+    bright hammered outer rim, subtle verdigris flecks."""
+    sp, hi, lt, md, lo, dk = RAMPS["brass"]
+    dx, dy = i - 11.5, j - 11.5
+    d = math.hypot(dx, dy)
+    if d > 11.9:
+        return CLEAR
+    lit = (-dx - dy) > 2.0
+    if d < 5.8:
+        return 0x0A0908 if d < 4.5 else 0x1C1712
+    if d < 7.3:
+        return dk
+    if d < 8.6:
+        return lo if not lit else md
+    if d < 10.0:
+        return md if not lit else lt
+    if d < 11.1:
+        if _hash(i, j, 91) % 23 == 0:
+            return VERDIGRIS[1]
+        return hi if lit else lt
+    return sp if lit else md
+
+
+K.add("bell", 24, 24, bell_picture, picture=True)
 
 
 def screw_picture(i, j):
-    hi, lt, md, lo, dk = RAMPS["pipe"]
-    return ((lt, lt, lt, md), (lt, dk, md, lo), (lt, md, dk, lo), (md, lo, lo, lo))[j][i]
+    sp, hi, lt, md, lo, dk = RAMPS["pipe"]
+    if i in (0, 7) and j in (0, 7):
+        return dk
+    # Slotted diagonal dome screw with top-left highlight & deep slot
+    if abs(i - j) <= 0.6 and 1 <= i <= 6:
+        return dk
+    if i + j < 6:
+        return sp if (i, j) in ((2, 1), (1, 2), (2, 2)) else hi
+    if i + j > 9:
+        return lo
+    return lt if i < j else md
 
 
-K.add("screw", 4, 4, screw_picture, picture=True)
-K.add("led", 4, 4, lambda i, j: LENS_HOT if 1 <= i <= 2 and 1 <= j <= 2 else LENS, picture=True)
+K.add("screw", 8, 8, screw_picture, picture=True)
+
+
+def led_picture(i, j):
+    if i in (0, 7) or j in (0, 7):
+        return RAMPS["brass"][3] if (i + j) % 2 == 0 else RAMPS["brass"][4]
+    if 2 <= i <= 3 and 2 <= j <= 3:
+        return LENS_HOT
+    if i in (1, 6) or j in (1, 6):
+        return LENS_DARK
+    return LENS
+
+
+K.add("led", 8, 8, led_picture, picture=True)
 
 
 def can_side(i, j):
-    hi, lt, md, lo, dk = RAMPS["tin"]
-    rows = [hi, md, lo, lt, PAPER, PAPER, 0xA42822, 0xA42822, 0x8F2020, PAPER, PAPER, lt, lo, md, lo, dk]
-    return rows[j]
+    """Salvaged ribbed tin-can magazine, 24x32: cylindrical shading across u, crimped metal rims top/bottom,
+    aged cream paper label with crimson band, dark stencil stripes, and subtle rust spot."""
+    sp, hi, lt, md, lo, dk = RAMPS["tin"]
+    r_md, r_lo = RAMPS["rust"][2], RAMPS["rust"][4]
+    # Cylindrical brightness curve across u
+    u_norm = abs((i / 23.0) - 0.35)
+    metal = sp if u_norm < 0.08 else hi if u_norm < 0.2 else lt if u_norm < 0.34 else md if u_norm < 0.5 else lo
+    if j in (0, 1, 30, 31):
+        return dk if j in (0, 31) else metal
+    if j in (2, 3, 28, 29):
+        return sp if j in (2, 28) else lo
+    if j in (4, 5, 26, 27):
+        return metal if (j % 2 == 0) else lo  # stamped tin rib
+    if 6 <= j <= 25:
+        # Paper label wrapped around the tin can
+        paper_tone = 0xECE4CC if u_norm < 0.18 else 0xD8CEB2 if u_norm < 0.42 else 0xB8AD90
+        if j in (6, 25):
+            return 0xA89C7E  # frayed label edge
+        if 11 <= j <= 17:
+            # Vintage crimson banner across label
+            red_tone = 0xC83A30 if u_norm < 0.2 else 0xA42822 if u_norm < 0.42 else 0x7A1C18
+            if j in (11, 17):
+                return 0xE6C77A  # faded gold border stripe
+            if j == 14 and i in (5, 6, 8, 9, 10, 12, 13, 15):
+                return 0xF2E8D0  # tiny stenciled text blocks
+            return red_tone
+        if j == 21 and i in range(4, 18, 2):
+            return 0x5B564A  # barcode / stencil dashes
+        if (i in (18, 19) and j in (8, 9)) or (i == 19 and j == 10):
+            return r_md if j == 8 else r_lo  # subtle rust smudge on label
+        return paper_tone
+    return metal
 
 
 def can_lid(i, j):
-    hi, lt, md, lo, dk = RAMPS["tin"]
-    d = math.hypot(i - 3.5, j - 3.5)
-    return lt if d > 3.0 else lo if d > 2.0 else md
+    sp, hi, lt, md, lo, dk = RAMPS["tin"]
+    d = math.hypot(i - 7.5, j - 7.5)
+    if d > 7.2:
+        return dk
+    if d > 6.0:
+        return sp if i + j < 14 else lt
+    if 4.1 < d < 4.9 or 2.2 < d < 2.9:
+        return lo
+    return hi if i + j < 12 else md
 
 
-K.add("can_side", 8, 16, can_side, picture=True)
-K.add("can_lid", 8, 8, can_lid, picture=True)
+def tin_rim_fn(i, j):
+    """Crisp spun-tin crimped rim band for the Junk Repeater's tin-can magazine."""
+    sp, hi, lt, md, lo, dk = RAMPS["tin"]
+    u_norm = abs((i / 15.0) - 0.32)
+    base = sp if u_norm < 0.14 else hi if u_norm < 0.28 else lt if u_norm < 0.44 else md
+    if j in (0, 7):
+        return dk if j == 7 else base
+    if j in (1, 2):
+        return sp if u_norm < 0.35 else hi
+    if j == 5:
+        return lo
+    return base
+
+
+K.add("can_side", 24, 32, can_side, picture=True)
+K.add("can_lid", 16, 16, can_lid, picture=True)
+K.add("tin_rim", 16, 8, tin_rim_fn, picture=True)
 
 
 def rivet_plate(i, j):
-    """A copper patch plate, 12 x 12: bevelled edges and four rivets."""
-    hi, lt, md, lo, dk = RAMPS["copper"]
+    """Hammered copper patch plate, 24x24: soft beveled edges, 4 proud rivets with micro-AO & verdigris oxidation,
+    diagonal scratch mark."""
+    sp, hi, lt, md, lo, dk = RAMPS["copper"]
     if j == 0:
+        return sp if i % 4 != 2 else hi
+    if j == 1:
         return hi
-    if j == 11:
+    if j == 23:
         return dk
     if i == 0:
-        return lt
-    if i == 11:
+        return hi if j % 5 != 3 else lt
+    if i == 23:
         return lo
-    for cx in (2, 8):
-        for cy in (2, 8):
-            if (i, j) == (cx, cy):
-                return hi
-            if (i, j) in ((cx + 1, cy), (cx, cy + 1)):
-                return lt
-            if (i, j) == (cx + 1, cy + 1):
-                return dk
+    # Four domed copper rivets with AO halo + tiny verdigris oxidation bleed
+    for cx, cy in ((4, 4), (18, 4), (4, 18), (18, 18)):
+        dx, dy = i - cx, j - cy
+        if (dx, dy) == (0, 0):
+            return sp
+        if (dx, dy) in ((1, 0), (0, 1), (-1, 0)):
+            return hi
+        if (dx, dy) == (1, 1):
+            return dk
+        if abs(dx) <= 2 and abs(dy) <= 2 and (dx + dy == 3 or (dy == 2 and abs(dx) <= 1)):
+            return VERDIGRIS[1] if (i + j) % 2 == 0 else lo
+    # Subtle hammered surface & diagonal scratch
+    if i - j == 3 and 7 <= i <= 15:
+        return hi
+    if i - j == 4 and 7 <= i <= 15:
+        return lo
+    h = _hash(i // 2, j // 2, 77)
+    if h % 11 == 0:
+        return lt
+    if h % 13 == 0:
+        return lo
     return md
 
 
-K.add("plate_copper", 12, 12, rivet_plate, picture=True)
+K.add("plate_copper", 24, 24, rivet_plate, picture=True)
 
 
 def receiver_side(i, j):
-    """The repeater's receiver flank, 36 x 14 (four texels a pixel): a highlight edge, a folded seam two thirds down with
-    a rust run below it, three rivets, a dark bottom edge."""
-    hi, lt, md, lo, dk = RAMPS["blue"]
-    _, r_lt, r_md, r_lo, _ = RAMPS["rust"]
+    """Junk Repeater's brushed blued-steel receiver flank, 72x28: chamfered top/bottom edges, horizontal weld seam,
+    3D rivets, subtle rust streak dripping from seam, stamped serial marks, and oil-wear sheen."""
+    sp, hi, lt, md, lo, dk = RAMPS["blue"]
+    r_hi, r_lt, r_md, r_lo, r_dk = RAMPS["rust"][1], RAMPS["rust"][2], RAMPS["rust"][3], RAMPS["rust"][4], RAMPS["rust"][5]
     if j == 0:
-        return hi
+        return sp if i % 6 != 3 else hi
     if j == 1:
-        return lt
-    if j == 13:
+        return hi
+    if j == 27:
         return dk
-    if j == 9:
-        return dk
-    if j == 10:
-        return lt
-    for cx, cy in ((3, 4), (32, 4), (3, 11)):
-        if (i, j) == (cx, cy):
-            return hi
-        if (i, j) in ((cx + 1, cy), (cx, cy + 1)):
+    if j == 26:
+        return lo
+    # Horizontal folded lower seam + weld bead
+    if j == 18:
+        return dk if i % 3 != 0 else lo
+    if j == 19:
+        return hi if i % 4 != 2 else lt
+    # Subtle vertical weld line
+    if i == 25 and 2 <= j <= 17:
+        return hi if j % 2 == 0 else lo
+    if i == 26 and 2 <= j <= 17:
+        return lo
+    # Domed steel rivets
+    for cx, cy in ((5, 6), (65, 6), (5, 23), (65, 23), (38, 23)):
+        dx, dy = i - cx, j - cy
+        if (dx, dy) == (0, 0):
+            return sp
+        if (dx, dy) in ((1, 0), (0, 1)):
             return lt
-        if (i, j) == (cx + 1, cy + 1):
+        if (dx, dy) == (1, 1):
             return dk
-    # A rust run from the seam, deliberate: widest under the seam, tapering down.
-    if 11 <= j <= 12 and 14 + (j - 11) <= i <= 20 - (j - 11):
-        return r_md if j == 11 else r_lo
-    if j == 11 and i in (13, 21):
-        return r_lt
-    return md if j < 9 else lo
+    # Stenciled serial dashes
+    if j in (6, 7) and i in (12, 13, 15, 17, 18, 20):
+        return hi
+    # Deliberate tapering rust drip below the folded seam
+    if 20 <= j <= 25 and 30 + (j - 20) <= i <= 42 - (j - 20) and not (i in (37, 38, 39) and j >= 22):
+        return r_lt if j == 20 else r_md if j <= 22 else r_lo
+    if j == 20 and i in (29, 43):
+        return r_hi
+    # Diagonal metallic oil sheen & brushed steel lines
+    if (i + j * 2) % 26 in (4, 5):
+        return lt if j < 18 else md
+    if j in (4, 11, 14) and i % 7 in (0, 1, 2):
+        return lt if j < 18 else md
+    return md if j < 18 else lo
 
 
-K.add("receiver_side", 36, 14, receiver_side, picture=True)
+K.add("receiver_side", 72, 28, receiver_side, picture=True)
+
+
+def lock_plate_fn(i, j):
+    """Blunderbuss ornate blued flintlock plate, 28x16: beveled rim, subtle brass inlay border, fine engraving dots."""
+    sp, hi, lt, md, lo, dk = RAMPS["blue"]
+    b_hi, b_md = RAMPS["brass"][1], RAMPS["brass"][2]
+    if j == 0:
+        return sp
+    if j == 15:
+        return dk
+    if i == 0:
+        return hi
+    if i == 27:
+        return lo
+    if j in (2, 13) and 2 <= i <= 25:
+        return b_hi if j == 2 else b_md
+    if (i in (2, 25)) and 2 <= j <= 13:
+        return b_md
+    if j in (7, 8) and i in (7, 9, 11, 16, 18, 20):
+        return lt
+    return hi if j == 1 else lo if j > 10 else md
+
+
+K.add("lock_plate", 28, 16, lock_plate_fn, picture=True)
+
+
+def butt_plate_fn(ramp):
+    sp, hi, lt, md, lo, dk = RAMPS[ramp]
+
+    def f(i, j):
+        if i in (0, 11) or j in (0, 23):
+            return dk if (i == 11 or j == 23) else sp
+        if i in (1, 10) or j in (1, 22):
+            return hi if (i == 1 or j == 1) else lo
+        # Top and bottom countersunk screws
+        for cy in (5, 18):
+            if 4 <= i <= 7 and cy - 1 <= j <= cy + 2:
+                if j == cy and 4 <= i <= 7:
+                    return dk
+                return sp if j < cy else lt
+        return lt if (i + j) % 9 in (0, 1) else md
+    return f
+
+
+K.add("butt_plate_iron", 12, 24, butt_plate_fn("iron"), picture=True)
+K.add("butt_plate_brass", 12, 24, butt_plate_fn("brass"), picture=True)
 
 
 def servo_face(i, j):
-    """The Skullcrane servo's flank, 18 x 14: grey case, a dark label panel with a brass stripe."""
-    hi, lt, md, lo, dk = RAMPS["servo"]
+    """Skullcrane servo flank, 36x28: brushed aluminum-steel housing, recessed dark nameplate with brass warning
+    stripe & mini corner screws, cooling vent slats on the rear edge."""
+    sp, hi, lt, md, lo, dk = RAMPS["servo"]
+    b_hi, b_md, b_lo = RAMPS["brass"][1], RAMPS["brass"][2], RAMPS["brass"][3]
     if j == 0:
+        return sp
+    if j == 1:
         return hi
-    if j == 13:
+    if j == 27:
         return dk
-    if 3 <= i <= 14 and 4 <= j <= 9:
-        if j in (6, 7):
-            return RAMPS["brass"][1] if j == 6 else RAMPS["brass"][2]
-        return dk if j in (4, 9) or i in (3, 14) else lo
-    return lt if j == 1 else md
+    if i == 0:
+        return hi
+    if i == 35:
+        return lo
+    # Cooling vent slats near back edge
+    if 28 <= i <= 32 and j in (5, 6, 9, 10, 13, 14, 17, 18, 21, 22):
+        return dk if j % 2 == 1 else lo
+    # Recessed dark nameplate with brass chevron/stripe
+    if 4 <= i <= 25 and 6 <= j <= 20:
+        if j in (6, 20) or i in (4, 25):
+            return dk if (j == 6 or i == 4) else lo
+        if 11 <= j <= 15:
+            if (i + j) % 6 in (0, 1, 2):
+                return b_hi if j <= 12 else b_md
+            return b_lo
+        if (i, j) in ((6, 8), (23, 8), (6, 18), (23, 18)):
+            return sp
+        return lo if (i + j) % 5 == 0 else dk
+    # Diagonal brushed metal gleam
+    if (i + j) % 14 in (2, 3):
+        return lt
+    return md
 
 
-K.add("servo_face", 18, 14, servo_face, picture=True)
+K.add("servo_face", 36, 28, servo_face, picture=True)
 K.flat("black", BLACK)
 K.flat("paper", PAPER)
 # The ammo's flat colours.
@@ -307,26 +735,28 @@ def tone(ramp, t):
     return f"{ramp}_{t}"
 
 
-def tube(out, z0, z1, r, ramp, cx=8.0, cy=8.0, caps=(True, True), name=None, cross=False, end=None):
-    """A round bar along z, shaded as metal: a regular octagon of four bands (the same construction as Kit.rod) whose
-    faces step from the highlight on top through the light upper diagonals and mid sides to the dark underside; or,
-    cross=True, a plus of two bands for small round parts. Each band's ends are staggered a hair so caps don't fight."""
-    hi, lt, md, lo, dk = (tone(ramp, t) for t in ("hi", "lt", "md", "lo", "dk"))
-    end = end or lt
+def tube(out, z0, z1, r, ramp, cx=8.0, cy=8.0, caps=(True, True), name=None, cross=False, end=None, threaded=False):
+    """A round bar along z, shaded as brushed metal (or threaded pipe fitting when threaded=True): a regular octagon
+    of four bands whose faces step from a bright top specular through upper diagonals and mid sides to a deep shadow
+    underside, using longitudinal brushed swatches so barrels never look flat or plastic!"""
+    kind = "thr" if threaded and ramp in ("rust", "iron", "brass", "pipe", "copper") else "tube"
+    u = lambda t: f"{ramp}_{kind}_{t}_u"
+    v = lambda t: f"{ramp}_{kind}_{t}_v"
+    end = end or tone(ramp, "lt")
     if cross:
         h = r * 0.6
-        bands = [(0, r, h, dict(east=md, west=md, up=lt, down=lo)), (0, h, r, dict(east=md, west=md, up=hi, down=dk))]
+        bands = [(0, r, h, dict(east=u("md"), west=u("md"), up=v("lt"), down=v("lo"))),
+                 (0, h, r, dict(east=u("md"), west=u("md"), up=v("hi"), down=v("dk")))]
     else:
         a = 2 * r * math.tan(math.pi / 8)
-        # Faces inside the octagon are left out. Turned +45 about z, a band's east face looks up and to the right.
-        bands = [(0, r, a / 2, dict(east=md, west=md, up=None, down=None)),
-                 (0, a / 2, r, dict(east=None, west=None, up=hi, down=dk)),
-                 (45, r, a / 2, dict(east=lt, west=lo, up=None, down=None)),
-                 (-45, r, a / 2, dict(east=lo, west=lt, up=None, down=None))]
+        bands = [(0, r, a / 2, dict(east=u("md"), west=u("md"), up=None, down=None)),
+                 (0, a / 2, r, dict(east=None, west=None, up=v("hi"), down=v("dk"))),
+                 (45, r, a / 2, dict(east=u("lt"), west=u("lo"), up=None, down=None)),
+                 (-45, r, a / 2, dict(east=u("lo"), west=u("lt"), up=None, down=None))]
     first = None
     for k, (angle, w, h, faces) in enumerate(bands):
         d = 0.01 * k
-        e = K.box(out, cx - w, cy - h, z0 + d, cx + w, cy + h, z1 - d, md, name=(name if k == 0 else None),
+        e = K.box(out, cx - w, cy - h, z0 + d, cx + w, cy + h, z1 - d, tone(ramp, "md"), name=(name if k == 0 else None),
                   rot=("z", angle, (cx, cy, z0)) if angle else None,
                   north=end if caps[0] else None, south=end if caps[1] else None, **faces)
         first = first or e
@@ -404,18 +834,20 @@ PP_PORT = (8.0, 9.0, 8.8)        # the breech cap, pulled back to drop a round i
 
 
 def pipe_pistol(travel):
-    """A stub of galvanised pipe screwed into a rusty beaded coupling, a spruce block for a grip hung under it on red
-    tape and string, a bent nail trigger in a copper wire guard, and a blued breech cap carrying the striker: a nail
-    through a coil spring, its head the knob you draw back."""
+    """A stub of galvanised pipe screwed into a rusty threaded coupling, a spruce block for a grip hung under it on
+    tight weathered crimson tape and hemp twine, a bent nail trigger in a chamfered copper wire guard, and a blued
+    breech cap carrying the striker: a nail through a coil spring, its head the knob you draw back."""
     out = []
     tube(out, -3.0, 4.6, 0.7, "pipe", cy=PP_BY, caps=(True, False), name="barrel")
     bore(out, "pipe", PP_BY, -3.0, 0.66)
+    # Subtle muzzle reinforcing collar (stays behind z=-3.0 flash anchor)
+    tube(out, -2.92, -2.55, 0.77, "iron", cy=PP_BY, caps=(False, True), name="muzzle_ring")
     # Front sight: a filed blade on a strap clamped round the muzzle.
-    metal(out, 7.2, 9.2, -2.5, 8.8, 10.8, -1.9, "iron", name="sight_clamp")
-    metal(out, 7.86, 10.8, -2.45, 8.14, 11.35, -1.95, "blue", name="front_sight")
-    # The coupling: a body between two beaded ends, all rust.
-    tube(out, 4.75, 7.65, 1.0, "rust", cy=PP_BY, caps=(False, False), name="coupling")
-    tube(out, 4.4, 4.75, 1.18, "rust", cy=PP_BY, name="coupling_bead")
+    metal(out, 7.22, 9.22, -2.42, 8.78, 10.78, -1.86, "iron", name="sight_clamp")
+    metal(out, 7.86, 10.78, -2.38, 8.14, 11.35, -1.9, "blue", name="front_sight")
+    # The coupling: a threaded body between two beaded ends, all oxidized rust.
+    tube(out, 4.75, 7.65, 1.0, "rust", cy=PP_BY, caps=(False, False), name="coupling", threaded=True)
+    tube(out, 4.38, 4.75, 1.18, "rust", cy=PP_BY, name="coupling_bead")
     tube(out, 7.65, 8.0, 1.18, "rust", cy=PP_BY, name="coupling_bead")
     # Rear sight: a notch of two blued posts on the back bead.
     for x0 in (7.5, 8.24):
@@ -423,24 +855,34 @@ def pipe_pistol(travel):
     # The grip, raked back, its parts turned together.
     grip = []
     wood(grip, 7.1, 3.8, 6.2, 8.9, 9.1, 9.3, "spruce", upright=True, name="grip")
-    metal(grip, 7.0, 3.5, 6.1, 9.0, 3.8, 9.4, "iron", name="grip_cap")
-    wrap(grip, 7.05, 5.6, 6.15, 8.95, 6.15, 9.35, "string", upright=True, name="string_wrap")
-    screw(grip, 8.9, 8.2, 7.75, "east")
-    screw(grip, 7.1, 8.2, 7.75, "west")
+    metal(grip, 6.98, 3.45, 6.08, 9.02, 3.8, 9.42, "iron", name="grip_cap")
+    metal(grip, 7.04, 3.25, 6.18, 8.96, 3.45, 9.32, "brass", name="grip_heel_trim")
+    wrap(grip, 7.04, 5.5, 6.14, 8.96, 6.22, 9.36, "string", upright=True, name="string_wrap")
+    wrap(grip, 7.05, 7.15, 6.15, 8.95, 7.65, 9.35, "tape_red", upright=True, name="grip_tape")
+    screw(grip, 8.9, 8.35, 7.75, "east")
+    screw(grip, 7.1, 8.35, 7.75, "west")
+    screw(grip, 8.9, 4.55, 7.75, "east", ramp="brass", s=0.16)
+    screw(grip, 7.1, 4.55, 7.75, "west", ramp="brass", s=0.16)
     out += rotate(grip, rx(-14), (8.0, 9.1, 7.7))
-    # Red tape binding the grip to the coupling.
-    for z in (5.5, 6.75):
-        wrap(out, 6.85, 8.3, z, 9.15, 11.12, z + 0.55, "tape_red", name="tape")
-    # A bent nail trigger in a copper wire guard.
+    # Tighter weathered red cloth tape bands hugging the coupling + stepped copper clamp bridge.
+    for z in (5.38, 6.72):
+        wrap(out, 6.95, 8.75, z, 9.05, 11.02, z + 0.56, "tape_red", name="tape")
+        wrap(out, 7.18, 11.02, z, 8.82, 11.16, z + 0.56, "tape_red", name="tape_top")
+    # Small copper side rivet screws centered on the exposed rusty coupling between the tape bands.
+    screw(out, 9.0, 10.0, 6.33, "east", ramp="copper", s=0.15)
+    screw(out, 7.0, 10.0, 6.33, "west", ramp="copper", s=0.15)
+    # A bent nail trigger in a chamfered copper wire guard.
     nail(out, 8.0, 7.55, 9.05, 5.45, name="trigger")
     metal(out, 7.85, 7.55, 4.9, 8.15, 7.85, 5.3, "pipe", name="trigger_tip")
-    metal(out, 7.88, 6.85, 4.3, 8.12, 7.1, 6.55, "copper", name="trigger_guard")
-    metal(out, 7.88, 7.1, 4.3, 8.12, 8.95, 4.55, "copper", name="trigger_guard")
-    # The striker: the breech cap, a coil spring on the nail through it, and the nail's head to pull back.
+    metal(out, 7.88, 6.85, 4.65, 8.12, 7.1, 6.55, "copper", name="trigger_guard")
+    metal(out, 7.88, 7.15, 4.25, 8.12, 8.95, 4.5, "copper", name="trigger_guard_front")
+    metal(out, 7.895, 6.92, 4.32, 8.105, 7.22, 4.72, "copper", rot=("x", -22.5, (8.0, 7.05, 4.52)), name="trigger_guard_bend")
+    # The striker: the breech cap, a coil spring on the nail through it, and the stepped knob to pull back.
     striker = []
     tube(striker, 8.0, 9.0, 0.95, "blue", cy=PP_BY, name="end_cap")
     wrap(striker, 7.62, 9.62, 9.0, 8.38, 10.38, 9.75, "spring", name="spring")
-    metal(striker, 7.42, 9.42, 9.75, 8.58, 10.58, 10.1, "blue", name="striker_knob")
+    metal(striker, 7.46, 9.46, 9.75, 8.54, 10.54, 10.02, "blue", name="striker_knob")
+    metal(striker, 7.62, 9.62, 10.02, 8.38, 10.38, 10.16, "iron", name="striker_cap")
     out += move(striker, dz=travel)
     return out
 
@@ -457,17 +899,23 @@ PR_EJECT = (9.6, 10.6, 7.6)
 
 
 def pipe_rifle(travel):
-    """Two lengths of galvanised pipe joined by a rusty coupling, wired to an oak fore-end, a reducer into a blued
-    receiver pipe with a slotted bolt and an oak knob, and a carved oak stock: a slim wrist stepping up into the butt,
-    an iron tang strap screwed along it, copper wire binding it to the receiver."""
+    """Two lengths of galvanised pipe joined by a rusty threaded coupling, wired to an oak fore-end, a reducer into a
+    blued receiver pipe with weld collars, a slotted bolt and an oak knob, and a sculpted oak stock: slim wrist
+    stepping into a contoured butt with an iron butt plate, steel side splints and copper wire binding."""
     out = []
     tube(out, -15.5, 2.3, 0.6, "pipe", cy=PR_BY, caps=(True, False), name="barrel")
     bore(out, "pipe", PR_BY, -15.5, 0.57)
     metal(out, 7.3, 9.3, -15.05, 8.7, 10.7, -14.55, "iron", name="sight_clamp")
     metal(out, 7.88, 10.7, -15.0, 8.12, 11.3, -14.6, "blue", name="front_sight")
-    tube(out, -10.2, -8.6, 0.84, "rust", cy=PR_BY, name="coupling")
-    tube(out, 2.0, 2.9, 0.82, "iron", cy=PR_BY, name="reducer")
+    # Rusty threaded coupling + outer bead collars.
+    tube(out, -10.0, -8.8, 0.84, "rust", cy=PR_BY, caps=(False, False), name="coupling", threaded=True)
+    tube(out, -10.25, -10.0, 0.94, "rust", cy=PR_BY, name="coupling_bead")
+    tube(out, -8.8, -8.55, 0.94, "rust", cy=PR_BY, name="coupling_bead")
+    tube(out, 2.0, 2.9, 0.82, "iron", cy=PR_BY, name="reducer", threaded=True)
     tube(out, 2.9, 11.5, 1.0, "blue", cy=PR_BY, name="receiver")
+    # Weld/reinforcing collar rings on the receiver ends
+    tube(out, 2.95, 3.32, 1.07, "iron", cy=PR_BY, name="receiver_collar_f")
+    tube(out, 11.02, 11.42, 1.07, "iron", cy=PR_BY, name="receiver_collar_r")
     tube(out, 11.5, 11.95, 0.62, "iron", cy=PR_BY, cross=True, name="receiver_plug")
     K.sticker(out, 9.0, 9.8, 6.4, 9.03, 10.2, 10.4, "black", "east", name="bolt_slot")
     K.sticker(out, 7.7, 11.0, 6.7, 8.3, 11.03, 8.9, "black", "up", name="loading_port")
@@ -477,25 +925,36 @@ def pipe_rifle(travel):
         metal(out, x0, 11.15, 4.05, x0 + 0.25, 11.6, 4.3, "iron", name="rear_sight")
     wood(out, 7.2, 8.0, -7.0, 8.8, 9.5, 2.3, "oak", name="fore_end")
     wood(out, 7.35, 8.15, -7.6, 8.65, 9.45, -7.0, "oak", name="fore_end_tip")
-    # Wire ties round the fore-end and barrel, their twisted tails hanging under.
+    # Wire ties round the fore-end and barrel, with tight side hugs and twisted underside tails.
     for z in (-6.2, -0.7):
-        wrap(out, 7.05, 7.85, z, 8.95, 10.75, z + 0.65, "wire", name="wire_tie")
-        metal(out, 7.88, 7.4, z + 0.2, 8.12, 7.85, z + 0.45, "copper", name="wire_tail")
-    # The stock: wrist, butt (taller, so its front shows end grain above and below the wrist), the tang strap.
+        wrap(out, 7.08, 7.88, z, 8.92, 10.7, z + 0.65, "wire", name="wire_tie")
+        metal(out, 7.88, 7.42, z + 0.2, 8.12, 7.88, z + 0.45, "copper", name="wire_tail")
+        metal(out, 7.3, 10.7, z + 0.08, 8.7, 10.82, z + 0.57, "copper", name="wire_top")
+    # The sculpted stock: wrist, contoured butt (comb riser + iron butt plate + side splint straps), tang strap.
     stock = []
     wood(stock, 7.25, 6.8, 10.8, 8.75, 9.4, 16.6, "oak", name="wrist")
-    wood(stock, 7.12, 4.7, 16.2, 8.88, 9.7, 27.0, "oak", name="butt")
+    wood(stock, 7.12, 5.2, 16.2, 8.88, 9.6, 26.8, "oak", name="butt")
+    wood(stock, 7.28, 9.6, 17.0, 8.72, 9.95, 26.4, "oak", name="butt_comb")
+    wood(stock, 7.18, 4.65, 19.4, 8.82, 5.2, 26.8, "oak", name="butt_toe")
+    metal(stock, 7.08, 4.6, 26.8, 8.92, 9.65, 27.25, "iron", name="butt_plate", south="butt_plate_iron")
     metal(stock, 7.62, 9.4, 10.2, 8.38, 9.55, 15.2, "iron", name="tang")
-    wrap(stock, 7.15, 6.65, 11.5, 8.85, 9.72, 12.1, "wire", name="wire")
+    wrap(stock, 7.15, 6.68, 11.5, 8.85, 9.68, 12.12, "wire", name="wire")
+    # Side iron splint reinforcing the wrist-to-butt joint
+    metal(stock, 7.0, 7.3, 15.8, 7.12, 8.6, 17.3, "iron", name="wrist_splint_l")
+    metal(stock, 8.88, 7.3, 15.8, 9.0, 8.6, 17.3, "iron", name="wrist_splint_r")
+    screw(stock, 7.0, 7.95, 16.55, "west", s=0.16)
+    screw(stock, 9.0, 7.95, 16.55, "east", s=0.16)
     for z in (12.6, 14.4):
         screw(stock, 8.0, 9.55, z, "up")
     out += rotate(stock, rx(6), (8.0, 9.4, 10.8))
     nail(out, 8.0, 7.35, 9.05, 8.7, name="trigger")
-    metal(out, 7.78, 6.9, 7.2, 8.22, 7.12, 10.6, "iron", name="trigger_guard")
-    metal(out, 7.78, 7.12, 7.2, 8.22, 9.05, 7.42, "iron", name="trigger_guard")
+    metal(out, 7.78, 6.9, 7.55, 8.22, 7.12, 10.6, "iron", name="trigger_guard")
+    metal(out, 7.78, 7.22, 7.2, 8.22, 9.05, 7.42, "iron", name="trigger_guard_front")
+    metal(out, 7.795, 6.95, 7.26, 8.205, 7.28, 7.62, "iron", rot=("x", -22.5, (8.0, 7.12, 7.42)), name="trigger_guard_bend")
     bolt = []
-    metal(bolt, 9.0, 9.75, 9.4, 10.65, 10.25, 10.0, "blue", name="bolt_handle")
-    wood(bolt, 10.6, 9.6, 9.3, 11.4, 10.4, 10.1, "oak", name="bolt_knob", east="oak_end", west="oak_end")
+    metal(bolt, 9.0, 9.75, 9.4, 10.45, 10.25, 10.0, "blue", name="bolt_handle")
+    metal(bolt, 10.45, 9.68, 9.35, 10.65, 10.32, 10.05, "brass", name="bolt_collar")
+    wood(bolt, 10.65, 9.58, 9.28, 11.4, 10.42, 10.12, "oak", name="bolt_knob", east="oak_end", west="oak_end")
     out += move(bolt, dz=travel)
     return out
 
@@ -511,33 +970,45 @@ BB_PORT = (8.0, 9.6, -14.6)      # the muzzle: it's loaded from the front
 
 
 def blunderbuss(travel):
-    """A steel barrel thickening at the breech and flaring into a stepped brass bell, set in a dark oak stock with a
-    curved wrist and a brass butt plate, nose cap, bands, side plate and trigger guard; a flintlock on the right (plate,
-    pan, frizzen and a cocked hammer holding its flint) and an oak ramrod in a brass pipe underneath."""
+    """A steel barrel thickening at the breech and flaring into a smooth 5-step hammered brass trumpet bell, set in a
+    dark oak stock with a contoured cheek comb, curved wrist and tarnished brass butt plate, nose cap, bands, ornate
+    flintlock plate on the right (pan, frizzen, cocked hammer holding its flint) and oak ramrod underneath."""
     out = []
-    tube(out, -11.0, 3.6, 0.75, "pipe", cy=BB_BY, caps=(False, False), name="barrel")
+    tube(out, -10.8, 3.6, 0.75, "pipe", cy=BB_BY, caps=(False, False), name="barrel")
     tube(out, 3.4, 6.0, 0.92, "pipe", cy=BB_BY, caps=(True, True), name="breech")
-    tube(out, -12.3, -10.9, 1.02, "brass", cy=BB_BY, caps=(False, True), name="bell_neck")
-    tube(out, -13.5, -12.3, 1.32, "brass", cy=BB_BY, caps=(False, True), name="bell")
-    tube(out, -14.5, -13.5, 1.62, "brass", cy=BB_BY, name="bell_lip")
-    K.sticker(out, 8 - 1.58, BB_BY - 1.58, -14.53, 8 + 1.58, BB_BY + 1.58, -14.52, "bell", "north", name="muzzle")
+    tube(out, 3.1, 3.4, 0.85, "brass", cy=BB_BY, caps=(True, False), name="breech_ring", threaded=True)
+    # 5-step flared hammered brass trumpet bell (front stays at z=-14.5 matching BB_PORT/flash_at!)
+    tube(out, -11.35, -10.8, 0.94, "brass", cy=BB_BY, caps=(False, True), name="bell_collar", threaded=True)
+    tube(out, -12.15, -11.35, 1.08, "brass", cy=BB_BY, caps=(False, False), name="bell_neck")
+    tube(out, -13.0, -12.15, 1.28, "brass", cy=BB_BY, caps=(False, False), name="bell_mid")
+    tube(out, -13.8, -13.0, 1.48, "brass", cy=BB_BY, caps=(False, False), name="bell_flare")
+    tube(out, -14.5, -13.8, 1.68, "brass", cy=BB_BY, name="bell_lip")
+    K.sticker(out, 8 - 1.64, BB_BY - 1.64, -14.53, 8 + 1.64, BB_BY + 1.64, -14.52, "bell", "north", name="muzzle")
     metal(out, 7.85, 10.3, -10.5, 8.15, 10.62, -10.1, "brass", name="front_sight")
     wood(out, 7.15, 7.6, -8.0, 8.85, 9.2, 6.0, "dark_oak", name="fore_stock")
     metal(out, 7.1, 7.55, -8.4, 8.9, 9.25, -8.0, "brass", name="nose_cap")
     for z in (-6.8, -0.6):
         metal(out, 7.0, 6.8, z, 9.0, 10.45, z + 0.55, "brass", name="band")
+        metal(out, 7.35, 10.45, z + 0.08, 8.65, 10.56, z + 0.47, "brass", name="band_ridge")
+    # Small brass escutcheon pins along the fore-stock sides
+    for z in (-4.8, 1.6):
+        screw(out, 8.85, 8.38, z, "east", ramp="brass", s=0.14)
+        screw(out, 7.15, 8.38, z, "west", ramp="brass", s=0.14)
     metal(out, 7.7, 6.85, -3.6, 8.3, 7.58, -3.0, "brass", name="ramrod_pipe")
     wrist = []
     wood(wrist, 7.2, 6.0, 5.8, 8.8, 9.6, 12.2, "dark_oak", name="wrist")
     out += rotate(wrist, rx(10), (8.0, 9.6, 5.8))
     butt = []
-    wood(butt, 6.95, 3.4, 11.2, 9.05, 8.7, 23.0, "dark_oak", name="butt")
-    metal(butt, 6.9, 3.35, 23.0, 9.1, 8.75, 23.35, "brass", name="butt_plate")
+    wood(butt, 6.95, 3.85, 11.2, 9.05, 8.55, 22.9, "dark_oak", name="butt")
+    wood(butt, 7.12, 8.55, 12.0, 8.88, 8.92, 22.6, "dark_oak", name="butt_comb")
+    wood(butt, 7.02, 3.35, 16.5, 8.98, 3.85, 22.9, "dark_oak", name="butt_toe")
+    metal(butt, 6.9, 3.3, 22.9, 9.1, 8.65, 23.38, "brass", name="butt_plate", south="butt_plate_brass")
+    metal(butt, 7.4, 8.65, 21.8, 8.6, 8.95, 23.38, "brass", name="butt_heel_tang")
     out += rotate(butt, rx(13), (8.0, 8.7, 11.2))
-    # The lock: plate and screws, pan, frizzen, and the hammer cocked back with its flint in the jaws.
-    metal(out, 8.85, 8.6, 3.55, 9.12, 10.1, 8.2, "blue", name="lock_plate")
-    screw(out, 9.12, 9.0, 3.95, "east")
-    screw(out, 9.12, 9.0, 7.7, "east")
+    # The ornate flintlock: blued engraved plate & screws, brass pan, frizzen, cocked hammer holding its flint.
+    metal(out, 8.85, 8.6, 3.55, 9.12, 10.1, 8.2, "blue", name="lock_plate", east="lock_plate")
+    screw(out, 9.12, 9.0, 3.95, "east", ramp="brass")
+    screw(out, 9.12, 9.0, 7.7, "east", ramp="brass")
     metal(out, 9.0, 9.95, 4.3, 9.6, 10.3, 5.3, "brass", name="pan")
     metal(out, 9.1, 10.3, 4.35, 9.5, 11.35, 4.7, "pipe", name="frizzen")
     hammer = []
@@ -545,12 +1016,16 @@ def blunderbuss(travel):
     metal(hammer, 9.12, 11.25, 5.55, 9.58, 11.5, 6.65, "pipe", name="hammer_jaw")
     metal(hammer, 9.17, 11.5, 5.65, 9.53, 11.85, 6.3, "iron", name="flint")
     out += rotate(hammer, rx(-25), (9.35, 9.9, 6.5))
-    screw(out, 9.12, 9.95, 6.5, "east", s=0.17)
+    screw(out, 9.12, 9.95, 6.5, "east", ramp="brass", s=0.17)
     metal(out, 6.98, 7.9, 4.0, 7.15, 9.0, 7.6, "brass", name="side_plate")
+    screw(out, 6.98, 8.45, 4.5, "west", ramp="brass", s=0.14)
+    screw(out, 6.98, 8.45, 7.1, "west", ramp="brass", s=0.14)
     nail(out, 8.0, 5.5, 6.6, 7.6, name="trigger", ramp="iron")
-    metal(out, 7.8, 4.95, 6.2, 8.2, 5.2, 9.6, "brass", name="trigger_guard")
-    metal(out, 7.8, 5.2, 6.2, 8.2, 6.6, 6.45, "brass", name="trigger_guard")
-    metal(out, 7.8, 5.2, 9.35, 8.2, 6.2, 9.6, "brass", name="trigger_guard")
+    metal(out, 7.8, 4.95, 6.55, 8.2, 5.2, 9.25, "brass", name="trigger_guard")
+    metal(out, 7.8, 5.25, 6.2, 8.2, 6.6, 6.45, "brass", name="trigger_guard_front")
+    metal(out, 7.8, 5.25, 9.35, 8.2, 6.2, 9.6, "brass", name="trigger_guard_rear")
+    metal(out, 7.815, 5.02, 6.25, 8.185, 5.32, 6.62, "brass", rot=("x", -22.5, (8.0, 5.15, 6.45)), name="trigger_guard_f_bend")
+    metal(out, 7.815, 5.02, 9.18, 8.185, 5.32, 9.52, "brass", rot=("x", 22.5, (8.0, 5.15, 9.35)), name="trigger_guard_r_bend")
     rod = []
     wood(rod, 7.8, 7.0, -9.6, 8.2, 7.4, 5.0, "oak", name="ramrod")
     metal(rod, 7.75, 6.95, -9.9, 8.25, 7.45, -9.6, "brass", name="ramrod_tip")
@@ -570,13 +1045,16 @@ JR_EJECT = (9.5, 10.3, 6.5)
 
 
 def junk_repeater(travel):
-    """A galvanised barrel with a rusty coupling for a muzzle, hose-clamped to a spruce fore-end; a receiver cobbled from
-    a blued box, a riveted copper patch, a galvanised top plate and a rusty skirt; a red-labelled tin can for a
-    magazine; the salvaged Skullcrane servo on the left, its red light on top and a red cable to the grip, driving the
-    charging lever; a tape-wrapped grip and a skeleton spruce stock strapped on, with a rubber pad."""
+    """A galvanised barrel with a rusty threaded coupling for a muzzle, hose-clamped to a spruce fore-end; a receiver
+    cobbled from a brushed blued box, hammered copper patch plate, galvanized top plate and rusty skirt; a ribbed
+    tin-can magazine with crimson label; the salvaged Skullcrane servo on the left, glowing red lens in a brass bezel
+    and braided cable to the grip; friction-taped grip and skeleton spruce stock with gusset plates & rubber pad."""
     out = []
     tube(out, -13.4, 2.2, 0.6, "pipe", cy=JR_BY, caps=(False, False), name="barrel")
-    tube(out, -14.5, -13.2, 0.84, "rust", cy=JR_BY, name="muzzle_coupling")
+    tube(out, -14.25, -13.2, 0.84, "rust", cy=JR_BY, name="muzzle_coupling", threaded=True)
+    tube(out, -14.5, -14.25, 0.9, "rust", cy=JR_BY, name="muzzle_bead")
+    # Front barrel trunnion collar entering receiver
+    tube(out, 1.55, 2.02, 0.82, "iron", cy=JR_BY, caps=(True, False), name="trunnion_collar", threaded=True)
     bore(out, "rust", JR_BY, -14.5, 0.8)
     metal(out, 7.88, 10.98, -14.2, 8.12, 11.5, -13.6, "blue", name="front_sight")
     wood(out, 7.2, 8.4, -7.5, 8.8, 9.65, 2.0, "spruce", name="fore_end")
@@ -584,7 +1062,10 @@ def junk_repeater(travel):
     for z in (-6.6, -1.4):
         metal(out, 7.1, 8.3, z, 8.9, 10.9, z + 0.5, "pipe", name="hose_clamp")
         metal(out, 8.9, 9.2, z - 0.1, 9.25, 9.9, z + 0.6, "pipe", name="clamp_screw", east="screw")
-    # The receiver: a blued box with plates of other metals bolted on.
+    # Cooling wire coils wrapped around the barrel ahead of the fore-end
+    for z in (-10.6, -9.85, -9.1):
+        tube(out, z, z + 0.35, 0.72, "copper", cy=JR_BY, caps=(True, True), name="barrel_coil")
+    # The receiver: brushed blued box with hammered copper, galvanized and rusty plates bolted on.
     metal(out, 6.8, 8.0, 2.0, 9.2, 11.6, 11.0, "blue", name="receiver", east="receiver_side", west="receiver_side")
     metal(out, 9.2, 8.35, 2.3, 9.42, 11.25, 4.9, "copper", name="patch_plate", east="plate_copper")
     metal(out, 7.0, 11.6, 2.3, 9.0, 11.82, 5.4, "pipe", name="top_plate")
@@ -597,26 +1078,31 @@ def junk_repeater(travel):
     for x in (7.25, 8.75):
         screw(out, x, 11.1, 11.0, "south", s=0.18)
     K.sticker(out, 9.2, 9.6, 5.3, 9.23, 10.9, 8.0, "black", "east", name="ejection_port")
-    # A tin can for a magazine, and the bent strip that catches it.
+    # Tin can magazine with crisp spun-tin crimped collars & bent iron catch.
     post(out, 4.4, 8.0, 1.0, "can_side", None, "can_lid", cz=4.7, name="magazine")
+    post(out, 4.35, 4.62, 1.07, "tin_rim", None, "can_lid", cz=4.7, name="magazine_rim_b")
+    post(out, 7.68, 7.98, 1.07, "tin_rim", None, None, cz=4.7, name="magazine_rim_t")
     metal(out, 7.7, 7.0, 5.7, 8.3, 8.0, 5.95, "iron", name="mag_catch")
-    # The Skullcrane servo on the left: its case, mounting ears, output horn, status light and the cable to the grip.
+    # Skullcrane servo on the left: brushed case, mounting ears, horn, brass bezel + glowing LED, cable to grip.
     metal(out, 5.9, 8.6, 4.0, 6.8, 12.1, 8.5, "servo", name="servo", west="servo_face", east=None)
     for z0 in (3.6, 8.5):
         metal(out, 6.15, 9.9, z0, 6.8, 10.7, z0 + 0.4, "servo", name="servo_ear")
         screw(out, 6.15, 10.3, z0 + 0.2, "west", s=0.16)
     metal(out, 5.95, 12.1, 7.3, 6.75, 12.35, 8.7, "brass", name="servo_horn")
-    K.box(out, 6.15, 12.1, 4.45, 6.55, 12.45, 4.85, "led", emit=True, name="servo_light", down=None)
+    metal(out, 6.08, 12.1, 4.38, 6.62, 12.19, 4.92, "brass", name="led_bezel")
+    K.box(out, 6.15, 12.19, 4.45, 6.55, 12.48, 4.85, "led", emit=True, name="servo_light", down=None)
     wrap(out, 6.29, 7.75, 6.99, 6.53, 8.6, 7.23, "cable", upright=True, name="cable")
     wrap(out, 6.3, 7.55, 7.0, 6.52, 7.77, 9.3, "cable", name="cable")
     grip = []
     wood(grip, 7.15, 3.9, 8.4, 8.85, 8.0, 10.8, "spruce", upright=True, name="grip")
     wrap(grip, 7.1, 4.5, 8.35, 8.9, 7.5, 10.85, "tape_black", upright=True, name="grip_tape")
+    metal(grip, 7.08, 3.65, 8.35, 8.92, 3.9, 10.85, "iron", name="grip_base")
     out += rotate(grip, rx(-16), (8.0, 8.0, 9.6))
     nail(out, 8.0, 6.6, 8.05, 7.55, name="trigger")
-    metal(out, 7.78, 6.15, 6.1, 8.22, 6.38, 8.7, "iron", name="trigger_guard")
-    metal(out, 7.78, 6.38, 6.1, 8.22, 8.05, 6.32, "iron", name="trigger_guard")
-    # The skeleton stock: a top rail, an upright butt board, a brace between, a rubber pad.
+    metal(out, 7.78, 6.15, 6.45, 8.22, 6.38, 8.7, "iron", name="trigger_guard")
+    metal(out, 7.78, 6.45, 6.1, 8.22, 8.05, 6.32, "iron", name="trigger_guard_front")
+    metal(out, 7.795, 6.22, 6.16, 8.205, 6.5, 6.52, "iron", rot=("x", -22.5, (8.0, 6.36, 6.34)), name="trigger_guard_bend")
+    # The skeleton stock: top rail, upright butt board, angled brace, steel gusset straps, rubber recoil pad.
     stock = []
     wood(stock, 7.25, 9.0, 11.0, 8.75, 10.4, 25.0, "spruce", name="stock_rail")
     wood(stock, 7.2, 5.4, 22.0, 8.8, 9.0, 25.0, "spruce", name="stock_butt", upright=True)
@@ -624,8 +1110,12 @@ def junk_repeater(travel):
     wood(brace, 7.3, 7.4, 11.5, 8.7, 8.4, 22.6, "spruce", name="stock_brace")
     stock += rotate(brace, rx(12), (8.0, 7.9, 11.5))
     metal(stock, 7.12, 5.3, 25.0, 8.88, 10.5, 25.8, "rubber", name="butt_pad")
-    metal(stock, 7.1, 8.85, 11.35, 8.9, 10.55, 11.8, "pipe", name="stock_strap")
+    metal(stock, 7.1, 8.85, 11.35, 8.9, 10.55, 11.8, "pipe", name="stock_strap_f")
+    metal(stock, 7.08, 8.85, 21.8, 8.92, 10.55, 22.25, "iron", name="stock_strap_r")
     screw(stock, 8.9, 9.7, 11.575, "east", s=0.16)
+    screw(stock, 7.1, 9.7, 11.575, "west", s=0.16)
+    screw(stock, 8.92, 9.7, 22.025, "east", s=0.16)
+    screw(stock, 7.08, 9.7, 22.025, "west", s=0.16)
     out += rotate(stock, rx(5), (8.0, 10.4, 11.0))
     lever = []
     metal(lever, 7.6, 11.6, 7.8, 8.4, 12.2, 9.0, "blue", name="lever")
@@ -875,7 +1365,9 @@ def sprites():
         "................",
     ]
     for name, rows in (("crude_round", crude), ("scrap_shell", shell)):
-        sprite(os.path.join(TEX, f"item/{name}.png"), rows, pal)
+        out_png = os.path.join(TEX, f"item/{name}.png")
+        if not os.path.exists(out_png):
+            sprite(out_png, rows, pal)
         write(os.path.join(MODELS, name + ".json"), {"parent": "minecraft:item/generated", "textures": {"layer0": "tomyen:item/" + name}})
         write(os.path.join(ITEMS, name + ".json"), {"model": ref(name)})
 

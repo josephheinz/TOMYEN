@@ -29,7 +29,7 @@ import math, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from gunkit import (Kit, FLASH, check, move, rotate, rx, rz, write, model, ref, EMPTY, range_dispatch, composite,
                     has_component, display, display_matrix, placed, centred, bounds_centre, DIAGONAL, sprite, flash_models,
-                    with_flash)
+                    with_flash, mix)
 
 ASSETS = sys.argv[1]
 TEX = os.path.join(ASSETS, "textures")
@@ -38,50 +38,214 @@ MODELS, ITEMS = os.path.join(ASSETS, "models/item"), os.path.join(ASSETS, "items
 FP_GRIP_TARGET = (-0.022 * 16, 0.119 * 16, 0.156 * 16)
 TP_GRIP_TARGET = (0.0, 1.01 + 0.65 * (4.507 - 8), -1.23 + 0.65 * (12.2 - 8))
 
-K = Kit("m249", "item/m249", seed=249)
-BLACK, BLACK_DARK, BLACK_WORN = 0x232523, 0x141514, 0x464943
-POLY, POLY_DARK = 0x1C1D1E, 0x101112
-GREY, GREY_DARK = 0x5B5E59, 0x3A3C38
-BOX, BOX_DARK, BOX_LIGHT = 0x46544B, 0x313B34, 0x5E6E63
+# Crisp 256x256 Mojang Jappa painterly atlas (16 texels per UV unit; zero random static noise).
+K = Kit("m249", "item/m249", seed=249, size=256)
 
-K.swatch("steel", 0, 0, 8, 2, lambda x, y, w, h: K.rgb(BLACK_WORN if K.rnd.random() < 0.05 else BLACK, jitter=3))
-K.swatch("steel_dark", 8, 0, 12, 2, lambda x, y, w, h: K.rgb(BLACK_DARK, jitter=2))
-K.swatch("steel_worn", 12, 0, 16, 2, lambda x, y, w, h: K.rgb(BLACK_WORN if K.rnd.random() < 0.6 else BLACK, jitter=5))
-K.swatch("poly", 0, 2, 4, 4, lambda x, y, w, h: K.rgb(POLY, jitter=2))
-# Ribs across the pistol grip and buttplate (stripes down v), and the handguard's grooves (stripes across u).
-K.swatch("ribs_v", 4, 2, 8, 4, lambda x, y, w, h: K.rgb(POLY_DARK if y % 3 == 0 else 0x2A2B2D if y % 3 == 1 else POLY))
-K.swatch("ribs_u", 8, 2, 12, 4, lambda x, y, w, h: K.rgb(POLY_DARK if x % 4 == 0 else 0x2A2B2D if x % 4 == 1 else POLY))
-K.swatch("grey", 12, 2, 16, 4, lambda x, y, w, h: K.rgb(GREY, jitter=3))
-# The heat shield's dotted panel.
-K.swatch("dots", 0, 4, 8, 6, lambda x, y, w, h: K.rgb(GREY_DARK if x % 3 == 1 and y % 3 == 1 else GREY, jitter=2))
-K.swatch("box", 8, 4, 12, 6, lambda x, y, w, h: K.rgb(BOX_DARK if K.rnd.random() < 0.03 else BOX, jitter=3))
-K.swatch("box_edge", 12, 4, 14, 6, lambda x, y, w, h: K.rgb(BOX_LIGHT if y == 0 else BOX, jitter=2))
-K.swatch("brass", 14, 4, 16, 6, lambda x, y, w, h: K.rgb(0xF2D27C if y == 0 else 0xCFA448, jitter=5))
-K.swatch("copper", 0, 6, 2, 8, lambda x, y, w, h: K.rgb(0xC0703A if y > 0 else 0xE08E52, jitter=4))
-K.swatch("link", 2, 6, 4, 8, lambda x, y, w, h: K.rgb(0x151515 if y % 2 else 0x262626))
-K.swatch("rubber", 4, 6, 6, 8, lambda x, y, w, h: K.rgb(0x0E0E0E if y % 2 == 0 else 0x1B1B1B))
-K.swatch("bore", 6, 6, 8, 8, lambda x, y, w, h: K.rgb(0x050505 if math.hypot(x - 3.5, y - 3.5) < 3.0 else 0x2A2C26), picture=True)
-K.swatch("slots", 8, 6, 12, 8, lambda x, y, w, h: K.rgb(0x050505 if 3 <= y <= 12 and x % 4 == 1 else BLACK, jitter=2))
-K.swatch("rail", 12, 6, 16, 8, lambda x, y, w, h: K.rgb(BLACK_DARK if x % 3 == 0 else BLACK, jitter=2))
-K.swatch("chamber", 0, 8, 2, 10, lambda x, y, w, h: K.rgb(0x08090A, jitter=1))
-# Rivets and pins: bright heads with a dark rim.
-K.swatch("rivet", 2, 8, 4, 10, lambda x, y, w, h: K.rgb(0x8A8E88 if 2 <= x <= 5 and 2 <= y <= 5 else 0x2C2E2B), picture=True)
-# The sights: matt black, darker than the gun, so they read against the sky.
-K.swatch("sight", 4, 8, 6, 10, lambda x, y, w, h: K.rgb(0x070707, jitter=1))
-K.swatch("box_mouth", 6, 8, 10, 10, lambda x, y, w, h: K.rgb(0x101410 if 1 <= x <= w - 2 and 1 <= y <= h - 2 else BOX_DARK), picture=True)
+# 5-tone hue-shifted Jappa palettes (cool indigo-slate shadows, airy steel highlights).
+STEEL_RAMP = (0x76859E, 0x5A677D, 0x465163, 0x343C4B)        # parkerized cool-slate receiver steel
+STEEL_DARK_RAMP = (0x464F60, 0x363E4D, 0x282E3B, 0x1E232E)   # dark blued steel (flash hider, mounts, rails)
+STEEL_WORN_RAMP = (0xDCE3EE, 0xB4BFD0, 0x8B96A8, 0x677182)   # brushed bright steel (bipod, rods, levers)
+POLY_RAMP = (0x535B6B, 0x3E4554, 0x2F3542, 0x232732)         # matte dark slate polymer (readable, not pitch black)
+GREY_RAMP = (0xA6B0C2, 0x828C9E, 0x636C7E, 0x4A5261)         # perforated barrel shroud steel
+BOX_RAMP = (0x8CA15E, 0x6F8248, 0x586839, 0x414E29)          # matte olive-drab ammo box
+BRASS_RAMP = (0xFFF0A6, 0xF2CC62, 0xCCA034, 0x9C701E)        # gleaming 5.56 brass cases
+COPPER_RAMP = (0xF69E6A, 0xDC743E, 0xB85428, 0x8C3A1B)       # bright copper FMJ tips
+
+
+def ramp4(stops, t):
+    """Smoothly sample a 4-stop colour ramp (t in 0..1)."""
+    t = max(0.0, min(1.0, t)) * (len(stops) - 1)
+    i = min(len(stops) - 2, int(t))
+    return mix(stops[i], stops[i + 1], t - i)
+
+
+def brushed(stops, horiz=True, bevel=0.0, freq=2):
+    """Clean brushed metallic/polymer swatch with smooth directional sheen and zero speckle."""
+    def f(x, y, w, h):
+        a = y / max(1, h - 1)
+        b = x / max(1, w - 1)
+        across = a if horiz else b
+        along = b if horiz else a
+        # Subtle layered brush streak wave (periodic, so random sub-cuts blend seamlessly)
+        wave = 0.06 * math.sin(across * math.tau * freq + 0.4 * math.sin(along * math.tau))
+        wave += 0.03 * math.sin(across * math.tau * (freq * 2.5 + 1))
+        t = max(0.0, min(1.0, 0.25 + 0.55 * across + wave))
+        if bevel > 0.0:
+            if y < 2:
+                t = max(0.0, t - bevel)
+            elif y >= h - 2:
+                t = min(1.0, t + bevel)
+        return K.rgb(ramp4(stops, t))
+    return f
+
+
+def ribs(stops, vertical=True, period=12):
+    """Smooth rounded molded ribs (pistol grip/buttplate along v, handguard/carry handle along u)."""
+    def f(x, y, w, h):
+        pos = (y if vertical else x) % period
+        phase = pos / max(1, period - 1)
+        if pos == 0:
+            t = 0.96
+        elif pos == 1:
+            t = 0.08
+        else:
+            t = 0.25 + 0.45 * phase
+        # Gentle cross-sheen
+        cross = (x / max(1, w - 1)) if vertical else (y / max(1, h - 1))
+        t = max(0.0, min(1.0, t + 0.10 * (cross - 0.5)))
+        return K.rgb(ramp4(stops, t))
+    return f
+
+
+def heat_shield_holes(x, y, w, h):
+    """Perforated ventilated barrel shroud: two crisp staggered rows of rounded slots with beveled rims."""
+    base_t = 0.12 + 0.65 * (y / max(1, h - 1)) + 0.04 * math.sin(x * math.tau / 16.0)
+    # Soft top/bottom edge bevel across the whole shroud panel
+    if y <= 1:
+        base_t = 0.04
+    elif y >= h - 2:
+        base_t = 0.88
+    # Two clean rows of rounded rectangular cooling slots
+    for row_y in (9, 22):
+        cell_w = 16
+        shift = 0 if row_y == 9 else 8
+        cx = ((x + shift) % cell_w) - cell_w * 0.5
+        cy = y - row_y
+        # Superellipse slot distance
+        dx = abs(cx) / 4.2
+        dy = abs(cy) / 3.4
+        d = (dx ** 2.6 + dy ** 2.6) ** (1.0 / 2.6)
+        if d < 0.88:
+            # Deep recessed shadow inside cooling hole, faint dark rim at top
+            return K.rgb(0x0E1118 if cy < 0 else 0x161B24)
+        if d < 1.18:
+            # Soft chamfered bevel lip: darker above, subtle highlight below
+            return K.rgb(0x343B4A if cy < 0 else 0xBAC4D6)
+    return K.rgb(ramp4(GREY_RAMP, base_t))
+
+
+def flash_hider_slots(x, y, w, h):
+    """Birdcage flash hider with crisp longitudinal slots and dark beveled edges."""
+    t = 0.18 + 0.55 * (x / max(1, w - 1)) + 0.05 * math.sin(y * math.tau / 10.0)
+    if 6 <= y <= h - 7:
+        slot_x = x % 16
+        if 5 <= slot_x <= 10:
+            return K.rgb(0x0B0D12)
+        if slot_x == 4:
+            return K.rgb(0x181D26)
+        if slot_x == 11:
+            return K.rgb(0x525D70)
+    return K.rgb(ramp4(STEEL_DARK_RAMP, t))
+
+
+def picatinny_rail(x, y, w, h):
+    """Crisp machined Picatinny rail lugs with top highlight bevels and deep cross-slots."""
+    slot = x % 12
+    across = y / max(1, h - 1)
+    if slot < 4:
+        return K.rgb(0x181D27 if slot == 0 else 0x222835)
+    if slot == 4:
+        return K.rgb(0x5A667C if across < 0.6 else 0x454F61)
+    if slot == 11:
+        return K.rgb(0x2B3240)
+    return K.rgb(ramp4(STEEL_DARK_RAMP, 0.10 + 0.55 * across))
+
+
+def bore_crown(x, y, w, h):
+    """Crisp dark muzzle bore with machined beveled steel crown ring."""
+    d = math.hypot(x - (w - 1) / 2.0, y - (h - 1) / 2.0) / (w * 0.5)
+    if d < 0.58:
+        return K.rgb(0x06070A)
+    if d < 0.72:
+        # Inner bevel facing light from top-left
+        ang = math.atan2(y - h * 0.5, x - w * 0.5)
+        return K.rgb(mix(0x8894AA, 0x242A36, 0.5 + 0.5 * math.cos(ang + 0.8)))
+    return K.rgb(ramp4(STEEL_DARK_RAMP, 0.35 + 0.4 * d))
+
+
+def rivet_head(x, y, w, h):
+    """Domed brushed steel rivet head with soft AO ring."""
+    cx, cy = (w - 1) / 2.0, (h - 1) / 2.0
+    d = math.hypot(x - cx, y - cy) / (w * 0.5)
+    if d > 0.88:
+        return K.rgb(0x252B36)
+    if d > 0.68:
+        return K.rgb(0x465063)
+    # Specular dome highlight offset top-left
+    hd = math.hypot(x - (cx - 4.0), y - (cy - 4.0)) / (w * 0.42)
+    return K.rgb(ramp4(STEEL_WORN_RAMP, max(0.0, min(0.85, hd))))
+
+
+def box_mouth(x, y, w, h):
+    """Recessed ammo box feed mouth with beveled olive rim."""
+    if x < 4 or x >= w - 4 or y < 4 or y >= h - 4:
+        t = 0.25 if (y < 4 or x < 4) else 0.8
+        return K.rgb(ramp4(BOX_RAMP, t))
+    if x < 7 or x >= w - 7 or y < 7 or y >= h - 7:
+        return K.rgb(0x2A331C)
+    return K.rgb(0x0D100C)
 
 
 def box_stencil(x, y, w, h):
-    """Stencilled lot markings and a latch outline on the ammo box's side."""
-    if 3 <= y <= 4 and 3 <= x <= w - 4 and x % 3 != 2:
-        return K.rgb(0xE0DCC8)
-    if y == 7 and 3 <= x <= w // 2 and x % 2 == 0:
-        return K.rgb(0xD0CCB8)
-    if y in (1, h - 2) and 1 <= x <= w - 2:
-        return K.rgb(BOX_DARK)
-    return K.rgb(BOX, jitter=3)
+    """Matte olive-drab 200-round ammo box side: molded ribs, soft bevels, cream NATO stencil stripe & markings."""
+    t = 0.22 + 0.50 * (y / max(1, h - 1))
+    # Soft outer rim bevel
+    if x <= 1 or y <= 1:
+        t = 0.08
+    elif x >= w - 2 or y >= h - 2:
+        t = 0.90
+    # Subtle molded structural frame recessed inside the box face
+    if 6 <= x <= w - 7 and y in (6, 7, h - 8, h - 7):
+        t = 0.78 if y in (6, h - 7) else 0.14
+    if 12 <= y <= 13 and 10 <= x <= w - 11:
+        t = 0.82
+    if 46 <= y <= 47 and 10 <= x <= w - 11:
+        t = 0.18
+    # Vertical reinforcing rib near back/front
+    if x in (8, w - 9) and 8 <= y <= h - 9:
+        t = 0.65
+    col = ramp4(BOX_RAMP, t)
+    # Crisp matte cream stencil stripe + block markings ("5.56 / 200 RD")
+    if 19 <= y <= 24 and 14 <= x <= w - 15:
+        if y in (19, 24):
+            col = 0xD2C8A8
+        else:
+            # Clean broken stencil bar glyphs
+            gx = (x - 14) % 10
+            if gx < 7:
+                col = 0xEFE7CC
+    if 28 <= y <= 31 and 14 <= x <= w - 38:
+        col = 0xDDD4B4 if ((x - 14) % 6 < 4) else col
+    # Subtle bright amber ammunition indicator band near bottom-right
+    if 38 <= y <= 41 and 14 <= x <= w - 15:
+        col = 0xDFB848 if x < w - 34 else 0x526236
+    # Subtle top-right latch clasp highlight
+    if 8 <= y <= 11 and w // 2 - 12 <= x <= w // 2 + 12:
+        col = ramp4(STEEL_DARK_RAMP, 0.25 if y == 8 else 0.7)
+    return K.rgb(col)
 
 
+K.swatch("steel", 0, 0, 8, 2, brushed(STEEL_RAMP, horiz=True, bevel=0.14, freq=3))
+K.swatch("steel_dark", 8, 0, 12, 2, brushed(STEEL_DARK_RAMP, horiz=True, bevel=0.12, freq=2))
+K.swatch("steel_worn", 12, 0, 16, 2, brushed(STEEL_WORN_RAMP, horiz=True, bevel=0.16, freq=3))
+K.swatch("poly", 0, 2, 4, 4, brushed(POLY_RAMP, horiz=True, bevel=0.10, freq=2))
+K.swatch("ribs_v", 4, 2, 8, 4, ribs(POLY_RAMP, vertical=True, period=8))
+K.swatch("ribs_u", 8, 2, 12, 4, ribs(POLY_RAMP, vertical=False, period=10))
+K.swatch("grey", 12, 2, 16, 4, brushed(GREY_RAMP, horiz=True, bevel=0.14, freq=2))
+K.swatch("dots", 0, 4, 8, 6, heat_shield_holes, picture=True)
+K.swatch("box", 8, 4, 12, 6, brushed(BOX_RAMP, horiz=True, bevel=0.10, freq=2))
+K.swatch("box_edge", 12, 4, 14, 6, lambda x, y, w, h: K.rgb(ramp4(BOX_RAMP, 0.08 if y < 4 else 0.35 if y < h - 4 else 0.85)))
+K.swatch("brass", 14, 4, 16, 6, lambda x, y, w, h: K.rgb(ramp4(BRASS_RAMP, 0.08 + 0.82 * abs((y / max(1, h - 1)) - 0.32) * 1.4)))
+K.swatch("copper", 0, 6, 2, 8, lambda x, y, w, h: K.rgb(ramp4(COPPER_RAMP, 0.08 + 0.84 * abs((y / max(1, h - 1)) - 0.3) * 1.4)))
+K.swatch("link", 2, 6, 4, 8, lambda x, y, w, h: K.rgb(ramp4(STEEL_DARK_RAMP, 0.25 if (y // 4) % 2 == 0 else 0.78)))
+K.swatch("rubber", 4, 6, 6, 8, ribs((0x3A404D, 0x2A2F3A, 0x1D2029, 0x12141B), vertical=True, period=8))
+K.swatch("bore", 6, 6, 8, 8, bore_crown, picture=True)
+K.swatch("slots", 8, 6, 12, 8, flash_hider_slots, picture=True)
+K.swatch("rail", 12, 6, 16, 8, picatinny_rail, picture=True)
+K.swatch("chamber", 0, 8, 2, 10, lambda x, y, w, h: K.rgb(0x11151D if y < 6 else 0x0A0C11))
+K.swatch("rivet", 2, 8, 4, 10, rivet_head, picture=True)
+K.swatch("sight", 4, 8, 6, 10, brushed((0x2C3340, 0x1F242E, 0x161921, 0x101319), horiz=True, bevel=0.06, freq=2))
+K.swatch("box_mouth", 6, 8, 10, 10, box_mouth, picture=True)
 K.swatch("box_stencil", 0, 10, 8, 14, box_stencil, picture=True)
 K.save(TEX)
 
@@ -146,8 +310,8 @@ def bipod(frac):
     for side in (-1, 1):
         x0 = 6.8 if side < 0 else 8.8
         leg = []
-        K.box(leg, x0, 5.65, BIPOD_PIVOT_Z - 0.2, x0 + 0.4, 6.05, 3.9, "steel", name="bipod_leg")
-        K.box(leg, x0 - 0.05, 5.6, 2.2, x0 + 0.45, 6.1, 3.95, "steel_worn")
+        K.box(leg, x0, 5.65, BIPOD_PIVOT_Z - 0.2, x0 + 0.4, 6.05, 3.9, "steel_worn", name="bipod_leg")
+        K.box(leg, x0 - 0.05, 5.6, 2.2, x0 + 0.45, 6.1, 3.95, "grey")
         K.box(leg, x0 - 0.08, 5.55, 3.95, x0 + 0.48, 6.15, 4.5, "rubber", name="bipod_foot")
         pivot = (x0 + 0.2, 5.85, BIPOD_PIVOT_Z)
         rotate(leg, rx(90 * frac), pivot)
@@ -214,18 +378,25 @@ def receiver(handle):
 
 
 def stock():
-    """The fat polymer stock: a neck off the receiver, a dip, a humped comb, a deep belly down to the toe, and the
-    ribbed buttplate with its sling loop."""
+    """The fat polymer stock with brushed steel folding-stock rail struts, a humped comb, a deep belly down to the toe,
+    and the ribbed buttplate with its sling loop."""
     out = []
+    # Brushed steel folding hinge block right behind the receiver.
+    K.chamfered(out, 6.65, 5.9, 20.1, 9.35, 10.1, 20.9, 0.35, "steel_worn", name="stock_hinge")
     neck = []
-    K.chamfered(neck, 6.8, 5.6, 20.1, 9.2, 10.0, 23.6, 0.5, "poly", name="stock_neck")
+    K.chamfered(neck, 6.8, 5.6, 20.8, 9.2, 10.0, 23.6, 0.5, "poly", name="stock_neck")
     out += rotate(neck, rx(14), (8.0, 10.0, 20.1))
     K.chamfered(out, 6.8, 5.2, 22.4, 9.2, 9.05, 26.8, 0.5, "poly", name="stock")
+    # Crisp brushed-steel folding stock guide rails hugging both flanks.
+    for x0 in (6.58, 9.22):
+        K.box(out, x0, 7.65, 20.85, x0 + 0.2, 8.15, 26.9, "steel_worn", name="stock_rail")
     K.chamfered(out, 6.75, 3.4, 26.5, 9.25, 9.6, 30.7, 0.6, "poly", name="stock_hump")
     belly = []
     K.chamfered(belly, 6.85, 3.4, 20.8, 9.15, 6.2, 27.2, 0.5, "poly", name="stock_belly")
     out += rotate(belly, rx(21), (8.0, 3.4, 27.2))
-    K.chamfered(out, 6.7, 3.15, 30.6, 9.3, 9.85, 31.35, 0.3, "ribs_v", cap="rubber", south="rubber", name="buttplate")
+    # Brushed steel buttplate collar frame + ribbed rubber shoulder pad.
+    K.chamfered(out, 6.72, 3.18, 30.45, 9.28, 9.82, 30.78, 0.3, "steel_worn", name="buttplate_collar")
+    K.chamfered(out, 6.7, 3.15, 30.78, 9.3, 9.85, 31.38, 0.3, "ribs_v", cap="rubber", south="rubber", name="buttplate")
     K.box(out, 7.75, 9.85, 30.75, 8.25, 10.3, 31.2, "steel_worn", name="sling_loop")
     return out
 
@@ -240,10 +411,10 @@ def ammo_box(drop=0.0):
     """The tall plastic box under the receiver, wider than the receiver."""
     out = []
     z0, z1 = BOX_Z
-    K.chamfered(out, 5.55, -1.4, z0, 9.75, 5.6, z1, 0.6, "box", east="box_stencil", west="box_stencil", up="box", name="ammo_box")
-    K.chamfered(out, 5.45, 5.6, z0 - 0.05, 9.85, 5.95, z1 + 0.05, 0.3, "box_edge", name="ammo_box_lid")
-    K.sticker(out, 5.75, 5.95, z0 + 0.4, 6.65, 5.98, z1 - 0.3, "box_mouth", "up", name="ammo_box_mouth")
-    K.box(out, 7.3, 5.95, z0 + 0.6, 9.1, 6.0, z1 - 0.6, "steel_dark", name="ammo_box_clip")
+    K.chamfered(out, 5.55, -1.4, z0, 9.75, 5.55, z1, 0.45, "box", east="box_stencil", west="box_stencil", up="box", name="ammo_box")
+    K.box(out, 5.45, 5.55, z0 - 0.05, 9.85, 5.95, z1 + 0.05, "box_edge", name="ammo_box_lid")
+    K.sticker(out, 5.75, 5.96, z0 + 0.4, 6.65, 5.98, z1 - 0.3, "box_mouth", "up", name="ammo_box_mouth")
+    K.box(out, 7.3, 5.95, z0 + 0.6, 9.1, 6.02, z1 - 0.6, "steel_dark", name="ammo_box_clip")
     return move(out, dx=-0.4 * drop / 3.0, dy=-drop)
 
 
@@ -392,8 +563,8 @@ for name, elements, scale in (("m249_receiver", receiver(0) + cover(0) + stock()
     write(os.path.join(ITEMS, name + ".json"), {"model": ref(name)})
 
 # The ammo box item: a flat sprite like the other magazines, with brass showing at the mouth once it's packed.
-PAL = {"o": K.rgb(BOX), "d": K.rgb(BOX_DARK), "l": K.rgb(BOX_LIGHT), "s": K.rgb(0xE0DCC8), "k": K.rgb(0x101410),
-       "b": K.rgb(0xCFA448), "B": K.rgb(0xF2D27C), "c": K.rgb(0xC0703A), "x": K.rgb(0x262626), "m": K.rgb(0x101410)}
+PAL = {"o": K.rgb(0x6F8248), "d": K.rgb(0x414E29), "l": K.rgb(0x8CA15E), "s": K.rgb(0xEFE7CC), "k": K.rgb(0x161B14),
+       "b": K.rgb(0xCCA034), "B": K.rgb(0xF2CC62), "c": K.rgb(0xDC743E), "x": K.rgb(0x363E4D), "m": K.rgb(0x161B14)}
 TOP_EMPTY = ["................", "................", "................", "....xx....xx....", "...dllllllllld..",
              "...dmmllllllld.."]
 TOP_FULL = ["....cBc.........", "...cBbBc........", "....BbB.........", "....BbBx...xx...", "...dBbllllllld..",

@@ -1,0 +1,76 @@
+{
+    "parent":  "minecraft:recipes/root",
+    "criteria":  {
+                     "has_gate_0":  {
+                                        "trigger":  "minecraft:inventory_changed",
+                                        "conditions":  {
+                                                           "items":  [
+                                                                         {
+                                                                             "items":  "tomyen:chip_cage"
+                                                                         }
+                                                                     ]
+                                                       }
+                                    },
+                     "has_gate_1":  {
+                                        "trigger":  "minecraft:inventory_changed",
+                                        "conditions":  {
+                                                           "items":  [
+                                                                         {
+                                                                             "items":  "tomyen:casino_chip_1"
+                                                                         }
+                                                                     ]
+                                                       }
+                                    },
+                     "has_gate_2":  {
+                                        "trigger":  "minecraft:inventory_changed",
+                                        "conditions":  {
+                                                           "items":  [
+                                                                         {
+                                                                             "items":  "tomyen:casino_chip_5"
+                                                                         }
+                                                                     ]
+                                                       }
+                                    },
+                     "has_gate_3":  {
+                                        "trigger":  "minecraft:inventory_changed",
+                                        "conditions":  {
+                                                           "items":  [
+                                                                         {
+                                                                             "items":  "tomyen:casino_chip_25"
+                                                                         }
+                                                                     ]
+                                                       }
+                                    },
+                     "has_gate_4":  {
+                                        "trigger":  "minecraft:inventory_changed",
+                                        "conditions":  {
+                                                           "items":  [
+                                                                         {
+                                                                             "items":  "tomyen:casino_chip_100"
+                                                                         }
+                                                                     ]
+                                                       }
+                                    },
+                     "has_the_recipe":  {
+                                            "trigger":  "minecraft:recipe_unlocked",
+                                            "conditions":  {
+                                                               "recipes":  "tomyen:craps_table"
+                                                           }
+                                        }
+                 },
+    "requirements":  [
+                         [
+                             "has_gate_0",
+                             "has_gate_1",
+                             "has_gate_2",
+                             "has_gate_3",
+                             "has_gate_4",
+                             "has_the_recipe"
+                         ]
+                     ],
+    "rewards":  {
+                    "recipes":  [
+                                    "tomyen:craps_table"
+                                ]
+                }
+}

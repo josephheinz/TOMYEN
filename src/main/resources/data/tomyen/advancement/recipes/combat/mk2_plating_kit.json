@@ -1,32 +1,46 @@
 {
-  "parent": "minecraft:recipes/root",
-  "criteria": {
-    "has_computer_chip": {
-      "conditions": {
-        "items": [
-          {
-            "items": "tomyen:computer_chip"
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
-    },
-    "has_the_recipe": {
-      "conditions": {
-        "recipes": "tomyen:mk2_plating_kit"
-      },
-      "trigger": "minecraft:recipe_unlocked"
-    }
-  },
-  "requirements": [
-    [
-      "has_computer_chip",
-      "has_the_recipe"
-    ]
-  ],
-  "rewards": {
-    "recipes": [
-      "tomyen:mk2_plating_kit"
-    ]
-  }
+    "parent":  "minecraft:recipes/root",
+    "criteria":  {
+                     "has_gate_0":  {
+                                        "trigger":  "minecraft:inventory_changed",
+                                        "conditions":  {
+                                                           "items":  [
+                                                                         {
+                                                                             "items":  "tomyen:power_armor_station"
+                                                                         }
+                                                                     ]
+                                                       }
+                                    },
+                     "has_the_recipe":  {
+                                            "trigger":  "minecraft:recipe_unlocked",
+                                            "conditions":  {
+                                                               "recipes":  "tomyen:mk2_plating_kit"
+                                                           }
+                                        },
+                     "has_mat_0":  {
+                                       "trigger":  "minecraft:inventory_changed",
+                                       "conditions":  {
+                                                          "items":  [
+                                                                        {
+                                                                            "items":  "tomyen:computer_chip"
+                                                                        }
+                                                                    ]
+                                                      }
+                                   }
+                 },
+    "requirements":  [
+                         [
+                             "has_gate_0",
+                             "has_the_recipe"
+                         ],
+                         [
+                             "has_mat_0",
+                             "has_the_recipe"
+                         ]
+                     ],
+    "rewards":  {
+                    "recipes":  [
+                                    "tomyen:mk2_plating_kit"
+                                ]
+                }
 }

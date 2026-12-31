@@ -109,9 +109,15 @@ public final class Boars {
 	public static void initialize() {
 		FabricDefaultAttributeRegistry.register(BOAR, Boar.createAttributes());
 		SpawnPlacements.register(BOAR, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Boar::checkBoarSpawnRules);
-		// Small groups in the jungles, the taigas and the dark forest.
-		BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Biomes.JUNGLE, Biomes.SPARSE_JUNGLE, Biomes.BAMBOO_JUNGLE, Biomes.TAIGA,
-				Biomes.OLD_GROWTH_PINE_TAIGA, Biomes.OLD_GROWTH_SPRUCE_TAIGA, Biomes.DARK_FOREST), MobCategory.CREATURE, BOAR, 8, 2, 4);
+		// Common wildlife across woods, savannas, plains, swamps, taigas and jungles.
+		BiomeModifications.addSpawn(BiomeSelectors.includeByKey(
+				Biomes.FOREST, Biomes.FLOWER_FOREST, Biomes.BIRCH_FOREST, Biomes.OLD_GROWTH_BIRCH_FOREST,
+				Biomes.DARK_FOREST, Biomes.TAIGA, Biomes.OLD_GROWTH_PINE_TAIGA, Biomes.OLD_GROWTH_SPRUCE_TAIGA,
+				Biomes.JUNGLE, Biomes.SPARSE_JUNGLE, Biomes.BAMBOO_JUNGLE,
+				Biomes.SAVANNA, Biomes.SAVANNA_PLATEAU, Biomes.WINDSWEPT_SAVANNA,
+				Biomes.PLAINS, Biomes.SUNFLOWER_PLAINS, Biomes.MEADOW, Biomes.WINDSWEPT_FOREST,
+				Biomes.SWAMP, Biomes.MANGROVE_SWAMP),
+				MobCategory.CREATURE, BOAR, 14, 2, 4);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS)
 				.register(output -> output.insertAfter(Items.PIG_SPAWN_EGG, BOAR_SPAWN_EGG));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FOOD_AND_DRINKS)

@@ -1,12 +1,16 @@
 package com.jheinz.tomyen;
 
+import java.util.List;
+
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -46,6 +50,19 @@ public final class ModNetworking {
 		}
 	}
 
+	/** Sent when the player starts or stops aiming down sights with a gun (Scope keybind). */
+	public record SetAiming(boolean aiming) implements CustomPacketPayload {
+		public static final Type<SetAiming> TYPE = new Type<>(MyMod.id("set_aiming"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, SetAiming> CODEC = StreamCodec.composite(
+				ByteBufCodecs.BOOL, SetAiming::aiming,
+				SetAiming::new);
+
+		@Override
+		public Type<SetAiming> type() {
+			return TYPE;
+		}
+	}
+
 	/** Sent when the player presses the fire-mode key while holding a gun. */
 	public record CycleFireMode() implements CustomPacketPayload {
 		public static final CycleFireMode INSTANCE = new CycleFireMode();
@@ -54,6 +71,23 @@ public final class ModNetworking {
 
 		@Override
 		public Type<CycleFireMode> type() {
+			return TYPE;
+		}
+	}
+
+	/** Sent when the player clicks a recipe in a custom workbench's Recipe Book to fill its input slots. */
+	public record FillBenchRecipe(int containerId, List<Identifier> itemIds, List<Integer> counts, boolean shift)
+			implements CustomPacketPayload {
+		public static final Type<FillBenchRecipe> TYPE = new Type<>(MyMod.id("fill_bench_recipe"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, FillBenchRecipe> CODEC = StreamCodec.composite(
+				ByteBufCodecs.VAR_INT, FillBenchRecipe::containerId,
+				Identifier.STREAM_CODEC.apply(ByteBufCodecs.list(8)), FillBenchRecipe::itemIds,
+				ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(8)), FillBenchRecipe::counts,
+				ByteBufCodecs.BOOL, FillBenchRecipe::shift,
+				FillBenchRecipe::new);
+
+		@Override
+		public Type<FillBenchRecipe> type() {
 			return TYPE;
 		}
 	}
@@ -114,6 +148,16 @@ public final class ModNetworking {
 		PayloadTypeRegistry.serverboundPlay().register(PackMagazine.TYPE, PackMagazine.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Reload.TYPE, Reload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(CycleFireMode.TYPE, CycleFireMode.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(SetAiming.TYPE, SetAiming.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(FillBenchRecipe.TYPE, FillBenchRecipe.CODEC);
+
+		ServerPlayNetworking.registerGlobalReceiver(FillBenchRecipe.TYPE, (payload, context) ->
+				BenchRecipeFiller.handle(context.player(), payload));
+
+		ServerPlayNetworking.registerGlobalReceiver(SetAiming.TYPE, (payload, context) ->
+				GunAimState.setServerAiming(context.player(), payload.aiming()));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
+				GunAimState.clear(handler.player.getUUID()));
 
 		ServerPlayNetworking.registerGlobalReceiver(PackMagazine.TYPE, (payload, context) -> {
 			ItemStack held = context.player().getMainHandItem();

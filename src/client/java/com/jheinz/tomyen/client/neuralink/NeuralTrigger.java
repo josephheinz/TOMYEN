@@ -131,6 +131,7 @@ public final class NeuralTrigger {
 			selecting = false;
 			channelling = null;
 			wasDown = false;
+			hiveView = null;
 			return;
 		}
 		List<NeuralinkModule> actives = actives(player);

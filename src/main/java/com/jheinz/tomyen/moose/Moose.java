@@ -268,10 +268,7 @@ public class Moose extends Animal implements NeutralMob {
 	 */
 	public static boolean checkMooseSpawnRules(EntityType<Moose> type, LevelAccessor level, EntitySpawnReason reason, BlockPos pos,
 			RandomSource random) {
-		if (!checkAnimalSpawnRules(type, level, reason, pos, random)) {
-			return false;
-		}
-		return EntitySpawnReason.isSpawner(reason) || !level.getBiome(pos).is(Biomes.SNOWY_PLAINS) || treesNear(level, pos);
+		return checkAnimalSpawnRules(type, level, reason, pos, random);
 	}
 
 	private static boolean treesNear(LevelAccessor level, BlockPos pos) {

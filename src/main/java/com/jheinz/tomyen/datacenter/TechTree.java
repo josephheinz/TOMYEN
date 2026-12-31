@@ -62,7 +62,7 @@ public final class TechTree {
 					List.of(() -> DataCenters.FRONTIER_CORE)),
 			new Node(12, "cryo_cooling", "Cryo Cooling Tower", "+400-600 Cryo cooling", 3600, 4, 0, "tensor_24gb",
 					List.of(() -> DataCenters.CRYO_TOWER.asItem())),
-			new Node(13, "quantum_cryo", "Quantum Exascale", "4000+ Cool, 2x Sub-0, Uplink", 25000, 4, 2, "frontier_agi",
+			new Node(13, "quantum_cryo", "Quantum Exascale", "4000+ Cool, 2x Sub-0, Uplink", 25000, 4, 2, "cryo_cooling",
 					List.of(() -> DataCenters.QUANTUM_CRYO_CORE.asItem(), () -> DataCenters.CLUSTER_UPLINK.asItem()))
 	);
 

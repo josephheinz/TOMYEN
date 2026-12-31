@@ -1,0 +1,57 @@
+{
+    "parent":  "tomyen:exploration/root",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:crucifix"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.exploration.silver_hunter.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.exploration.silver_hunter.description"
+                                    },
+                    "frame":  "task",
+                    "show_toast":  true,
+                    "announce_to_chat":  false,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:silver_sword"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_1":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:crucifix"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_2":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:silver_long_sword"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0",
+                             "has_1",
+                             "has_2"
+                         ]
+                     ]
+}

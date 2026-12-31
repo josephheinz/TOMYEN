@@ -1,0 +1,134 @@
+{
+    "parent":  "tomyen:arsenal/modern_gun",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:red_dot_sight"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.arsenal.attachment.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.arsenal.attachment.description"
+                                    },
+                    "frame":  "task",
+                    "show_toast":  true,
+                    "announce_to_chat":  false,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:red_dot_sight"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_1":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:holographic_sight"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_2":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:kobra_sight"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_3":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:suppressor"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_4":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:oil_can_suppressor"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_5":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:muzzle_brake"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_6":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:laser_sight"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_7":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:green_laser_sight"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_8":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:vertical_grip"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_9":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:angled_grip"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0",
+                             "has_1",
+                             "has_2",
+                             "has_3",
+                             "has_4",
+                             "has_5",
+                             "has_6",
+                             "has_7",
+                             "has_8",
+                             "has_9"
+                         ]
+                     ]
+}

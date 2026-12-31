@@ -1,0 +1,32 @@
+{
+    "parent":  "minecraft:recipes/root",
+    "criteria":  {
+                     "has_gate_0":  {
+                                        "trigger":  "minecraft:inventory_changed",
+                                        "conditions":  {
+                                                           "items":  [
+                                                                         {
+                                                                             "items":  "tomyen:fae_dust"
+                                                                         }
+                                                                     ]
+                                                       }
+                                    },
+                     "has_the_recipe":  {
+                                            "trigger":  "minecraft:recipe_unlocked",
+                                            "conditions":  {
+                                                               "recipes":  "tomyen:potion_slow_falling_from_fae_dust"
+                                                           }
+                                        }
+                 },
+    "requirements":  [
+                         [
+                             "has_gate_0",
+                             "has_the_recipe"
+                         ]
+                     ],
+    "rewards":  {
+                    "recipes":  [
+                                    "tomyen:potion_slow_falling_from_fae_dust"
+                                ]
+                }
+}

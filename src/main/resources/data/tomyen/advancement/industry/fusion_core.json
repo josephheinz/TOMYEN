@@ -1,0 +1,35 @@
+{
+    "parent":  "tomyen:industry/centrifuge",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:fusion_core"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.industry.fusion_core.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.industry.fusion_core.description"
+                                    },
+                    "frame":  "goal",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:fusion_core"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0"
+                         ]
+                     ]
+}

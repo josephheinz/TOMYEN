@@ -1,0 +1,54 @@
+{
+    "parent":  "minecraft:recipes/root",
+    "criteria":  {
+                     "has_gate_0":  {
+                                        "trigger":  "minecraft:inventory_changed",
+                                        "conditions":  {
+                                                           "items":  [
+                                                                         {
+                                                                             "items":  "tomyen:steel_ingot"
+                                                                         }
+                                                                     ]
+                                                       }
+                                    },
+                     "has_gate_1":  {
+                                        "trigger":  "minecraft:inventory_changed",
+                                        "conditions":  {
+                                                           "items":  [
+                                                                         {
+                                                                             "items":  "tomyen:silicon"
+                                                                         }
+                                                                     ]
+                                                       }
+                                    },
+                     "has_gate_2":  {
+                                        "trigger":  "minecraft:inventory_changed",
+                                        "conditions":  {
+                                                           "items":  [
+                                                                         {
+                                                                             "items":  "tomyen:server_rack"
+                                                                         }
+                                                                     ]
+                                                       }
+                                    },
+                     "has_the_recipe":  {
+                                            "trigger":  "minecraft:recipe_unlocked",
+                                            "conditions":  {
+                                                               "recipes":  "tomyen:fiber_cable"
+                                                           }
+                                        }
+                 },
+    "requirements":  [
+                         [
+                             "has_gate_0",
+                             "has_gate_1",
+                             "has_gate_2",
+                             "has_the_recipe"
+                         ]
+                     ],
+    "rewards":  {
+                    "recipes":  [
+                                    "tomyen:fiber_cable"
+                                ]
+                }
+}

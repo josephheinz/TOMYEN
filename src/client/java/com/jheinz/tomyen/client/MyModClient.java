@@ -109,6 +109,8 @@ public class MyModClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		GunControls.register(CATEGORY);
+		TooltipWrapper.initialize();
 		// Runs before vanilla handles keys this tick: drop swap-hands presses while holding a gun.
 		ClientTickEvents.START_CLIENT_TICK.register(client -> {
 			if (client.player != null && client.player.getMainHandItem().getItem() instanceof GunItem) {
@@ -122,6 +124,7 @@ public class MyModClient implements ClientModInitializer {
 			ShotgunAnimation.tick(client.player);
 			M249Animation.tick(client.player);
 			GunReloads.tick(client);
+			GunControls.tick(client);
 			LaserSights.tick(client);
 			OreScanner.tick(client);
 			NeuralTrigger.tick(client);

@@ -1,34 +1,1926 @@
 {
-  "format_version": "26.3",
-  "credit": "Made with Blockbench",
-  "textures": {
-    "0": "tomyen:block/dc_led_green",
-    "1": "tomyen:block/dc_dark_steel",
-    "2": "tomyen:block/dc_brushed_steel",
-    "3": "tomyen:block/dc_led_amber",
-    "4": "tomyen:block/dc_led_cyan",
-    "5": "tomyen:block/dc_copper_fins",
-    "particle": "tomyen:block/dc_led_green"
-  },
-  "elements": [
-    {"name": "green_pcb", "from": [3, 5.2, 7.6], "to": [12.2, 10.6, 8.4], "faces": {"north": {"uv": [0, 0, 9.2, 5.4], "texture": "#0"}, "east": {"uv": [0, 0, 0.8, 5.4], "texture": "#0"}, "south": {"uv": [0, 0, 9.2, 5.4], "texture": "#0"}, "west": {"uv": [0, 0, 0.8, 5.4], "texture": "#0"}, "up": {"uv": [0, 0, 9.2, 0.8], "texture": "#0"}, "down": {"uv": [0, 0, 9.2, 0.8], "texture": "#0"}}},
-    {"name": "vga_asic_chip", "from": [5.2, 6.4, 6.9], "to": [8.4, 9.4, 7.6], "faces": {"north": {"uv": [0, 0, 3.2, 3], "texture": "#1"}, "east": {"uv": [0, 0, 0.7, 3], "texture": "#1"}, "south": {"uv": [0, 0, 3.2, 3], "texture": "#1"}, "west": {"uv": [0, 0, 0.7, 3], "texture": "#1"}, "up": {"uv": [0, 0, 3.2, 0.7], "texture": "#1"}, "down": {"uv": [0, 0, 3.2, 0.7], "texture": "#1"}}},
-    {"name": "vram_chip_1", "from": [9.2, 8.2, 7.1], "to": [11.2, 9.6, 7.6], "faces": {"north": {"uv": [0, 0, 2, 1.4], "texture": "#1"}, "east": {"uv": [0, 0, 0.5, 1.4], "texture": "#1"}, "south": {"uv": [0, 0, 2, 1.4], "texture": "#1"}, "west": {"uv": [0, 0, 0.5, 1.4], "texture": "#1"}, "up": {"uv": [0, 0, 2, 0.5], "texture": "#1"}, "down": {"uv": [0, 0, 2, 0.5], "texture": "#1"}}},
-    {"name": "vram_chip_2", "from": [9.2, 6.2, 7.1], "to": [11.2, 7.6, 7.6], "faces": {"north": {"uv": [0, 0, 2, 1.4], "texture": "#1"}, "east": {"uv": [0, 0, 0.5, 1.4], "texture": "#1"}, "south": {"uv": [0, 0, 2, 1.4], "texture": "#1"}, "west": {"uv": [0, 0, 0.5, 1.4], "texture": "#1"}, "up": {"uv": [0, 0, 2, 0.5], "texture": "#1"}, "down": {"uv": [0, 0, 2, 0.5], "texture": "#1"}}},
-    {"name": "io_bracket", "from": [2.2, 3.8, 6.6], "to": [3, 11.4, 8.8], "faces": {"north": {"uv": [0, 0, 0.8, 7.6], "texture": "#2"}, "east": {"uv": [0, 0, 2.2, 7.6], "texture": "#2"}, "south": {"uv": [0, 0, 0.8, 7.6], "texture": "#2"}, "west": {"uv": [0, 0, 2.2, 7.6], "texture": "#2"}, "up": {"uv": [0, 0, 0.8, 2.2], "texture": "#2"}, "down": {"uv": [0, 0, 0.8, 2.2], "texture": "#2"}}},
-    {"name": "mini_heatsink_1", "from": [5.6, 6.8, 6.4], "to": [6.4, 9, 6.9], "faces": {"north": {"uv": [0, 0, 0.8, 2.2], "texture": "#2"}, "east": {"uv": [0, 0, 0.5, 2.2], "texture": "#2"}, "south": {"uv": [0, 0, 0.8, 2.2], "texture": "#2"}, "west": {"uv": [0, 0, 0.5, 2.2], "texture": "#2"}, "up": {"uv": [0, 0, 0.8, 0.5], "texture": "#2"}, "down": {"uv": [0, 0, 0.8, 0.5], "texture": "#2"}}},
-    {"name": "mini_heatsink_2", "from": [7.2, 6.8, 6.4], "to": [8, 9, 6.9], "faces": {"north": {"uv": [0, 0, 0.8, 2.2], "texture": "#2"}, "east": {"uv": [0, 0, 0.5, 2.2], "texture": "#2"}, "south": {"uv": [0, 0, 0.8, 2.2], "texture": "#2"}, "west": {"uv": [0, 0, 0.5, 2.2], "texture": "#2"}, "up": {"uv": [0, 0, 0.8, 0.5], "texture": "#2"}, "down": {"uv": [0, 0, 0.8, 0.5], "texture": "#2"}}},
-    {"name": "isa_gold_pins", "from": [4, 4.1, 7.7], "to": [10.2, 5.2, 8.3], "faces": {"north": {"uv": [0, 0, 6.2, 1.1], "texture": "#3"}, "east": {"uv": [0, 0, 0.6, 1.1], "texture": "#3"}, "south": {"uv": [0, 0, 6.2, 1.1], "texture": "#3"}, "west": {"uv": [0, 0, 0.6, 1.1], "texture": "#3"}, "up": {"uv": [0, 0, 6.2, 0.6], "texture": "#3"}, "down": {"uv": [0, 0, 6.2, 0.6], "texture": "#3"}}},
-    {"name": "vga_blue_port", "from": [1.3, 6.6, 6.9], "to": [2.2, 9.2, 8.5], "faces": {"north": {"uv": [0, 0, 0.9, 2.6], "texture": "#4"}, "east": {"uv": [0, 0, 1.6, 2.6], "texture": "#4"}, "south": {"uv": [0, 0, 0.9, 2.6], "texture": "#4"}, "west": {"uv": [0, 0, 1.6, 2.6], "texture": "#4"}, "up": {"uv": [0, 0, 0.9, 1.6], "texture": "#4"}, "down": {"uv": [0, 0, 0.9, 1.6], "texture": "#4"}}},
-    {"name": "cap_1", "from": [3.8, 8.8, 7], "to": [4.5, 9.7, 7.6], "faces": {"north": {"uv": [0, 0, 0.7, 0.9], "texture": "#5"}, "east": {"uv": [0, 0, 0.6, 0.9], "texture": "#5"}, "south": {"uv": [0, 0, 0.7, 0.9], "texture": "#5"}, "west": {"uv": [0, 0, 0.6, 0.9], "texture": "#5"}, "up": {"uv": [0, 0, 0.7, 0.6], "texture": "#5"}, "down": {"uv": [0, 0, 0.7, 0.6], "texture": "#5"}}},
-    {"name": "cap_2", "from": [3.8, 6.2, 7], "to": [4.5, 7.1, 7.6], "faces": {"north": {"uv": [0, 0, 0.7, 0.9], "texture": "#5"}, "east": {"uv": [0, 0, 0.6, 0.9], "texture": "#5"}, "south": {"uv": [0, 0, 0.7, 0.9], "texture": "#5"}, "west": {"uv": [0, 0, 0.6, 0.9], "texture": "#5"}, "up": {"uv": [0, 0, 0.7, 0.6], "texture": "#5"}, "down": {"uv": [0, 0, 0.7, 0.6], "texture": "#5"}}}
-  ],
-  "display": {
-    "gui": {"rotation": [22, 145, 0], "translation": [0.5, 0.5, 0], "scale": [0.95, 0.95, 0.95]},
-    "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
-    "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [0.85, 0.85, 0.85]},
-    "thirdperson_righthand": {"rotation": [15, 90, 0], "translation": [0, 1.5, 1], "scale": [0.65, 0.65, 0.65]},
-    "firstperson_righthand": {"rotation": [10, 115, 0], "translation": [1, 2, 0], "scale": [0.7, 0.7, 0.7]},
-    "firstperson_lefthand": {"rotation": [10, -65, 0], "translation": [1, 2, 0], "scale": [0.7, 0.7, 0.7]}
-  }
+    "format_version":  "26.3",
+    "credit":  "TOMYEN Jappa 3D Overhaul",
+    "textures":  {
+                     "0":  "tomyen:item/gpu_256kb_atlas",
+                     "particle":  "tomyen:item/gpu_256kb_atlas"
+                 },
+    "elements":  [
+                     {
+                         "name":  "pcb_main",
+                         "from":  [
+                                      3,
+                                      5,
+                                      7.5
+                                  ],
+                         "to":  [
+                                    13,
+                                    11,
+                                    8.5
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                0,
+                                                                0,
+                                                                2.5,
+                                                                1.5
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                2.75,
+                                                                0,
+                                                                5.25,
+                                                                1.5
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               10.5,
+                                                               5,
+                                                               10.75,
+                                                               6.5
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               10.5,
+                                                               5,
+                                                               10.75,
+                                                               6.5
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             10.5,
+                                                             5,
+                                                             13,
+                                                             5.25
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               10.5,
+                                                               5,
+                                                               13,
+                                                               5.25
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "isa_gold_main",
+                         "from":  [
+                                      4,
+                                      4,
+                                      7.5
+                                  ],
+                         "to":  [
+                                    10,
+                                    5,
+                                    8.5
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                0,
+                                                                1.75,
+                                                                1.5,
+                                                                2
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                0,
+                                                                1.75,
+                                                                1.5,
+                                                                2
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               0,
+                                                               1.75,
+                                                               0.25,
+                                                               2
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               0,
+                                                               1.75,
+                                                               0.25,
+                                                               2
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             0,
+                                                             1.75,
+                                                             1.5,
+                                                             2
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               0,
+                                                               1.75,
+                                                               1.5,
+                                                               2
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "isa_gold_aux",
+                         "from":  [
+                                      10.5,
+                                      4,
+                                      7.5
+                                  ],
+                         "to":  [
+                                    12,
+                                    5,
+                                    8.5
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                0,
+                                                                1.75,
+                                                                0.375,
+                                                                2
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                0,
+                                                                1.75,
+                                                                0.375,
+                                                                2
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               0,
+                                                               1.75,
+                                                               0.25,
+                                                               2
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               0,
+                                                               1.75,
+                                                               0.25,
+                                                               2
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             0,
+                                                             1.75,
+                                                             0.375,
+                                                             2
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               0,
+                                                               1.75,
+                                                               0.375,
+                                                               2
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "io_bracket",
+                         "from":  [
+                                      2,
+                                      3.5,
+                                      6.5
+                                  ],
+                         "to":  [
+                                    3,
+                                    11,
+                                    9
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                0,
+                                                                2.5,
+                                                                0.25,
+                                                                4.375
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                0,
+                                                                2.5,
+                                                                0.25,
+                                                                4.375
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               0,
+                                                               2.5,
+                                                               0.625,
+                                                               4.375
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               0,
+                                                               2.5,
+                                                               0.625,
+                                                               4.375
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             0,
+                                                             2.5,
+                                                             0.25,
+                                                             3.125
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               0,
+                                                               2.5,
+                                                               0.25,
+                                                               3.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "io_top_lip",
+                         "from":  [
+                                      1,
+                                      11,
+                                      6.5
+                                  ],
+                         "to":  [
+                                    3,
+                                    11.5,
+                                    9
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                0,
+                                                                2.5,
+                                                                0.5,
+                                                                2.625
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                0,
+                                                                2.5,
+                                                                0.5,
+                                                                2.625
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               0,
+                                                               2.5,
+                                                               0.625,
+                                                               2.625
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               0,
+                                                               2.5,
+                                                               0.625,
+                                                               2.625
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             0,
+                                                             2.5,
+                                                             0.5,
+                                                             3.125
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               0,
+                                                               2.5,
+                                                               0.5,
+                                                               3.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "vga_blue_port",
+                         "from":  [
+                                      1,
+                                      6.5,
+                                      6.5
+                                  ],
+                         "to":  [
+                                    2,
+                                    9,
+                                    8.5
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                0,
+                                                                5,
+                                                                0.25,
+                                                                5.625
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                0,
+                                                                5,
+                                                                0.25,
+                                                                5.625
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               0,
+                                                               5,
+                                                               0.5,
+                                                               5.625
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               0,
+                                                               5,
+                                                               0.5,
+                                                               5.625
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             0,
+                                                             5,
+                                                             0.25,
+                                                             5.5
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               0,
+                                                               5,
+                                                               0.25,
+                                                               5.5
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "vga_nut_a",
+                         "from":  [
+                                      0.5,
+                                      7,
+                                      6.5
+                                  ],
+                         "to":  [
+                                    1,
+                                    7.5,
+                                    7
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                8,
+                                                                5,
+                                                                8.125,
+                                                                5.125
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                8,
+                                                                5,
+                                                                8.125,
+                                                                5.125
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               8,
+                                                               5,
+                                                               8.125,
+                                                               5.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               8,
+                                                               5,
+                                                               8.125,
+                                                               5.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             8,
+                                                             5,
+                                                             8.125,
+                                                             5.125
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               8,
+                                                               5,
+                                                               8.125,
+                                                               5.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "vga_nut_b",
+                         "from":  [
+                                      0.5,
+                                      8,
+                                      8
+                                  ],
+                         "to":  [
+                                    1,
+                                    8.5,
+                                    8.5
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                8,
+                                                                5,
+                                                                8.125,
+                                                                5.125
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                8,
+                                                                5,
+                                                                8.125,
+                                                                5.125
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               8,
+                                                               5,
+                                                               8.125,
+                                                               5.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               8,
+                                                               5,
+                                                               8.125,
+                                                               5.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             8,
+                                                             5,
+                                                             8.125,
+                                                             5.125
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               8,
+                                                               5,
+                                                               8.125,
+                                                               5.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "rca_comp_port",
+                         "from":  [
+                                      1,
+                                      5,
+                                      7
+                                  ],
+                         "to":  [
+                                    2,
+                                    6,
+                                    8
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                2.5,
+                                                                5,
+                                                                2.75,
+                                                                5.25
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                2.5,
+                                                                5,
+                                                                2.75,
+                                                                5.25
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               2.5,
+                                                               5,
+                                                               2.75,
+                                                               5.25
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               2.5,
+                                                               5,
+                                                               2.75,
+                                                               5.25
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             2.5,
+                                                             5,
+                                                             2.75,
+                                                             5.25
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               2.5,
+                                                               5,
+                                                               2.75,
+                                                               5.25
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "vga_asic",
+                         "from":  [
+                                      5,
+                                      6,
+                                      7
+                                  ],
+                         "to":  [
+                                    8.5,
+                                    9.5,
+                                    7.5
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                5,
+                                                                2.5,
+                                                                5.875,
+                                                                3.375
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                5,
+                                                                2.5,
+                                                                5.875,
+                                                                3.375
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               5,
+                                                               2.5,
+                                                               5.125,
+                                                               3.375
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               5,
+                                                               2.5,
+                                                               5.125,
+                                                               3.375
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             5,
+                                                             2.5,
+                                                             5.875,
+                                                             2.625
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               5,
+                                                               2.5,
+                                                               5.875,
+                                                               2.625
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "hs_base",
+                         "from":  [
+                                      5.5,
+                                      6.5,
+                                      6.5
+                                  ],
+                         "to":  [
+                                    8,
+                                    9,
+                                    7
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                2.5,
+                                                                2.5,
+                                                                3.125,
+                                                                3.125
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                2.5,
+                                                                2.5,
+                                                                3.125,
+                                                                3.125
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               2.5,
+                                                               2.5,
+                                                               2.625,
+                                                               3.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               2.5,
+                                                               2.5,
+                                                               2.625,
+                                                               3.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             2.5,
+                                                             2.5,
+                                                             3.125,
+                                                             2.625
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               2.5,
+                                                               2.5,
+                                                               3.125,
+                                                               2.625
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "hs_fin_1",
+                         "from":  [
+                                      5.508,
+                                      6.508,
+                                      5.508
+                                  ],
+                         "to":  [
+                                    5.992,
+                                    8.992,
+                                    6.492
+                                ],
+                         "rotation":  {
+                                          "origin":  [
+                                                         6,
+                                                         7.75,
+                                                         6.5
+                                                     ],
+                                          "axis":  "y",
+                                          "angle":  22.5
+                                      },
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                2.5,
+                                                                2.5,
+                                                                2.625,
+                                                                3.125
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                2.5,
+                                                                2.5,
+                                                                2.625,
+                                                                3.125
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               2.5,
+                                                               2.5,
+                                                               2.75,
+                                                               3.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               2.5,
+                                                               2.5,
+                                                               2.75,
+                                                               3.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             2.5,
+                                                             2.5,
+                                                             2.625,
+                                                             2.75
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               2.5,
+                                                               2.5,
+                                                               2.625,
+                                                               2.75
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "hs_fin_2",
+                         "from":  [
+                                      6.5,
+                                      6.5,
+                                      5.5
+                                  ],
+                         "to":  [
+                                    7,
+                                    9,
+                                    6.5
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                2.5,
+                                                                2.5,
+                                                                2.625,
+                                                                3.125
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                2.5,
+                                                                2.5,
+                                                                2.625,
+                                                                3.125
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               2.5,
+                                                               2.5,
+                                                               2.75,
+                                                               3.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               2.5,
+                                                               2.5,
+                                                               2.75,
+                                                               3.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             2.5,
+                                                             2.5,
+                                                             2.625,
+                                                             2.75
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               2.5,
+                                                               2.5,
+                                                               2.625,
+                                                               2.75
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "hs_fin_3",
+                         "from":  [
+                                      7.508,
+                                      6.508,
+                                      5.508
+                                  ],
+                         "to":  [
+                                    7.992,
+                                    8.992,
+                                    6.492
+                                ],
+                         "rotation":  {
+                                          "origin":  [
+                                                         7.5,
+                                                         7.75,
+                                                         6.5
+                                                     ],
+                                          "axis":  "y",
+                                          "angle":  -22.5
+                                      },
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                2.5,
+                                                                2.5,
+                                                                2.625,
+                                                                3.125
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                2.5,
+                                                                2.5,
+                                                                2.625,
+                                                                3.125
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               2.5,
+                                                               2.5,
+                                                               2.75,
+                                                               3.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               2.5,
+                                                               2.5,
+                                                               2.75,
+                                                               3.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             2.5,
+                                                             2.5,
+                                                             2.625,
+                                                             2.75
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               2.5,
+                                                               2.5,
+                                                               2.625,
+                                                               2.75
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "hs_fin_4",
+                         "from":  [
+                                      6,
+                                      6.5,
+                                      6
+                                  ],
+                         "to":  [
+                                    6.5,
+                                    9,
+                                    6.5
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                2.5,
+                                                                2.5,
+                                                                2.625,
+                                                                3.125
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                2.5,
+                                                                2.5,
+                                                                2.625,
+                                                                3.125
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               2.5,
+                                                               2.5,
+                                                               2.625,
+                                                               3.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               2.5,
+                                                               2.5,
+                                                               2.625,
+                                                               3.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             2.5,
+                                                             2.5,
+                                                             2.625,
+                                                             2.625
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               2.5,
+                                                               2.5,
+                                                               2.625,
+                                                               2.625
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "hs_fin_5",
+                         "from":  [
+                                      7,
+                                      6.5,
+                                      6
+                                  ],
+                         "to":  [
+                                    7.5,
+                                    9,
+                                    6.5
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                2.5,
+                                                                2.5,
+                                                                2.625,
+                                                                3.125
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                2.5,
+                                                                2.5,
+                                                                2.625,
+                                                                3.125
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               2.5,
+                                                               2.5,
+                                                               2.625,
+                                                               3.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               2.5,
+                                                               2.5,
+                                                               2.625,
+                                                               3.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             2.5,
+                                                             2.5,
+                                                             2.625,
+                                                             2.625
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               2.5,
+                                                               2.5,
+                                                               2.625,
+                                                               2.625
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "dip_vram_1",
+                         "from":  [
+                                      9.5,
+                                      8.5,
+                                      7
+                                  ],
+                         "to":  [
+                                    12,
+                                    9.5,
+                                    7.5
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                5,
+                                                                2.5,
+                                                                5.625,
+                                                                2.75
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                5,
+                                                                2.5,
+                                                                5.625,
+                                                                2.75
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               5,
+                                                               2.5,
+                                                               5.125,
+                                                               2.75
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               5,
+                                                               2.5,
+                                                               5.125,
+                                                               2.75
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             5,
+                                                             2.5,
+                                                             5.625,
+                                                             2.625
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               5,
+                                                               2.5,
+                                                               5.625,
+                                                               2.625
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "dip_vram_2",
+                         "from":  [
+                                      9.5,
+                                      7,
+                                      7
+                                  ],
+                         "to":  [
+                                    12,
+                                    8,
+                                    7.5
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                5,
+                                                                2.5,
+                                                                5.625,
+                                                                2.75
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                5,
+                                                                2.5,
+                                                                5.625,
+                                                                2.75
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               5,
+                                                               2.5,
+                                                               5.125,
+                                                               2.75
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               5,
+                                                               2.5,
+                                                               5.125,
+                                                               2.75
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             5,
+                                                             2.5,
+                                                             5.625,
+                                                             2.625
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               5,
+                                                               2.5,
+                                                               5.625,
+                                                               2.625
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "dip_vram_3",
+                         "from":  [
+                                      9.5,
+                                      5.5,
+                                      7
+                                  ],
+                         "to":  [
+                                    12,
+                                    6.5,
+                                    7.5
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                5,
+                                                                2.5,
+                                                                5.625,
+                                                                2.75
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                5,
+                                                                2.5,
+                                                                5.625,
+                                                                2.75
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               5,
+                                                               2.5,
+                                                               5.125,
+                                                               2.75
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               5,
+                                                               2.5,
+                                                               5.125,
+                                                               2.75
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             5,
+                                                             2.5,
+                                                             5.625,
+                                                             2.625
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               5,
+                                                               2.5,
+                                                               5.625,
+                                                               2.625
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "bios_rom",
+                         "from":  [
+                                      3.5,
+                                      6,
+                                      7
+                                  ],
+                         "to":  [
+                                    4.5,
+                                    8,
+                                    7.5
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                5,
+                                                                2.5,
+                                                                5.25,
+                                                                3
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                5,
+                                                                2.5,
+                                                                5.25,
+                                                                3
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               5,
+                                                               2.5,
+                                                               5.125,
+                                                               3
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               5,
+                                                               2.5,
+                                                               5.125,
+                                                               3
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             5,
+                                                             2.5,
+                                                             5.25,
+                                                             2.625
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               5,
+                                                               2.5,
+                                                               5.25,
+                                                               2.625
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "crystal_osc",
+                         "from":  [
+                                      3.5,
+                                      9.5,
+                                      7
+                                  ],
+                         "to":  [
+                                    5,
+                                    10.5,
+                                    7.5
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                8,
+                                                                5,
+                                                                8.375,
+                                                                5.25
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                8,
+                                                                5,
+                                                                8.375,
+                                                                5.25
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               8,
+                                                               5,
+                                                               8.125,
+                                                               5.25
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               8,
+                                                               5,
+                                                               8.125,
+                                                               5.25
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             8,
+                                                             5,
+                                                             8.375,
+                                                             5.125
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               8,
+                                                               5,
+                                                               8.375,
+                                                               5.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "dip_switch",
+                         "from":  [
+                                      9.5,
+                                      10,
+                                      7
+                                  ],
+                         "to":  [
+                                    11.5,
+                                    10.5,
+                                    7.5
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                6.5,
+                                                                5,
+                                                                7,
+                                                                5.125
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                6.5,
+                                                                5,
+                                                                7,
+                                                                5.125
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               6.5,
+                                                               5,
+                                                               6.625,
+                                                               5.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               6.5,
+                                                               5,
+                                                               6.625,
+                                                               5.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             6.5,
+                                                             5,
+                                                             7,
+                                                             5.125
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               6.5,
+                                                               5,
+                                                               7,
+                                                               5.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "cap_1",
+                         "from":  [
+                                      3.5,
+                                      8.5,
+                                      7
+                                  ],
+                         "to":  [
+                                    4.5,
+                                    9,
+                                    7.5
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                4,
+                                                                5,
+                                                                4.25,
+                                                                5.125
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                4,
+                                                                5,
+                                                                4.25,
+                                                                5.125
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               4,
+                                                               5,
+                                                               4.125,
+                                                               5.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               4,
+                                                               5,
+                                                               4.125,
+                                                               5.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             4,
+                                                             5,
+                                                             4.25,
+                                                             5.125
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               4,
+                                                               5,
+                                                               4.25,
+                                                               5.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "cap_2",
+                         "from":  [
+                                      12,
+                                      9.5,
+                                      7
+                                  ],
+                         "to":  [
+                                    12.5,
+                                    10.5,
+                                    7.5
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                5.25,
+                                                                5,
+                                                                5.375,
+                                                                5.25
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                5.25,
+                                                                5,
+                                                                5.375,
+                                                                5.25
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               5.25,
+                                                               5,
+                                                               5.375,
+                                                               5.25
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               5.25,
+                                                               5,
+                                                               5.375,
+                                                               5.25
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             5.25,
+                                                             5,
+                                                             5.375,
+                                                             5.125
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               5.25,
+                                                               5,
+                                                               5.375,
+                                                               5.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "cap_3",
+                         "from":  [
+                                      12,
+                                      5.5,
+                                      7
+                                  ],
+                         "to":  [
+                                    12.5,
+                                    6.5,
+                                    7.5
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                4,
+                                                                5,
+                                                                4.125,
+                                                                5.25
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                4,
+                                                                5,
+                                                                4.125,
+                                                                5.25
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               4,
+                                                               5,
+                                                               4.125,
+                                                               5.25
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               4,
+                                                               5,
+                                                               4.125,
+                                                               5.25
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             4,
+                                                             5,
+                                                             4.125,
+                                                             5.125
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               4,
+                                                               5,
+                                                               4.125,
+                                                               5.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     },
+                     {
+                         "name":  "rear_clip",
+                         "from":  [
+                                      5.5,
+                                      7,
+                                      8.5
+                                  ],
+                         "to":  [
+                                    8,
+                                    8.5,
+                                    9
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                8,
+                                                                5,
+                                                                8.625,
+                                                                5.375
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                8,
+                                                                5,
+                                                                8.625,
+                                                                5.375
+                                                            ],
+                                                     "texture":  "#0"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               8,
+                                                               5,
+                                                               8.125,
+                                                               5.375
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "west":  {
+                                                    "uv":  [
+                                                               8,
+                                                               5,
+                                                               8.125,
+                                                               5.375
+                                                           ],
+                                                    "texture":  "#0"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             8,
+                                                             5,
+                                                             8.625,
+                                                             5.125
+                                                         ],
+                                                  "texture":  "#0"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               8,
+                                                               5,
+                                                               8.625,
+                                                               5.125
+                                                           ],
+                                                    "texture":  "#0"
+                                                }
+                                   }
+                     }
+                 ],
+    "display":  {
+                    "gui":  {
+                                "rotation":  [
+                                                 22,
+                                                 145,
+                                                 0
+                                             ],
+                                "translation":  [
+                                                    0.5,
+                                                    0.5,
+                                                    0
+                                                ],
+                                "scale":  [
+                                              0.95,
+                                              0.95,
+                                              0.95
+                                          ]
+                            },
+                    "ground":  {
+                                   "rotation":  [
+                                                    0,
+                                                    0,
+                                                    0
+                                                ],
+                                   "translation":  [
+                                                       0,
+                                                       2,
+                                                       0
+                                                   ],
+                                   "scale":  [
+                                                 0.5,
+                                                 0.5,
+                                                 0.5
+                                             ]
+                               },
+                    "fixed":  {
+                                  "rotation":  [
+                                                   0,
+                                                   180,
+                                                   0
+                                               ],
+                                  "translation":  [
+                                                      0,
+                                                      0,
+                                                      0
+                                                  ],
+                                  "scale":  [
+                                                0.85,
+                                                0.85,
+                                                0.85
+                                            ]
+                              },
+                    "thirdperson_righthand":  {
+                                                  "rotation":  [
+                                                                   15,
+                                                                   90,
+                                                                   0
+                                                               ],
+                                                  "translation":  [
+                                                                      0,
+                                                                      1.5,
+                                                                      1
+                                                                  ],
+                                                  "scale":  [
+                                                                0.65,
+                                                                0.65,
+                                                                0.65
+                                                            ]
+                                              },
+                    "firstperson_righthand":  {
+                                                  "rotation":  [
+                                                                   10,
+                                                                   115,
+                                                                   0
+                                                               ],
+                                                  "translation":  [
+                                                                      1,
+                                                                      2,
+                                                                      0
+                                                                  ],
+                                                  "scale":  [
+                                                                0.7,
+                                                                0.7,
+                                                                0.7
+                                                            ]
+                                              },
+                    "firstperson_lefthand":  {
+                                                 "rotation":  [
+                                                                  10,
+                                                                  -65,
+                                                                  0
+                                                              ],
+                                                 "translation":  [
+                                                                     1,
+                                                                     2,
+                                                                     0
+                                                                 ],
+                                                 "scale":  [
+                                                               0.7,
+                                                               0.7,
+                                                               0.7
+                                                           ]
+                                             }
+                }
 }

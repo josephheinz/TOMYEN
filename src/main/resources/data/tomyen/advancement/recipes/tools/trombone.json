@@ -1,43 +1,32 @@
 {
-  "parent": "minecraft:recipes/root",
-  "criteria": {
-    "has_copper": {
-      "conditions": {
-        "items": [
-          {
-            "items": "minecraft:copper_ingot"
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
-    },
-    "has_spring": {
-      "conditions": {
-        "items": [
-          {
-            "items": "tomyen:spring"
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
-    },
-    "has_the_recipe": {
-      "conditions": {
-        "recipes": "tomyen:trombone"
-      },
-      "trigger": "minecraft:recipe_unlocked"
-    }
-  },
-  "requirements": [
-    [
-      "has_copper",
-      "has_spring",
-      "has_the_recipe"
-    ]
-  ],
-  "rewards": {
-    "recipes": [
-      "tomyen:trombone"
-    ]
-  }
+    "parent":  "minecraft:recipes/root",
+    "criteria":  {
+                     "has_gate_0":  {
+                                        "trigger":  "minecraft:inventory_changed",
+                                        "conditions":  {
+                                                           "items":  [
+                                                                         {
+                                                                             "items":  "tomyen:spring"
+                                                                         }
+                                                                     ]
+                                                       }
+                                    },
+                     "has_the_recipe":  {
+                                            "trigger":  "minecraft:recipe_unlocked",
+                                            "conditions":  {
+                                                               "recipes":  "tomyen:trombone"
+                                                           }
+                                        }
+                 },
+    "requirements":  [
+                         [
+                             "has_gate_0",
+                             "has_the_recipe"
+                         ]
+                     ],
+    "rewards":  {
+                    "recipes":  [
+                                    "tomyen:trombone"
+                                ]
+                }
 }

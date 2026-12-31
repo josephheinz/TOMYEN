@@ -4,7 +4,7 @@
   "key": {
     "S": "tomyen:steel_ingot",
     "I": "minecraft:packed_ice",
-    "C": "tomyen:liquid_chiller",
+    "C": "minecraft:blue_ice",
     "P": "minecraft:copper_ingot"
   },
   "pattern": [

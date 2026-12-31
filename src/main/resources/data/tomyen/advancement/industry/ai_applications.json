@@ -1,0 +1,90 @@
+{
+    "parent":  "tomyen:industry/data_center",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:compute_drone"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.industry.ai_applications.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.industry.ai_applications.description"
+                                    },
+                    "frame":  "goal",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:compute_drone"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_1":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:ai_kiosk"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_2":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:auto_fabricator"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_3":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:enchant_synthesizer"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_4":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:storage_core"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_5":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:ai_turret"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0",
+                             "has_1",
+                             "has_2",
+                             "has_3",
+                             "has_4",
+                             "has_5"
+                         ]
+                     ]
+}

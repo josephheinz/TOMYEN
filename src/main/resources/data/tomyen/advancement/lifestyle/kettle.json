@@ -1,0 +1,35 @@
+{
+    "parent":  "tomyen:lifestyle/root",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:kettle"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.lifestyle.kettle.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.lifestyle.kettle.description"
+                                    },
+                    "frame":  "task",
+                    "show_toast":  true,
+                    "announce_to_chat":  false,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:kettle"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0"
+                         ]
+                     ]
+}

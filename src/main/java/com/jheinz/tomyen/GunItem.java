@@ -277,7 +277,7 @@ public class GunItem extends Item {
 		}
 		MagazineContents loaded = gun.get(ModComponents.LOADED_MAGAZINE);
 		int roundsLeft = loaded == null ? 0 : loaded.rounds();
-		if (roundsLeft > 0 && !player.isShiftKeyDown()) {
+		if (roundsLeft >= capacity(gun)) {
 			return;
 		}
 

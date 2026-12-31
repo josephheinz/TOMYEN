@@ -1,0 +1,90 @@
+{
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:ufo_radar"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.exploration.root.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.exploration.root.description"
+                                    },
+                    "frame":  "task",
+                    "show_toast":  false,
+                    "announce_to_chat":  false,
+                    "hidden":  false,
+                    "background":  "minecraft:gui/advancements/backgrounds/adventure"
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:silver_ingot"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_1":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:raw_silver"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_2":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:metal_detector"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_3":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:dowsing_rod"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_4":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:meteorite_scanner"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_5":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:ufo_radar"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0",
+                             "has_1",
+                             "has_2",
+                             "has_3",
+                             "has_4",
+                             "has_5"
+                         ]
+                     ]
+}

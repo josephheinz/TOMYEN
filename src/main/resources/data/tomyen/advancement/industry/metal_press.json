@@ -1,0 +1,35 @@
+{
+    "parent":  "tomyen:industry/steel",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:metal_press"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.industry.metal_press.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.industry.metal_press.description"
+                                    },
+                    "frame":  "task",
+                    "show_toast":  true,
+                    "announce_to_chat":  false,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:metal_press"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0"
+                         ]
+                     ]
+}

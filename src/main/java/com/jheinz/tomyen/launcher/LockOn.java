@@ -42,7 +42,8 @@ public final class LockOn {
 	/** Whether this player is set up to lock on right now. */
 	private static boolean aiming(ServerPlayer player) {
 		ItemStack held = player.getMainHandItem();
-		return player.isShiftKeyDown() && held.getItem() instanceof RocketLauncherItem
+		return (com.jheinz.tomyen.GunAimState.isAiming(player) || player.isShiftKeyDown())
+				&& held.getItem() instanceof RocketLauncherItem
 				&& RocketLauncherItem.shouldered(held, player.level()) && RocketLauncherItem.hasGuidance(held)
 				&& RocketLauncherItem.rocketToFire(held, player) == Launchers.PG7_HOMING_ROCKET;
 	}

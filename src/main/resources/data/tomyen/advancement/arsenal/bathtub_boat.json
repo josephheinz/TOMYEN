@@ -1,0 +1,35 @@
+{
+    "parent":  "tomyen:arsenal/root",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:bathtub_boat"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.arsenal.bathtub_boat.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.arsenal.bathtub_boat.description"
+                                    },
+                    "frame":  "task",
+                    "show_toast":  true,
+                    "announce_to_chat":  false,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:bathtub_boat"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0"
+                         ]
+                     ]
+}

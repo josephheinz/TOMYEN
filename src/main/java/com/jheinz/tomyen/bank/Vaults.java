@@ -120,6 +120,68 @@ public final class Vaults {
 		}
 	}
 
+	/**
+	 * Exact emerald value (<= {@code desired}) that fits cleanly into {@code vault} when packed as
+	 * Emerald Blocks (9 each) + remainder Emeralds (1 each), with zero overflow or lost items.
+	 */
+	public static int maxDepositCapacity(VaultContainer vault, int desired) {
+		if (desired <= 0) {
+			return 0;
+		}
+		int emptySlots = 0;
+		int partialBlocks = 0;
+		int partialEmeralds = 0;
+		for (int i = 0; i < vault.getContainerSize(); i++) {
+			ItemStack st = vault.getItem(i);
+			if (st.isEmpty()) {
+				emptySlots++;
+			} else if (st.is(Items.EMERALD_BLOCK) && st.getCount() < 64) {
+				partialBlocks += 64 - st.getCount();
+			} else if (st.is(Items.EMERALD) && st.getCount() < 64) {
+				partialEmeralds += 64 - st.getCount();
+			}
+		}
+
+		int blocksNeeded = desired / 9;
+		int emNeeded = desired % 9;
+		int extraBlocks = Math.max(0, blocksNeeded - partialBlocks);
+		int slotsForBlocks = (extraBlocks + 63) / 64;
+		int slotsForEm = emNeeded > partialEmeralds ? 1 : 0;
+		if (slotsForBlocks + slotsForEm <= emptySlots) {
+			return desired;
+		}
+
+		int maxBlocks = partialBlocks + emptySlots * 64;
+		int maxLoose = Math.min(8, partialEmeralds);
+		long cap = (long) maxBlocks * 9L + maxLoose;
+		return (int) Math.min(desired, cap);
+	}
+
+	/**
+	 * Deposits up to {@code emeralds} worth of value into {@code vault}, packing into Emerald Blocks (9 each)
+	 * plus remainder Emeralds (1 each). Returns the exact emerald value deposited (never loses items).
+	 */
+	public static int deposit(VaultContainer vault, int emeralds) {
+		int fit = maxDepositCapacity(vault, emeralds);
+		if (fit <= 0) {
+			return 0;
+		}
+		int blocks = fit / 9;
+		int loose = fit % 9;
+		while (blocks > 0) {
+			int batch = Math.min(64, blocks);
+			vault.addItem(new ItemStack(Items.EMERALD_BLOCK, batch));
+			blocks -= batch;
+		}
+		while (loose > 0) {
+			int batch = Math.min(64, loose);
+			vault.addItem(new ItemStack(Items.EMERALD, batch));
+			loose -= batch;
+		}
+		vault.setChanged();
+		return fit;
+	}
+
 	/** A debit card payment, already checked: takes the emeralds from the holder's vault and tells everyone involved. */
 	public static void charge(CardHolder holder, int emeralds, ServerPlayer payer) {
 		VaultContainer vault = find(holder.id());

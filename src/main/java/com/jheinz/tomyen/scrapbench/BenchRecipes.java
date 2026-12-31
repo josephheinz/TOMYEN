@@ -34,9 +34,11 @@ import com.jheinz.tomyen.survival.Survival;
  */
 public final class BenchRecipes {
 	public static final List<BenchRecipe> ALL = List.of(
-			// Components: springs wound round a stick, screws cut from nuggets (salvaging junk gives both for free).
+			// Components: springs wound round a stick, screws cut from nuggets, and tech scrap wired up from redstone & metal.
 			recipe(ScrapBench.SPRING, 2, cost(Items.IRON_NUGGET, 4), cost(Items.STICK, 1)),
 			recipe(ScrapBench.SCREWS, 4, cost(Items.IRON_NUGGET, 2)),
+			recipe(ModItems.TECH_SCRAP, 2, cost(Items.REDSTONE, 2), cost(Items.COPPER_INGOT, 1), cost(Items.IRON_NUGGET, 1),
+					cost(Items.GOLD_NUGGET, 1)),
 			// The homemade guns. A spring for the pistol's striker, screws to hold the rifle's bolt, a Skullcrane servo
 			// arm to cycle the repeater.
 			recipe(ShoddyGuns.PIPE_PISTOL, 1, cost(Items.IRON_INGOT, 2), cost(ScrapBench.SPRING, 1), cost(Items.FLINT, 1),

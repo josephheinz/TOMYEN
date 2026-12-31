@@ -48,103 +48,231 @@ def mix(a, b, t):
 
 
 # ----------------------------------------------------------------------------------------------- texture atlas
-# 64x64 texels; swatch rectangles are in model UV units (0-16), four texels each.
-W = 64
+# 256x256 Mojang Jappa painterly atlas; swatch rectangles are in model UV units (0-16), 16 texels each.
+# Zero ugly random static noise: smooth hue-shifted 4-stop ramps, brushed steel, organic chestnut wood grain,
+# fine bakelite checkering, and crisp machined nose fuse / yellow stencil ring.
+W = 256
+K = W // 16
 atlas = [(0, 0, 0, 0)] * (W * W)
 SW = {}
+
+
+def rampN(stops, t):
+    t = max(0.0, min(1.0, t)) * (len(stops) - 1)
+    i = min(len(stops) - 2, int(t))
+    return mix(stops[i], stops[i + 1], t - i)
 
 
 def swatch(name, u0, v0, u1, v1, f, picture=False):
     """f(x, y, w, h) -> colour for texel (x, y) of a w x h texel swatch. Picture swatches map whole onto a face."""
     SW[name] = ((u0, v0, u1, v1), picture)
-    w, h = (u1 - u0) * 4, (v1 - v0) * 4
+    w, h = (u1 - u0) * K, (v1 - v0) * K
     for y in range(h):
         for x in range(w):
-            atlas[(v0 * 4 + y) * W + u0 * 4 + x] = f(x, y, w, h)
+            atlas[(v0 * K + y) * W + u0 * K + x] = f(x, y, w, h)
 
 
-# Blued steel with an olive cast, worn lighter where hands rub it.
-STEEL, STEEL_DARK, STEEL_WORN = 0x3B3F38, 0x262924, 0x5D6258
-WOOD, WOOD_DARK, WOOD_HI = 0x9A5A2C, 0x6E3D1C, 0xB8743D
-BAKELITE, BAKELITE_DARK = 0x4A2618, 0x2E160E
-OLIVE, OLIVE_DARK, OLIVE_HI = 0x5E6B3A, 0x434D29, 0x7A8850
-MOTOR, BOOSTER = 0x7C8079, 0xA89A6C
-BRASS = 0xB89545
-YELLOW = 0xE8C21E
+# 5-tone hue-shifted Jappa palettes
+STEEL_RAMP = (0x8D9BB0, 0x667488, 0x4A5668, 0x364050)          # cool blued-steel venturi & launch tube
+STEEL_DARK_RAMP = (0x4D5768, 0x394150, 0x282E3A, 0x1D222C)     # dark clamp bands, mounts, iron sights
+STEEL_WORN_RAMP = (0xC6D0DE, 0x9CA7B8, 0x768193, 0x566070)     # brushed gunmetal steel (muzzle rim, hammer, fins)
+SILVER_FUSE_RAMP = (0xF4F7FC, 0xCDD4DF, 0x9BA6B8, 0x6B7688)    # machined silver piezoelectric nose fuse
+WOOD_RAMP = (0xDC8C4A, 0xB86430, 0x944924, 0x6E3218, 0x4A2010) # warm varnished Soviet chestnut wood
+BAKELITE_RAMP = (0xB05032, 0x8C3824, 0x662518, 0x421610)       # warm glossy Soviet bakelite
+OLIVE_RAMP = (0x8EA45E, 0x708444, 0x566832, 0x3F4D24)          # PG-7 military olive-drab warhead
+OLIVE_DARK_RAMP = (0x60723A, 0x4B5A2C, 0x394420, 0x283016)     # PGO-7 housing & warhead collar
+OLIVE_LIGHT_RAMP = (0xA4B874, 0x889E58, 0x6E8242, 0x546630)
+MOTOR_RAMP = (0xBCC4CE, 0x949DA8, 0x727B86, 0x545C66)          # sustainer motor aluminum-steel
+BOOSTER_RAMP = (0xD6C89C, 0xBCA87C, 0x9E8A5E, 0x7E6D48)        # waxed tan kraft-paper booster
+BRASS_RAMP = (0xFFF0A2, 0xEBBE4E, 0xC69228, 0x946818)
+YELLOW_RAMP = (0xFFEC78, 0xF5C624, 0xD49B14, 0x9E6F0C)         # warhead yellow stencil ring
+POD_RAMP = (0x54605A, 0x3E4844, 0x2D3532, 0x202624)
 
-swatch("steel", 0, 0, 8, 2, lambda x, y, w, h: rgb(STEEL_WORN if rnd.random() < 0.05 else STEEL, jitter=4))
-swatch("steel_dark", 0, 10, 4, 12, lambda x, y, w, h: rgb(STEEL_DARK, jitter=3))
-swatch("steel_worn", 4, 10, 6, 12, lambda x, y, w, h: rgb(STEEL_WORN if rnd.random() < 0.6 else STEEL, jitter=5))
 
-
-def wood(along_u):
+def brushed(stops, horiz=True, bevel=0.10, freq=3):
     def f(x, y, w, h):
-        a, b = (y, x) if along_u else (x, y)
-        streak = (a * 5 + int(2.5 * math.sin(b * 0.3 + a * 1.7))) % 6
-        return rgb(WOOD_DARK if streak == 0 else WOOD_HI if streak == 3 else WOOD, jitter=4)
+        across = (y / max(1, h - 1)) if horiz else (x / max(1, w - 1))
+        along = (x / max(1, w - 1)) if horiz else (y / max(1, h - 1))
+        wave = 0.05 * math.sin(across * math.tau * freq + 0.35 * math.sin(along * math.tau))
+        wave += 0.025 * math.sin(across * math.tau * (freq * 2 + 1))
+        t = max(0.0, min(1.0, 0.16 + 0.68 * across + wave))
+        if bevel > 0.0:
+            if y < 2:
+                t = max(0.0, t - bevel)
+            elif y >= h - 2:
+                t = min(1.0, t + bevel)
+        return rgb(rampN(stops, t))
     return f
 
 
-swatch("wood_u", 8, 0, 16, 2, wood(True))
-swatch("wood_v", 0, 2, 2, 10, wood(False))
-swatch("wood_end", 2, 2, 4, 4, lambda x, y, w, h: rgb(WOOD_DARK if int(math.hypot(x - 3.5, y - 3.5)) % 2 else WOOD, jitter=3))
-# Bakelite pistol grip with a checkered panel.
-swatch("bakelite", 4, 2, 6, 4, lambda x, y, w, h: rgb(BAKELITE_DARK if (x + y) % 2 == 0 else BAKELITE, jitter=3))
-swatch("bakelite_plain", 6, 2, 8, 4, lambda x, y, w, h: rgb(BAKELITE, jitter=3))
-swatch("olive", 8, 2, 12, 4, lambda x, y, w, h: rgb(OLIVE_HI if rnd.random() < 0.04 else OLIVE, jitter=3))
-swatch("olive_dark", 12, 2, 14, 4, lambda x, y, w, h: rgb(OLIVE_DARK, jitter=3))
-swatch("olive_light", 14, 2, 16, 4, lambda x, y, w, h: rgb(OLIVE_HI, jitter=3))
+def wood(along_u):
+    """Smooth varnished Soviet chestnut wood with organic flowing grain and soft top gloss sheen."""
+    def f(x, y, w, h):
+        a = (y if along_u else x)
+        b = (x if along_u else y)
+        an = a / max(1, (h if along_u else w) - 1)
+        bn = b / max(1, (w if along_u else h) - 1)
+        # Organic flowing wood grain rings (smooth, zero pixel noise)
+        warp = 0.14 * math.sin(bn * math.tau * 1.2 + 0.8) + 0.07 * math.sin(bn * math.tau * 2.7 + an * 4.0)
+        g = 0.5 + 0.5 * math.sin((an * 4.2 + warp) * math.tau)
+        # Fine cathedral fiber sub-grain
+        sub = 0.5 + 0.5 * math.sin((an * 11.0 + warp * 1.4) * math.tau)
+        # Varnish highlight curve across tube circumference
+        sheen = abs(an - 0.30) * 1.2
+        t = 0.12 + 0.42 * g + 0.14 * sub + 0.32 * sheen
+        return rgb(rampN(WOOD_RAMP, t))
+    return f
+
+
+def wood_end_grain(x, y, w, h):
+    cx, cy = (w - 1) * 0.5, (h - 1) * 0.5
+    d = math.hypot(x - cx, y - cy) / (w * 0.5)
+    ring = 0.5 + 0.5 * math.sin(d * math.tau * 3.5)
+    return rgb(rampN(WOOD_RAMP, 0.22 + 0.48 * ring + 0.22 * d))
+
+
+def bakelite_checkered(x, y, w, h):
+    """Warm Soviet terracotta-mahogany bakelite pistol grip with crisp subtle diagonal diamond checkering."""
+    across = y / max(1, h - 1)
+    border = (x < 3 or x >= w - 3 or y < 3 or y >= h - 3)
+    if border:
+        return rgb(rampN(BAKELITE_RAMP, 0.14 + 0.56 * across))
+    # Subtle fine diagonal diamond checkering (no harsh checkerboard!)
+    g1 = ((x + y) % 6) == 0
+    g2 = ((x - y) % 6) == 0
+    if g1 or g2:
+        return rgb(rampN(BAKELITE_RAMP, 0.84))
+    diamond_hi = (((x + y) % 6) == 2 and ((x - y) % 6) == 2)
+    t = (0.14 if diamond_hi else 0.34) + 0.22 * (across - 0.5)
+    return rgb(rampN(BAKELITE_RAMP, t))
 
 
 def stencil(x, y, w, h):
-    """Black stencilled lot markings on the warhead's olive paint: two short lines of 'text'."""
-    if y == 3 and 3 <= x <= 12 and x % 3 != 2:
-        return rgb(0x23271A)
-    if y == 5 and 4 <= x <= 9 and x % 2 == 0:
-        return rgb(0x23271A)
-    return rgb(OLIVE, jitter=3)
+    """Crisp PG-7 olive-drab warhead panel with lot stencil markings placed cleanly clear of the yellow ring."""
+    t = 0.16 + 0.58 * (y / max(1, h - 1))
+    col = rampN(OLIVE_RAMP, t)
+    if y in (1, h - 2):
+        col = rampN(OLIVE_RAMP, 0.08 if y == 1 else 0.88)
+    # Crisp dark charcoal stencilled lot code tucked neatly below the yellow ring
+    if 16 <= y <= 20 and 18 <= x <= w - 8:
+        gx = (x - 18) % 6
+        if gx < 4 and not (y == 18 and gx == 2):
+            col = 0x1E2417
+    if 23 <= y <= 25 and 22 <= x <= w - 12:
+        if (x - 22) % 5 < 3:
+            col = 0x22281A
+    return rgb(col)
 
 
+def booster_paper(x, y, w, h):
+    """Smooth waxed tan kraft-paper booster cartridge with subtle fiber variation (no misaligned random stripes)."""
+    across = y / max(1, h - 1)
+    along = x / max(1, w - 1)
+    wave = 0.035 * math.sin(across * math.tau * 3.0 + 0.5 * math.sin(along * math.tau * 2.0))
+    wave += 0.02 * math.sin(along * math.tau * 4.0)
+    return rgb(rampN(BOOSTER_RAMP, 0.20 + 0.54 * across + wave))
+
+
+def bore_crown(x, y, w, h):
+    d = math.hypot(x - (w - 1) * 0.5, y - (h - 1) * 0.5) / (w * 0.5)
+    if d < 0.60:
+        return rgb(0x06070B)
+    if d < 0.74:
+        ang = math.atan2(y - h * 0.5, x - w * 0.5)
+        return rgb(mix(0xA4B2C8, 0x222836, 0.5 + 0.5 * math.cos(ang + 0.8)))
+    return rgb(rampN(STEEL_RAMP, 0.25 + 0.55 * d))
+
+
+def scope_glass(x, y, w, h):
+    u, v = x / max(1, w - 1), y / max(1, h - 1)
+    d = math.hypot(u - 0.5, v - 0.5)
+    if d > 0.82:
+        return rgb(0x142236)
+    col = mix(0x2E5D8C, 0x182E4A, d)
+    # Crisp diagonal sapphire anti-reflective lens glint
+    glint = u * 0.75 + v * 0.65
+    if 0.34 < glint < 0.46 and u < 0.68 and v < 0.68:
+        col = mix(col, 0xB8E4FF, 0.85)
+    elif 0.50 < glint < 0.56 and u < 0.58 and v < 0.58:
+        col = mix(col, 0x7BC2F0, 0.55)
+    return rgb(col)
+
+
+def seeker_glass(x, y, w, h):
+    u, v = x / max(1, w - 1), y / max(1, h - 1)
+    d = math.hypot(u - 0.5, v - 0.5)
+    col = mix(0x463268, 0x161024, min(1.0, d * 1.4))
+    if 0.22 < u < 0.40 and 0.18 < v < 0.38:
+        col = mix(col, 0xC6A8FF, 0.75)
+    return rgb(col)
+
+
+def hazard_tex(x, y, w, h):
+    stripe = ((x + y) // 8) % 2
+    sub = (x + y) % 8
+    if stripe == 0:
+        return rgb(rampN(YELLOW_RAMP, 0.15 if sub == 0 else 0.45))
+    return rgb(0x282E3A if sub == 0 else 0x191D26)
+
+
+def screen_tex(x, y, w, h):
+    if x < 2 or x >= w - 2 or y < 2 or y >= h - 2:
+        return rgb(0x0B150E)
+    cx, cy = w // 2, int(h * 0.42)
+    if (x == cx and 4 <= y <= h - 10) or (y == cy and 4 <= x <= w - 5):
+        return rgb(0x8AFF98)
+    if abs(math.hypot(x - cx, y - cy) - 7.5) < 1.2:
+        return rgb(0x52E064)
+    if h - 7 <= y <= h - 4 and 4 <= x <= w - 5:
+        return rgb(0x7DFF8C if x < w - 10 else 0x1E4A26)
+    return rgb(0x10301B)
+
+
+def pod_panel_tex(x, y, w, h):
+    t = 0.22 + 0.52 * (y / max(1, h - 1))
+    if x <= 1 or y <= 1:
+        t = 0.08
+    elif x >= w - 2 or y >= h - 2:
+        t = 0.90
+    if 5 <= x <= w - 6:
+        sy = y % 12
+        if 4 <= sy <= 7 and 6 <= y <= h - 6:
+            return rgb(0x141917)
+        if sy == 8 and 6 <= y <= h - 6:
+            return rgb(0x64726B)
+    return rgb(rampN(POD_RAMP, t))
+
+
+swatch("steel", 0, 0, 8, 2, brushed(STEEL_RAMP, horiz=True, bevel=0.14, freq=3))
+swatch("steel_dark", 0, 10, 4, 12, brushed(STEEL_DARK_RAMP, horiz=True, bevel=0.12, freq=2))
+swatch("steel_worn", 4, 10, 6, 12, brushed(STEEL_WORN_RAMP, horiz=True, bevel=0.14, freq=3))
+swatch("wood_u", 8, 0, 16, 2, wood(True))
+swatch("wood_v", 0, 2, 2, 10, wood(False))
+swatch("wood_end", 2, 2, 4, 4, wood_end_grain, picture=True)
+swatch("bakelite", 4, 2, 6, 4, bakelite_checkered, picture=True)
+swatch("bakelite_plain", 6, 2, 8, 4, brushed(BAKELITE_RAMP, horiz=True, bevel=0.10, freq=2))
+swatch("olive", 8, 2, 12, 4, brushed(OLIVE_RAMP, horiz=True, bevel=0.12, freq=2))
+swatch("olive_dark", 12, 2, 14, 4, brushed(OLIVE_DARK_RAMP, horiz=True, bevel=0.10, freq=2))
+swatch("olive_light", 14, 2, 16, 4, brushed(OLIVE_LIGHT_RAMP, horiz=True, bevel=0.10, freq=2))
 swatch("stencil", 2, 4, 6, 6, stencil, picture=True)
-swatch("brass", 6, 4, 8, 6, lambda x, y, w, h: rgb(0xE0C070 if x == 0 or y == 0 else BRASS, jitter=4))
-swatch("motor", 8, 4, 12, 6, lambda x, y, w, h: rgb(MOTOR, jitter=4))
-# The booster is a waxed paper cartridge.
-swatch("booster", 12, 4, 16, 6, lambda x, y, w, h: rgb(0x8E8258 if x % 5 == 0 else BOOSTER, jitter=4))
-swatch("black", 2, 6, 4, 8, lambda x, y, w, h: rgb(0x151515, jitter=2))
-swatch("rubber", 4, 6, 6, 8, lambda x, y, w, h: rgb(0x1E1E1E if (x // 2 + y) % 2 else 0x262626))
-swatch("glass", 6, 6, 8, 8, lambda x, y, w, h: rgb(0x9FD2FF if (x, y) in ((1, 1), (2, 1), (1, 2)) else 0x1F3550, jitter=3))
-swatch("glow_red", 8, 6, 10, 8, lambda x, y, w, h: rgb(0xFFE0D0 if 3 <= x <= 4 and 3 <= y <= 4 else 0xFF2A1A))
-swatch("glow_green", 10, 6, 12, 8, lambda x, y, w, h: rgb(0xC8FFC8 if 3 <= x <= 4 and 3 <= y <= 4 else 0x30FF50))
-swatch("bore", 12, 6, 14, 8, lambda x, y, w, h: rgb(0x070707 if math.hypot(x - 3.5, y - 3.5) < 3.0 else 0x2A2C28), picture=True)
-swatch("flame", 14, 6, 16, 8, lambda x, y, w, h: rgb(mix(0xFFF6C0, 0xFF7A10, math.hypot(x - 3.5, y - 3.5) / 5.0)))
-# Seeker pod: dark composite housing with vent slots.
-swatch("pod", 2, 8, 6, 10, lambda x, y, w, h: rgb(0x2F3530 if rnd.random() > 0.05 else 0x3A413B, jitter=3))
-swatch("pod_panel", 6, 8, 10, 10, lambda x, y, w, h: rgb(0x1A1E1B if (y % 4 == 1 and 1 <= x <= w - 2) else 0x313833, jitter=2))
-swatch("hazard", 10, 8, 14, 10, lambda x, y, w, h: rgb(0x111111 if ((x + y) // 2) % 2 else YELLOW), picture=True)
-swatch("yellow", 14, 8, 16, 10, lambda x, y, w, h: rgb(YELLOW, jitter=6))
-
-
-def screen(x, y, w, h):
-    """The pod's little status display, facing the shooter: a crosshair and a level bar on dark green."""
-    if x in (0, w - 1) or y in (0, h - 1):
-        return rgb(0x0B140D)
-    if (x == 3 and 1 <= y <= 4) or (y == 2 and 1 <= x <= 5) or (y == 6 and 1 <= x <= 5):
-        return rgb(0x7DFF8C)
-    return rgb(0x10301A)
-
-
-swatch("screen", 6, 10, 8, 12, screen, picture=True)
-swatch("seeker_glass", 8, 10, 10, 12, lambda x, y, w, h: rgb(0x6A5A8A if (x, y) in ((2, 2), (3, 2)) else 0x18121F, jitter=2))
-
-
-# The napalm rocket's paint: flat colours in a corner of the atlas nothing else uses (no random numbers drawn, so
-# the rest of the atlas and every UV cut come out as before).
-swatch("napalm", 10, 10, 14, 12, lambda x, y, w, h: (0x7A, 0x24, 0x16, 255))
-swatch("napalm_band", 14, 10, 16, 12, lambda x, y, w, h: (0xE8, 0x70, 0x1E, 255))
-swatch("napalm_dark", 0, 12, 4, 14, lambda x, y, w, h: (0x4A, 0x14, 0x0C, 255))
-swatch("plain_motor", 4, 12, 8, 14, lambda x, y, w, h: (0x7C, 0x80, 0x79, 255))
-swatch("plain_booster", 8, 12, 12, 14, lambda x, y, w, h: (0xA8, 0x9A, 0x6C, 255))
-swatch("plain_steel", 12, 12, 16, 14, lambda x, y, w, h: (0x3B, 0x3F, 0x38, 255))
+swatch("brass", 6, 4, 8, 6, brushed(BRASS_RAMP, horiz=True, bevel=0.12, freq=2))
+swatch("motor", 8, 4, 12, 6, brushed(MOTOR_RAMP, horiz=True, bevel=0.14, freq=3))
+swatch("booster", 12, 4, 16, 6, booster_paper)
+swatch("black", 2, 6, 4, 8, brushed((0x2C3240, 0x1F242E, 0x151820, 0x0F1117), horiz=True, bevel=0.06, freq=2))
+swatch("rubber", 4, 6, 6, 8, lambda x, y, w, h: rgb(rampN((0x3C424F, 0x2A2F3A, 0x1C2029), 0.15 if (x % 8) < 2 else 0.72)))
+swatch("glass", 6, 6, 8, 8, scope_glass, picture=True)
+swatch("glow_red", 8, 6, 10, 8, lambda x, y, w, h: rgb(mix(0xFFE6DC, 0xFF2818, min(1.0, math.hypot(x - w * 0.4, y - h * 0.4) / (w * 0.48)))), picture=True)
+swatch("glow_green", 10, 6, 12, 8, lambda x, y, w, h: rgb(mix(0xD8FFE0, 0x2EFF54, min(1.0, math.hypot(x - w * 0.4, y - h * 0.4) / (w * 0.48)))), picture=True)
+swatch("bore", 12, 6, 14, 8, bore_crown, picture=True)
+swatch("flame", 14, 6, 16, 8, lambda x, y, w, h: rgb(mix(0xFFF6C0, 0xFF7A10, min(1.0, math.hypot(x - w * 0.5, y - h * 0.5) / (w * 0.65)))), picture=True)
+swatch("pod", 2, 8, 6, 10, brushed(POD_RAMP, horiz=True, bevel=0.10, freq=2))
+swatch("pod_panel", 6, 8, 10, 10, pod_panel_tex, picture=True)
+swatch("hazard", 10, 8, 14, 10, hazard_tex, picture=True)
+swatch("yellow", 14, 8, 16, 10, brushed(YELLOW_RAMP, horiz=True, bevel=0.10, freq=1))
+swatch("screen", 6, 10, 8, 12, screen_tex, picture=True)
+swatch("seeker_glass", 8, 10, 10, 12, seeker_glass, picture=True)
+# Machined silver piezoelectric nose fuse (replaces unused plain_steel slot)
+swatch("silver_fuse", 12, 12, 16, 14, brushed(SILVER_FUSE_RAMP, horiz=True, bevel=0.18, freq=2))
 png(os.path.join(TEX, "item/rpg7.png"), W, W, atlas)
 
 # ----------------------------------------------------------------------------------------------- elements
@@ -156,8 +284,9 @@ def uv_for(name, du, dv):
     (u0, v0, u1, v1), picture = SW[name]
     if picture:
         return [u0, v0, u1, v1]
-    # About one texel per half pixel, cut from a varying spot in the swatch, stretched if the face is bigger.
-    su, sv = min(u1 - u0, max(du * 0.5, 0.25)), min(v1 - v0, max(dv * 0.5, 0.25))
+    texel = 16.0 / W
+    # 2 texels per voxel (strict crisp Jappa scale), stretched if face exceeds swatch.
+    su, sv = min(u1 - u0, max(du * 2.0 * texel, texel)), min(v1 - v0, max(dv * 2.0 * texel, texel))
     ou = rnd.uniform(0, (u1 - u0) - su)
     ov = rnd.uniform(0, (v1 - v0) - sv)
     return [round(u0 + ou, 3), round(v0 + ov, 3), round(u0 + ou + su, 3), round(v0 + ov + sv, 3)]
@@ -287,18 +416,24 @@ def rocket(homing, flight=False, front_only=False):
             B(out, BX - 0.08, BY + 1.5, -13.6, BX + 0.08, BY + 2.9, -12.4, "steel_dark",
               rot=("z", 45 + 90 * k, (BX, BY, -13.0)), name="canard" if k == 0 else None)
     else:
-        rod(out, -16.0, -15.3, 0.32, "brass", name="fuze")
-        steps(out, [(-15.3, -14.5, 0.55), (-14.5, -13.7, 0.85), (-13.7, -12.9, 1.15), (-12.9, -12.1, 1.45),
+        rod(out, -16.0, -15.3, 0.34, "silver_fuse", cap="silver_fuse", name="fuze")
+        rod(out, -15.3, -15.0, 0.48, "silver_fuse", cap="silver_fuse", name="fuze_collar")
+        steps(out, [(-15.0, -14.5, 0.62), (-14.5, -13.7, 0.85), (-13.7, -12.9, 1.15), (-12.9, -12.1, 1.45),
                     (-12.1, -11.3, 1.75), (-11.3, -10.6, 1.98)], "olive", name="nose")
     rod(out, -10.6, -8.0, 2.1, "olive", mark="stencil", name="warhead")
     if homing:
-        rod(out, -9.7, -9.1, 2.16, "yellow", name="homing_band")
+        rod(out, -9.95, -9.25, 2.17, "yellow", name="homing_band")
+    else:
+        rod(out, -10.25, -9.7, 2.15, "yellow", name="warhead_stencil_ring")
     steps(out, [(-8.0, -7.4, 1.75), (-7.4, -6.8, 1.35), (-6.8, -6.3, 1.0)], "olive_dark")
     rod(out, -6.3, MUZZLE_Z - 0.1 if front_only else -2.0, 0.85, "motor", name="sustainer_motor")
     rod(out, -5.4, -4.9, 0.92, "steel_dark")
     if front_only:
         return out
     rod(out, -2.0, 7.8, 0.82, "booster", name="booster")
+    # Crisp moisture-seal rings on the kraft-paper booster cartridge.
+    for bz in (0.6, 4.2, 7.1):
+        rod(out, bz, bz + 0.35, 0.87, "olive_dark", name="booster_ring")
     rod(out, 7.8, 10.6, 0.7, "steel_dark", name="tail")
     rod(out, 10.6, 11.2, 0.5, "black")
     for k in range(4):
@@ -429,7 +564,7 @@ def item_displays(elements, gui_scale, extra=None):
 
 
 def model(elements, displays=None, parent=None):
-    m = OrderedDict([("credit", "tomyen rpg7 — generated by tools/gen_rpg.py"), ("texture_size", [64, 64])])
+    m = OrderedDict([("credit", "tomyen rpg7 — generated by tools/gen_rpg.py"), ("texture_size", [W, W])])
     if parent:
         m["parent"] = parent
     m["textures"] = OrderedDict([("rpg", "tomyen:item/rpg7"), ("particle", "tomyen:item/rpg7")])
@@ -490,20 +625,12 @@ for name, homing in (("pg7_rocket", False), ("pg7_homing_rocket", True)):
         ("type", "minecraft:condition"), ("property", "minecraft:has_component"), ("component", "tomyen:rocket_in_flight"),
         ("on_true", ref(name + "_flight")), ("on_false", ref(name))])})
 
-# The module on its own: the pod without the straps that hold it to the tube, centred.
-module = pod(False)
-check("homing_guidance_module", module)
-c = bounds_centre(module)
-ISO = [30, 225, 0]
-write(os.path.join(MODELS, "homing_guidance_module.json"), model(module, OrderedDict([
-    ("gui", display(ISO, centred(ISO, 1.55, c), 1.55)),
-    ("ground", display([0, 0, 0], centred([0, 0, 0], 0.9, c, 2.0), 0.9)),
-    ("fixed", display([0, 180, 0], centred([0, 180, 0], 1.6, c), 1.6)),
-    ("thirdperson_righthand", display([0, 0, 0], centred([0, 0, 0], 0.8, c, 2.0), 0.8)),
-    ("firstperson_righthand", display([0, -20, 0], centred([0, -20, 0], 0.9, c, 3.0), 0.9)),
-    ("firstperson_lefthand", display([0, -20, 0], centred([0, -20, 0], 0.9, c, 3.0), 0.9)),
-])))
-write(os.path.join(ITEMS, "homing_guidance_module.json"), {"model": ref("homing_guidance_module")})
+# PRESERVED: homing_guidance_module was already overhauled with a bespoke Jappa atlas; do NOT overwrite!
+# module = pod(False)
+# check("homing_guidance_module", module)
+# write(os.path.join(MODELS, "homing_guidance_module.json"), ...)
+# write(os.path.join(ITEMS, "homing_guidance_module.json"), ...)
+print("skipping homing_guidance_module (bespoke Jappa overhaul preserved)")
 
 
 # The launcher: its body, then whichever warhead is seated (or being seated, which the reload animation shows
@@ -556,29 +683,9 @@ def napalm_rocket(flight=False, front_only=False):
     return out
 
 
-# The napalm rocket, last of all the models: it draws UV cuts from the same random numbers as everything above, so
-# going last leaves every earlier model as it was.
-front = napalm_rocket(front_only=True)
-check("rpg7_pg7_napalm", front)
-write(os.path.join(MODELS, "rpg7_warhead_pg7_napalm.json"), model(front, parent="tomyen:item/rpg7"))
-held = napalm_rocket()
-check("pg7_napalm_rocket", held)
-c = bounds_centre(held)
-hand = OrderedDict([("rotation", [0, 90, -30]), ("translation", centred([0, 90, -30], 0.5, c, 3.0)), ("scale", [0.5] * 3)])
-write(os.path.join(MODELS, "pg7_napalm_rocket.json"), model(held, OrderedDict([
-    ("gui", display(DIAGONAL, centred(DIAGONAL, 0.55, c), 0.55)),
-    ("ground", display([0, 0, 0], centred([0, 0, 0], 0.4, c, 2.0), 0.4)),
-    ("fixed", display(DIAGONAL, centred(DIAGONAL, 0.7, c), 0.7)),
-    ("thirdperson_righthand", display([0, 90, -30], centred([0, 90, -30], 0.45, c, 2.0), 0.45)),
-    ("thirdperson_lefthand", display([0, 90, -30], centred([0, 90, -30], 0.45, c, 2.0), 0.45)),
-    ("firstperson_righthand", hand), ("firstperson_lefthand", hand),
-])))
-flying = napalm_rocket(flight=True)
-check("pg7_napalm_rocket_flight", flying)
-write(os.path.join(MODELS, "pg7_napalm_rocket_flight.json"), model(flying, parent="tomyen:item/pg7_napalm_rocket"))
-write(os.path.join(ITEMS, "pg7_napalm_rocket.json"), {"model": OrderedDict([
-    ("type", "minecraft:condition"), ("property", "minecraft:has_component"), ("component", "tomyen:rocket_in_flight"),
-    ("on_true", ref("pg7_napalm_rocket_flight")), ("on_false", ref("pg7_napalm_rocket"))])})
+# PRESERVED: pg7_napalm_rocket* and rpg7_warhead_pg7_napalm.json were already overhauled with bespoke Jappa atlases;
+# do NOT overwrite them!
+print("skipping pg7_napalm_rocket* and rpg7_warhead_pg7_napalm (bespoke Jappa overhaul preserved)")
 
 # ----------------------------------------------------------------------------------------------- PGO-7 reticle
 def reticle(size=512):

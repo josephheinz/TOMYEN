@@ -119,7 +119,9 @@ public class StorageCoreMenu extends AbstractContainerMenu {
 		}
 		SlotRef ref = currentRefs.get(viewIndex);
 		if (ref != null) {
-			ref.container().setItem(ref.slotIndex(), ItemStack.EMPTY);
+			// Preserve any un-taken remainder (e.g., right-click half-stack split or partial shift-click withdraw)!
+			ItemStack remaining = view.getItem(viewIndex);
+			ref.container().setItem(ref.slotIndex(), remaining.isEmpty() ? ItemStack.EMPTY : remaining.copy());
 			ref.container().setChanged();
 			if (core.isHallucinating() && player instanceof ServerPlayer sp && sp.getRandom().nextInt(5) == 0) {
 				sp.sendOverlayMessage(Component.translatable("message.tomyen.datacenter.storage_hallucinate")
@@ -173,20 +175,27 @@ public class StorageCoreMenu extends AbstractContainerMenu {
 			return ItemStack.EMPTY;
 		}
 		ItemStack stack = slot.getItem();
-		ItemStack original = stack.copy();
 		if (index < VIEW_SLOTS) {
+			if (core == null) {
+				return ItemStack.EMPTY;
+			}
 			if (!moveItemStackTo(stack, VIEW_SLOTS, VIEW_SLOTS + 36, true)) {
 				return ItemStack.EMPTY;
 			}
 			pullFromBacking(index, player);
-		} else if (core != null) {
+			// Return EMPTY after one atomic pull so doClick's while-loop never chains into refreshed slots or hangs.
+			return ItemStack.EMPTY;
+		} else {
+			if (core == null) {
+				return ItemStack.EMPTY;
+			}
 			if (core.depositStack(stack)) {
 				slot.setByPlayer(ItemStack.EMPTY);
 			} else {
 				slot.setChanged();
 			}
 			refreshView();
+			return ItemStack.EMPTY;
 		}
-		return original;
 	}
 }

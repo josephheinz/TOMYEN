@@ -1,0 +1,46 @@
+{
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:m4"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.arsenal.root.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.arsenal.root.description"
+                                    },
+                    "frame":  "task",
+                    "show_toast":  false,
+                    "announce_to_chat":  false,
+                    "hidden":  false,
+                    "background":  "minecraft:gui/advancements/backgrounds/nether"
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:scrap_bench"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_1":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:weapon_station"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0",
+                             "has_1"
+                         ]
+                     ]
+}

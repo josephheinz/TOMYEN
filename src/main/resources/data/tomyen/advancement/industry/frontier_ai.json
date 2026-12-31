@@ -1,0 +1,46 @@
+{
+    "parent":  "tomyen:industry/ai_applications",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:frontier_core"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.industry.frontier_ai.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.industry.frontier_ai.description"
+                                    },
+                    "frame":  "challenge",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:frontier_core"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_1":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:world_controller"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0",
+                             "has_1"
+                         ]
+                     ]
+}

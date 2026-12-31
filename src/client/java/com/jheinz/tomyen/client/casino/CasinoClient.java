@@ -61,11 +61,11 @@ public final class CasinoClient {
 				lines.add(Component.literal("• Shift+R-Click: Deposit/place full stack")
 						.withStyle(ChatFormatting.GRAY));
 			} else if (item == Casinos.CHIP_CAGE.asItem()) {
-				lines.add(Component.literal("• 1:1 Emerald <-> Casino Chips ($1–$5,000)")
+				lines.add(Component.literal("• 1:1 Emerald / Debit Card <-> Casino Chips ($1–$5,000)")
 						.withStyle(ChatFormatting.GOLD));
-				lines.add(Component.literal("• R-Click: Open 15-slot Exchange Window")
+				lines.add(Component.literal("• R-Click: Open 15-slot Exchange + Debit Card Window")
 						.withStyle(ChatFormatting.GREEN));
-				lines.add(Component.literal("• Shift+R-Click: Instant stack swap")
+				lines.add(Component.literal("• Shift+R-Click: Quick swap (offhand Card = bank deposit)")
 						.withStyle(ChatFormatting.AQUA));
 			} else if (item == Casinos.ROULETTE_TABLE.asItem()) {
 				lines.add(Component.literal("• 3x2 Diegetic Roulette (No GUI)")

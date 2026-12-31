@@ -1,0 +1,35 @@
+{
+    "parent":  "tomyen:industry/silicon_chip",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:neuralink"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.industry.neuralink.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.industry.neuralink.description"
+                                    },
+                    "frame":  "task",
+                    "show_toast":  true,
+                    "announce_to_chat":  false,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:neuralink"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0"
+                         ]
+                     ]
+}

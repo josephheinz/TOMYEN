@@ -1,0 +1,35 @@
+{
+    "parent":  "tomyen:exploration/exotic_metals",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:voidsteel_ingot"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.exploration.voidsteel.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.exploration.voidsteel.description"
+                                    },
+                    "frame":  "challenge",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:voidsteel_ingot"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0"
+                         ]
+                     ]
+}

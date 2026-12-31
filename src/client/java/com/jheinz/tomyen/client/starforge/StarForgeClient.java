@@ -50,7 +50,8 @@ public final class StarForgeClient {
 			int at = Math.min(1, lines.size());
 			lines.add(at++, Component.translatable("block.tomyen.star_forge.desc").withStyle(ChatFormatting.GRAY));
 			lines.add(at++, Component.translatable("block.tomyen.star_forge.rule").withStyle(ChatFormatting.DARK_AQUA));
-			if (Minecraft.getInstance().hasShiftDown()) {
+			net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+			if (mc.isSameThread() && mc.hasShiftDown()) {
 				lines.addAll(at, guide());
 			} else {
 				lines.add(at, Component.translatable("block.tomyen.star_forge.shift").withStyle(ChatFormatting.DARK_GRAY));

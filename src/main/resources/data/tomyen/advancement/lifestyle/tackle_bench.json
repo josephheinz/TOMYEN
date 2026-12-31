@@ -1,0 +1,35 @@
+{
+    "parent":  "tomyen:lifestyle/root",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:tackle_bench"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.lifestyle.tackle_bench.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.lifestyle.tackle_bench.description"
+                                    },
+                    "frame":  "task",
+                    "show_toast":  true,
+                    "announce_to_chat":  false,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:tackle_bench"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0"
+                         ]
+                     ]
+}

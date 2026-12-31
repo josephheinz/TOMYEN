@@ -104,7 +104,6 @@ public final class GunHands {
 		} else if (gun == Miniguns.MINIGUN) {
 			// Held at the hip: the shooting hand on the right spade grip, the off hand up on the carry handle (tools/gen_minigun.py).
 			return rifle(0.0155f, 0.1065f, 0.106f, -0.0484f, 0.344f, -0.1835f);
-		} else if (gun == ModItems.GLOCK || gun == ModItems.M1911 || gun == ModItems.REVOLVER_357) {
 		} else if (gun == EnergyWeapons.LASER_RIFLE) {
 			// The shooting hand on the pistol grip, the off hand under the emitter shroud (tools/gen_energy_weapons.py).
 			return rifle(-0.022f, 0.119f, 0.156f, 0.050f, 0.188f, -0.355f);

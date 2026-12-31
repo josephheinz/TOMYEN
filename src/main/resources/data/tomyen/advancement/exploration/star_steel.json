@@ -1,0 +1,35 @@
+{
+    "parent":  "tomyen:exploration/meteorite",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:star_steel_ingot"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.exploration.star_steel.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.exploration.star_steel.description"
+                                    },
+                    "frame":  "goal",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:star_steel_ingot"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0"
+                         ]
+                     ]
+}

@@ -1,0 +1,35 @@
+{
+    "parent":  "tomyen:arsenal/heavy_gun",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:minigun"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.arsenal.minigun.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.arsenal.minigun.description"
+                                    },
+                    "frame":  "goal",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:minigun"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0"
+                         ]
+                     ]
+}

@@ -73,14 +73,16 @@ public class BigBanana extends PathfinderMob {
 				.add(Attributes.FOLLOW_RANGE, 24.0);
 	}
 
-	/** On grass, dirt or moss in the light, and (for natural spawns) only by day. */
+	/** On grass, dirt, sand or animal-spawnable ground in the light (works cleanly during chunk generation like vanilla animals). */
 	public static boolean checkSpawnRules(EntityType<BigBanana> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos,
 			RandomSource random) {
 		if (EntitySpawnReason.isSpawner(reason)) {
 			return true;
 		}
-		return level.getBlockState(pos.below()).is(BlockTags.DIRT) && level.getRawBrightness(pos, 0) > 8
-				&& level.getLevel().isBrightOutside();
+		var below = level.getBlockState(pos.below());
+		boolean validGround = below.is(BlockTags.ANIMALS_SPAWNABLE_ON) || below.is(BlockTags.DIRT) || below.is(BlockTags.SAND);
+		boolean bright = EntitySpawnReason.ignoresLightRequirements(reason) || level.getRawBrightness(pos, 0) > 8;
+		return validGround && bright;
 	}
 
 	@Override

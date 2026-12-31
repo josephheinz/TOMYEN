@@ -46,9 +46,9 @@ import com.jheinz.tomyen.fishing.RodPartItem;
  * {@link #ANTLER_HOOK}s for a fishing rod.
  */
 public final class Mooses {
-	private static final int TAIGA_WEIGHT = 7;
-	private static final int SWAMP_WEIGHT = 5;
-	private static final int SNOWY_PLAINS_WEIGHT = 3;
+	private static final int TAIGA_WEIGHT = 14;
+	private static final int WOODLAND_WEIGHT = 11;
+	private static final int SNOWY_PLAINS_WEIGHT = 8;
 
 	/** Calms a wild moose, breeds a calm one, grows a calf: fruit, berries and leaves. */
 	public static final TagKey<Item> FOOD = TagKey.create(Registries.ITEM, MyMod.id("moose_food"));
@@ -108,10 +108,14 @@ public final class Mooses {
 	public static void initialize() {
 		FabricDefaultAttributeRegistry.register(MOOSE, Moose.createAttributes());
 		SpawnPlacements.register(MOOSE, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Moose::checkMooseSpawnRules);
-		BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Biomes.TAIGA, Biomes.SNOWY_TAIGA, Biomes.OLD_GROWTH_PINE_TAIGA,
-				Biomes.OLD_GROWTH_SPRUCE_TAIGA), MobCategory.CREATURE, MOOSE, TAIGA_WEIGHT, 1, 3);
-		BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Biomes.SWAMP), MobCategory.CREATURE, MOOSE, SWAMP_WEIGHT, 1, 3);
-		// Out on the snowy plains only near trees (see Moose.checkMooseSpawnRules).
+		BiomeModifications.addSpawn(BiomeSelectors.includeByKey(
+				Biomes.TAIGA, Biomes.SNOWY_TAIGA, Biomes.OLD_GROWTH_PINE_TAIGA, Biomes.OLD_GROWTH_SPRUCE_TAIGA, Biomes.GROVE),
+				MobCategory.CREATURE, MOOSE, TAIGA_WEIGHT, 1, 3);
+		BiomeModifications.addSpawn(BiomeSelectors.includeByKey(
+				Biomes.FOREST, Biomes.FLOWER_FOREST, Biomes.BIRCH_FOREST, Biomes.OLD_GROWTH_BIRCH_FOREST,
+				Biomes.DARK_FOREST, Biomes.MEADOW, Biomes.WINDSWEPT_FOREST, Biomes.PLAINS,
+				Biomes.SWAMP, Biomes.MANGROVE_SWAMP, Biomes.RIVER),
+				MobCategory.CREATURE, MOOSE, WOODLAND_WEIGHT, 1, 3);
 		BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Biomes.SNOWY_PLAINS), MobCategory.CREATURE, MOOSE, SNOWY_PLAINS_WEIGHT, 1, 2);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS)
 				.register(output -> output.insertAfter(Items.MAGMA_CUBE_SPAWN_EGG, MOOSE_SPAWN_EGG));

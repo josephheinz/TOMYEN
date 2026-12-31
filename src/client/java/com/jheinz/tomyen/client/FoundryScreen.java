@@ -2,6 +2,9 @@ package com.jheinz.tomyen.client;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -30,6 +33,7 @@ public class FoundryScreen extends AbstractContainerScreen<FoundryMenu> {
 	private static final int TANK_Y1 = 70;
 	private static final int THERMOMETER_X0 = 152;
 	private static final int THERMOMETER_X1 = 158;
+	private final WorkbenchRecipeBook recipeBook = WorkbenchRecipeBook.forFoundry(114, 56);
 
 	public FoundryScreen(FoundryMenu menu, Inventory inventory, Component title) {
 		super(menu, inventory, title);
@@ -39,6 +43,7 @@ public class FoundryScreen extends AbstractContainerScreen<FoundryMenu> {
 	protected void init() {
 		super.init();
 		titleLabelX = (imageWidth - font.width(title)) / 2;
+		leftPos = recipeBook.updateScreenLeftPos(width, imageWidth);
 	}
 
 	@Override
@@ -68,6 +73,7 @@ public class FoundryScreen extends AbstractContainerScreen<FoundryMenu> {
 		if (arrow > 0) {
 			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ARROW, 24, 16, 0, 0, leftPos + ARROW_X, topPos + ARROW_Y, arrow, 16);
 		}
+		recipeBook.render(graphics, font, minecraft.player, menu, leftPos, topPos, mouseX, mouseY);
 	}
 
 	/** A glass tube, its column rising from dull red to white-hot, with a notch at the recipe's temperature. */
@@ -98,6 +104,9 @@ public class FoundryScreen extends AbstractContainerScreen<FoundryMenu> {
 
 	@Override
 	protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		if (recipeBook.renderTooltip(graphics, font, minecraft.player, menu, leftPos, topPos, mouseX, mouseY)) {
+			return;
+		}
 		super.extractTooltip(graphics, mouseX, mouseY);
 		if (isHovering(THERMOMETER_X0 - 3, TANK_Y0, THERMOMETER_X1 - THERMOMETER_X0 + 6, TANK_Y1 - TANK_Y0, mouseX, mouseY)) {
 			int required = menu.requiredTemperature();
@@ -115,5 +124,43 @@ public class FoundryScreen extends AbstractContainerScreen<FoundryMenu> {
 							Mth.ceil(heat * FoundryBlockEntity.HEAT_PER_BUCKET / 200.0f));
 			graphics.setTooltipForNextFrame(font, text, mouseX, mouseY);
 		}
+	}
+
+	@Override
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		if (recipeBook.mouseClicked(event, minecraft.player, menu, leftPos, topPos,
+				() -> leftPos = recipeBook.updateScreenLeftPos(width, imageWidth))) {
+			return true;
+		}
+		return super.mouseClicked(event, doubleClick);
+	}
+
+	@Override
+	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+		if (recipeBook.mouseScrolled(x, y, scrollY, minecraft.player, menu, leftPos, topPos)) {
+			return true;
+		}
+		return super.mouseScrolled(x, y, scrollX, scrollY);
+	}
+
+	@Override
+	public boolean keyPressed(KeyEvent event) {
+		if (recipeBook.keyPressed(event)) {
+			return true;
+		}
+		return super.keyPressed(event);
+	}
+
+	@Override
+	public boolean charTyped(CharacterEvent event) {
+		if (recipeBook.charTyped(event)) {
+			return true;
+		}
+		return super.charTyped(event);
+	}
+
+	@Override
+	protected boolean hasClickedOutside(double mx, double my, int xo, int yo) {
+		return super.hasClickedOutside(mx, my, xo, yo) && !recipeBook.isInsidePanel(mx, my, leftPos, topPos);
 	}
 }

@@ -11,11 +11,12 @@ import com.jheinz.tomyen.casino.DiegeticTableBlockEntity;
 
 /**
  * Vegas Mahogany & Emerald Cashier Cage Exchange GUI:
- * 15 deposit slots for Emeralds / Emerald Blocks / Chips + x1/x10/MAX denomination picker ($1–$5,000) + 1:1 Cash Out!
+ * 15 deposit slots for Emeralds / Emerald Blocks / Chips + optional Debit Card slot (auto-detects inventory cards too!)
+ * + x1/x10/MAX denomination picker ($1–$5,000) + Cash Out Emeralds & Deposit to Debit Card 1:1!
  */
 public class ChipCageScreen extends AbstractContainerScreen<ChipCageMenu> {
-	private static final int WIDTH = 242;
-	private static final int HEIGHT = 208;
+	private static final int WIDTH = 258;
+	private static final int HEIGHT = 212;
 
 	private static final String[] DENOM_LABELS = {"$1", "$5", "$25", "$100", "$500", "$1,000", "$5,000"};
 	private static final int[] DENOM_SWATCH = {
@@ -28,6 +29,7 @@ public class ChipCageScreen extends AbstractContainerScreen<ChipCageMenu> {
 	private Button modeMaxBtn;
 	private final Button[] denomBtns = new Button[DiegeticTableBlockEntity.DENOM_COUNT];
 	private Button cashOutBtn;
+	private Button depositCardBtn;
 
 	public ChipCageScreen(ChipCageMenu menu, Inventory inventory, Component title) {
 		super(menu, inventory, title, WIDTH, HEIGHT);
@@ -36,7 +38,7 @@ public class ChipCageScreen extends AbstractContainerScreen<ChipCageMenu> {
 	@Override
 	protected void init() {
 		super.init();
-		int rx = leftPos + 110;
+		int rx = leftPos + 126;
 		int ry = topPos + 24;
 
 		// Multiplier selector: x1 / x10 / MAX
@@ -59,7 +61,6 @@ public class ChipCageScreen extends AbstractContainerScreen<ChipCageMenu> {
 				by = gy + (i / 2) * 18;
 				bw = 58;
 			} else {
-				// Full-width $5,000 High-Roller button
 				bx = rx;
 				by = gy + 3 * 18;
 				bw = 120;
@@ -68,10 +69,13 @@ public class ChipCageScreen extends AbstractContainerScreen<ChipCageMenu> {
 					.bounds(bx, by, bw, 16).build());
 		}
 
-		// Cash out deposit tray -> Emeralds 1:1
-		cashOutBtn = addRenderableWidget(Button.builder(Component.literal("Cash Out Emeralds"),
+		// Cash out to Emeralds OR Deposit straight to Debit Card (next to the Card slot at x=12, y=92)
+		cashOutBtn = addRenderableWidget(Button.builder(Component.literal("Emeralds"),
 						b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, ChipCageMenu.BTN_CASH_OUT))
-				.bounds(leftPos + 11, topPos + 92, 92, 18).build());
+				.bounds(leftPos + 32, topPos + 92, 46, 16).build());
+		depositCardBtn = addRenderableWidget(Button.builder(Component.literal("To Card"),
+						b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, ChipCageMenu.BTN_DEPOSIT_CARD))
+				.bounds(leftPos + 80, topPos + 92, 40, 16).build());
 
 		refreshButtons();
 	}
@@ -97,17 +101,23 @@ public class ChipCageScreen extends AbstractContainerScreen<ChipCageMenu> {
 	}
 
 	private void refreshButtons() {
-		int credit = menu.creditValue();
+		int tray = menu.creditValue();
+		int total = menu.totalBuyingPower();
+		boolean cardReady = menu.cardStatus() == ChipCageMenu.CARD_ACTIVE;
+
 		if (mode1Btn != null) mode1Btn.active = mode != 0;
 		if (mode10Btn != null) mode10Btn.active = mode != 1;
 		if (modeMaxBtn != null) modeMaxBtn.active = mode != 2;
 		for (int i = 0; i < DiegeticTableBlockEntity.DENOM_COUNT; i++) {
 			if (denomBtns[i] != null) {
-				denomBtns[i].active = credit >= DiegeticTableBlockEntity.DENOM_VALUES[i];
+				denomBtns[i].active = total >= DiegeticTableBlockEntity.DENOM_VALUES[i];
 			}
 		}
 		if (cashOutBtn != null) {
-			cashOutBtn.active = credit > 0;
+			cashOutBtn.active = tray > 0;
+		}
+		if (depositCardBtn != null) {
+			depositCardBtn.active = tray > 0 && cardReady;
 		}
 	}
 
@@ -123,11 +133,26 @@ public class ChipCageScreen extends AbstractContainerScreen<ChipCageMenu> {
 		graphics.fill(x + 1, y + 1, x + imageWidth - 1, y + 18, 0xFF10482A);
 		graphics.fill(x + 1, y + 18, x + imageWidth - 1, y + 19, 0xFFD9AE48);
 
-		// Title + live Credit display
+		// Title + live Tray & Debit Card balance readout
 		graphics.text(font, title, x + 8, y + 5, 0xFFFFD84D, true);
-		String creditTxt = "CREDIT: $" + String.format("%,d", menu.creditValue());
-		int cw = font.width(creditTxt);
-		graphics.text(font, Component.literal(creditTxt), x + imageWidth - cw - 8, y + 5, 0xFF4CFF88, true);
+		int status = menu.cardStatus();
+		String balTxt;
+		int balColor;
+		if (status == ChipCageMenu.CARD_ACTIVE) {
+			balTxt = "TRAY $" + String.format("%,d", menu.creditValue()) + " | CARD $" + String.format("%,d", menu.cardBalance());
+			balColor = 0xFF5CF2FF;
+		} else if (status == ChipCageMenu.CARD_UNLINKED) {
+			balTxt = "TRAY $" + String.format("%,d", menu.creditValue()) + " | Link @ ATM";
+			balColor = 0xFFFFD24A;
+		} else if (status == ChipCageMenu.CARD_OFFLINE) {
+			balTxt = "TRAY $" + String.format("%,d", menu.creditValue()) + " | Card Offline";
+			balColor = 0xFFFF7878;
+		} else {
+			balTxt = "CREDIT: $" + String.format("%,d", menu.creditValue());
+			balColor = 0xFF4CFF88;
+		}
+		int bw = font.width(balTxt);
+		graphics.text(font, Component.literal(balTxt), x + imageWidth - bw - 8, y + 5, balColor, true);
 
 		// Left panel label
 		graphics.text(font, Component.literal("Deposit (15 Slots)"), x + 12, y + 22, 0xFFE8D8B0, false);
@@ -139,12 +164,25 @@ public class ChipCageScreen extends AbstractContainerScreen<ChipCageMenu> {
 			}
 		}
 
+		// Debit Card slot (gold-trimmed)
+		drawSlotBox(graphics, x + ChipCageMenu.CARD_X, y + ChipCageMenu.CARD_Y, 0xFFD9AE48);
+		if (menu.getSlot(ChipCageMenu.CARD_SLOT).getItem().isEmpty()) {
+			int cx = x + ChipCageMenu.CARD_X;
+			int cy = y + ChipCageMenu.CARD_Y;
+			// Subtle card glyph hint inside empty card slot
+			graphics.fill(cx + 2, cy + 4, cx + 14, cy + 12, 0xFF2A241E);
+			graphics.fill(cx + 2, cy + 6, cx + 14, cy + 8, 0xFF4D4235);
+			graphics.fill(cx + 4, cy + 9, cx + 7, cy + 11, 0xFF8C7338);
+		}
+		graphics.text(font, Component.literal("Card"), x + 10, y + 111, 0xFFCDB88A, false);
+		graphics.text(font, Component.literal("Cash Out / Deposit"), x + 33, y + 111, 0xFF9EA8A0, false);
+
 		// Right panel subtle backdrop behind denomination picker
-		graphics.fill(x + 106, y + 21, x + imageWidth - 7, y + 114, 0xFF180E0A);
-		graphics.outline(x + 106, y + 21, imageWidth - 113, 93, 0xFF6B4A24);
+		graphics.fill(x + 122, y + 21, x + imageWidth - 7, y + 116, 0xFF180E0A);
+		graphics.outline(x + 122, y + 21, imageWidth - 129, 95, 0xFF6B4A24);
 
 		// Divider & Player inventory slots
-		graphics.fill(x + 8, y + 118, x + imageWidth - 8, y + 119, 0xFF5A3622);
+		graphics.fill(x + 8, y + 122, x + imageWidth - 8, y + 123, 0xFF5A3622);
 		for (int row = 0; row < 3; row++) {
 			for (int col = 0; col < 9; col++) {
 				drawSlotBox(graphics, x + ChipCageMenu.INV_X + col * 18, y + ChipCageMenu.INV_Y + row * 18, 0xFF5A3E2A);

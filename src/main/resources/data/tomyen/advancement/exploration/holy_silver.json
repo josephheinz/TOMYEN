@@ -1,0 +1,46 @@
+{
+    "parent":  "tomyen:exploration/silver_hunter",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:holy_silver_ingot"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.exploration.holy_silver.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.exploration.holy_silver.description"
+                                    },
+                    "frame":  "goal",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:holy_silver_ingot"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_1":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:holy_silver_crucifix"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0",
+                             "has_1"
+                         ]
+                     ]
+}

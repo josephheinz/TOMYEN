@@ -1,0 +1,46 @@
+{
+    "parent":  "tomyen:industry/silicon_chip",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:centrifuge"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.industry.centrifuge.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.industry.centrifuge.description"
+                                    },
+                    "frame":  "task",
+                    "show_toast":  true,
+                    "announce_to_chat":  false,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:centrifuge"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_1":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:enriched_uranium"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0",
+                             "has_1"
+                         ]
+                     ]
+}

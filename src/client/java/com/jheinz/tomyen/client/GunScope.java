@@ -29,7 +29,7 @@ public final class GunScope {
 	 */
 	public static float zoom(Player player) {
 		Minecraft minecraft = Minecraft.getInstance();
-		if (player != minecraft.player || !minecraft.options.getCameraType().isFirstPerson() || !player.isShiftKeyDown()
+		if (player != minecraft.player || !minecraft.options.getCameraType().isFirstPerson() || !GunControls.isScoping()
 				|| !(player.getMainHandItem().getItem() instanceof GunItem gun)) {
 			return 0.0f;
 		}

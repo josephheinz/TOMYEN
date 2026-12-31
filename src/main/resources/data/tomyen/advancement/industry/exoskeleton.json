@@ -1,0 +1,35 @@
+{
+    "parent":  "tomyen:industry/silicon_chip",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:exoskeleton"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.industry.exoskeleton.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.industry.exoskeleton.description"
+                                    },
+                    "frame":  "task",
+                    "show_toast":  true,
+                    "announce_to_chat":  false,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:exoskeleton"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0"
+                         ]
+                     ]
+}

@@ -4,7 +4,7 @@
   "key": {
     "I": "tomyen:aluminium_ingot",
     "C": "tomyen:cpu_node",
-    "G": "tomyen:gpu_blade"
+    "G": "tomyen:gpu_256kb"
   },
   "pattern": [
     "I I",

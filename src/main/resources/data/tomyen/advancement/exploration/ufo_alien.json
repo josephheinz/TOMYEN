@@ -1,0 +1,46 @@
+{
+    "parent":  "tomyen:exploration/root",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:alien_reactor"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.exploration.ufo_alien.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.exploration.ufo_alien.description"
+                                    },
+                    "frame":  "goal",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:alien_alloy"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_1":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:alien_reactor"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0",
+                             "has_1"
+                         ]
+                     ]
+}

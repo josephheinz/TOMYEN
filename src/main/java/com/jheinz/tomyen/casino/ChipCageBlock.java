@@ -88,6 +88,38 @@ public class ChipCageBlock extends Block {
 			return InteractionResult.SUCCESS;
 		}
 		if (stack.getItem() instanceof CasinoChipItem chip) {
+			// If holding a linked Debit Card in offhand, Shift+R-Click deposits chips straight into the Debit Card vault!
+			ItemStack off = sp.getOffhandItem();
+			if (off.getItem() instanceof com.jheinz.tomyen.bank.DebitCardItem) {
+				com.jheinz.tomyen.bank.CardHolder holder = com.jheinz.tomyen.bank.DebitCardItem.holder(off);
+				if (holder == null) {
+					sp.sendOverlayMessage(Component.translatable("message.tomyen.bank.debit_unlinked").withStyle(ChatFormatting.YELLOW));
+					return InteractionResult.SUCCESS;
+				}
+				com.jheinz.tomyen.bank.VaultContainer vault = com.jheinz.tomyen.bank.Vaults.find(holder.id());
+				if (vault == null) {
+					sp.sendOverlayMessage(Component.translatable("message.tomyen.bank.debit_offline", holder.name()).withStyle(ChatFormatting.RED));
+					return InteractionResult.SUCCESS;
+				}
+				int totalHeldValue = stack.getCount() * chip.value();
+				int maxFit = com.jheinz.tomyen.bank.Vaults.maxDepositCapacity(vault, totalHeldValue);
+				int chipsToDep = Math.min(stack.getCount(), maxFit / chip.value());
+				if (chipsToDep <= 0) {
+					sp.sendOverlayMessage(Component.literal("Bank vault full! Free space at an ATM to deposit $" + chip.value() + " chips.")
+							.withStyle(ChatFormatting.RED));
+					return InteractionResult.SUCCESS;
+				}
+				int deposited = chipsToDep * chip.value();
+				stack.shrink(chipsToDep);
+				com.jheinz.tomyen.bank.Vaults.deposit(vault, deposited);
+				sl.playSound(null, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.8f, 1.35f);
+				sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5,
+						8, 0.25, 0.15, 0.25, 0.02);
+				int newBal = com.jheinz.tomyen.bank.Vaults.emeralds(vault);
+				sp.sendOverlayMessage(Component.literal("Deposited " + chipsToDep + "x $" + chip.value() + " -> Debit Card! (Vault: $" + newBal + ")")
+						.withStyle(ChatFormatting.GREEN));
+				return InteractionResult.SUCCESS;
+			}
 			int totalHeldValue = stack.getCount() * chip.value();
 			int maxFit = CasinoChipItem.maxEmeraldCashout(sp, totalHeldValue);
 			int chipsToCash = Math.min(stack.getCount(), maxFit / chip.value());

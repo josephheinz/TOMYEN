@@ -70,6 +70,26 @@
     "tomyen:grave_stone_brick_slab",
     "tomyen:grave_stone_brick_wall",
     "tomyen:old_headstone",
-    "tomyen:soul_brazier"
+    "tomyen:soul_brazier",
+    "tomyen:bone_pile",
+    "tomyen:garden_gnome",
+    "tomyen:server_rack",
+    "tomyen:liquid_chiller",
+    "tomyen:cryo_tower",
+    "tomyen:quantum_cryo_core",
+    "tomyen:cluster_uplink",
+    "tomyen:cluster_terminal",
+    "tomyen:overclock_switch",
+    "tomyen:fiber_cable",
+    "tomyen:slop_mill",
+    "tomyen:ai_kiosk",
+    "tomyen:vc_terminal",
+    "tomyen:brainrot_tower",
+    "tomyen:ai_synthesizer",
+    "tomyen:storage_core",
+    "tomyen:ai_turret",
+    "tomyen:auto_fabricator",
+    "tomyen:enchant_synthesizer",
+    "tomyen:world_controller"
   ]
 }

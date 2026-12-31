@@ -41,9 +41,10 @@ public final class GunSpread {
 
 	/** Cone radius in degrees for a shot with the given bloom. */
 	private static float spread(GunStats stats, Player player, float bloom) {
-		boolean sneaking = player.isShiftKeyDown();
-		float total = (stats.scoped() && sneaking ? 0.0f : stats.spreadDegrees()) + bloom;
-		if (sneaking) {
+		boolean aiming = GunAimState.isAiming(player);
+		boolean steady = aiming || player.isShiftKeyDown();
+		float total = (stats.scoped() && aiming ? 0.0f : stats.spreadDegrees()) + bloom;
+		if (steady) {
 			total *= SNEAK_FACTOR;
 		}
 		if (!player.onGround()) {

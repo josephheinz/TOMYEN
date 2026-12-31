@@ -1,0 +1,35 @@
+{
+    "parent":  "tomyen:exploration/star_steel",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:star_forge"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.exploration.star_forge.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.exploration.star_forge.description"
+                                    },
+                    "frame":  "goal",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:star_forge"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0"
+                         ]
+                     ]
+}

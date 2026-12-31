@@ -51,8 +51,8 @@ import com.jheinz.tomyen.MyMod;
  * vanilla's, pitched (see sounds.json).
  */
 public final class Bananas {
-	/** Rare: jungles' parrots are 40 and ocelots 2. */
-	private static final int SPAWN_WEIGHT = 3;
+	private static final int SPAWN_WEIGHT = 14;
+	private static final int WANDER_WEIGHT = 6;
 	/** The chance a jungle leaves block drops a banana, by Fortune level (an oak's apple is 0.005 without it). */
 	private static final float[] LEAF_BANANA_CHANCES = {0.01f, 0.0111f, 0.0125f, 0.0167f, 0.05f};
 
@@ -126,8 +126,10 @@ public final class Bananas {
 		FabricDefaultAttributeRegistry.register(BIG_BANANA, BigBanana.createAttributes());
 		SpawnPlacements.register(BIG_BANANA, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
 				BigBanana::checkSpawnRules);
-		BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Biomes.JUNGLE, Biomes.BAMBOO_JUNGLE), MobCategory.CREATURE, BIG_BANANA,
-				SPAWN_WEIGHT, 1, 2);
+		BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Biomes.JUNGLE, Biomes.SPARSE_JUNGLE, Biomes.BAMBOO_JUNGLE),
+				MobCategory.CREATURE, BIG_BANANA, SPAWN_WEIGHT, 1, 2);
+		BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Biomes.SAVANNA, Biomes.SAVANNA_PLATEAU, Biomes.FLOWER_FOREST, Biomes.BEACH),
+				MobCategory.CREATURE, BIG_BANANA, WANDER_WEIGHT, 1, 2);
 		DispenserBlock.registerProjectileBehavior(BANANA_PEEL);
 		// Jungle leaves now and then let a banana fall, as oak leaves do apples (Fortune helps).
 		LootTableEvents.MODIFY.register((key, table, source, registries) -> {

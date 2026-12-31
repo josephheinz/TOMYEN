@@ -1,0 +1,35 @@
+{
+    "parent":  "tomyen:industry/neuralink",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:neuralink_mk2"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.industry.neuralink_mk2.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.industry.neuralink_mk2.description"
+                                    },
+                    "frame":  "goal",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:neuralink_mk2"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0"
+                         ]
+                     ]
+}

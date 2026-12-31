@@ -50,96 +50,239 @@ TP_DROP = 43.0
 # ============================================================================================================ atlas
 # One smooth ramp per material (lighter at the top), no speckle; pictures only where a pattern is the point.
 
-K = Kit("minigun", "item/minigun", seed=134)
+# Crisp 256x256 Mojang Jappa painterly atlas (16 texels per UV unit; zero random static noise).
+K = Kit("minigun", "item/minigun", seed=134, size=256)
+
+BLUED_RAMP = (0x7D889E, 0x5E687D, 0x454E61, 0x313847)        # cool gunmetal blue-slate receiver/housing
+BLUED_DARK_RAMP = (0x50586B, 0x3C4354, 0x2A303E, 0x1D222E)   # deep blued shadow steel
+STEEL_RAMP = (0xC6CFDE, 0x9CA6B8, 0x768092, 0x545C6E)        # heavy brushed rotary barrels & frame
+PARK_RAMP = (0x6A6E75, 0x505359, 0x3B3E44, 0x2A2D33)         # dark parkerized mounts & chute rails
+OLIVE_RAMP = (0x8CA158, 0x6F8142, 0x556431, 0x3E4923)        # matte olive-drab ammo box
+OLIVE_DARK_RAMP = (0x66763C, 0x505E2E, 0x3D4822, 0x2C3518)   # darker olive lid & saddle plate
+YELLOW_RAMP = (0xFFE066, 0xF5B820, 0xD68F12, 0xA6670C)       # industrial power-armor amber-gold
+BRASS_RAMP = (0xF7DF84, 0xDBAF40, 0xB58222, 0x885C16)        # burnished brass fittings & cases
+COPPER_COIL_RAMP = (0xFFD098, 0xE8823A, 0xBE5622, 0x7E3214)  # gleaming copper electric motor windings
+RUBBER_RAMP = (0x454A57, 0x303440, 0x20232C, 0x14161D)       # matte dark molded rubber
+
+
+def rampN(stops, t):
+    t = max(0.0, min(1.0, t)) * (len(stops) - 1)
+    i = min(len(stops) - 2, int(t))
+    return mix(stops[i], stops[i + 1], t - i)
 
 
 def flat(colour):
     return lambda x, y, w, h: K.rgb(colour)
 
 
-def ramp(top, bottom):
-    return lambda x, y, w, h: K.rgb(mix(top, bottom, y / max(1, h - 1)))
+def ramp(stops, horiz=True, bevel=0.10, freq=2):
+    def f(x, y, w, h):
+        across = (y / max(1, h - 1)) if horiz else (x / max(1, w - 1))
+        along = (x / max(1, w - 1)) if horiz else (y / max(1, h - 1))
+        wave = 0.05 * math.sin(across * math.tau * freq + 0.35 * math.sin(along * math.tau))
+        wave += 0.025 * math.sin(across * math.tau * (freq * 2 + 1))
+        t = max(0.0, min(1.0, 0.14 + 0.72 * across + wave))
+        if bevel > 0.0:
+            if y < 2:
+                t = max(0.0, t - bevel)
+            elif y >= h - 2:
+                t = min(1.0, t + bevel)
+        return K.rgb(rampN(stops, t))
+    return f
 
 
-def heat(along_u):
-    """A barrel's glowing front: white-hot at the muzzle end through orange to a dull red."""
+def heat(along_u, reverse=False):
+    """A barrel's glowing front: white-hot at the muzzle end through blazing orange to cherry red and dark steel."""
+    stops = (0xFFF4B8, 0xFFCE52, 0xFF7B20, 0xC63A1E, 0x6A221C)
     def f(x, y, w, h):
         t = (x / max(1, w - 1)) if along_u else (y / max(1, h - 1))
-        col = mix(0xFFE08A, 0xFF7A26, min(1.0, t * 1.6)) if t < 0.62 else mix(0xFF7A26, 0x9A2E1C, (t - 0.62) / 0.38)
+        if reverse:
+            t = 1.0 - t
+        across = (y / max(1, h - 1)) if along_u else (x / max(1, w - 1))
+        edge_cool = 0.10 * abs(across - 0.5) * 2.0
+        return K.rgb(rampN(stops, min(1.0, t + edge_cool)))
+    return f
+
+
+def heat_blued_tip(along_u, reverse=False):
+    """Cool rotary barrel muzzle tip with subtle iridescent heat-blued tempering (muzzle at 0 -> brushed steel at 1)."""
+    stops = (0x2D3A64, 0x4E4A7A, 0x8C6B6E, 0x9EA6B6, 0xB8C1D0)
+    def f(x, y, w, h):
+        t = (x / max(1, w - 1)) if along_u else (y / max(1, h - 1))
+        if reverse:
+            t = 1.0 - t
+        across = (y / max(1, h - 1)) if along_u else (x / max(1, w - 1))
+        cyl = 0.12 * (across - 0.35)
+        col = rampN(stops, t)
+        if cyl < 0:
+            col = mix(col, 0xFFFFFF, min(0.28, -cyl * 1.4))
+        else:
+            col = mix(col, 0x121622, min(0.32, cyl * 1.4))
         return K.rgb(col)
     return f
 
 
-BRASS = (0xC2952F, 0xE6BE52, 0xA8791F)      # a round lit from above: side, middle, shadow side
-COPPER = (0xB0603A, 0xD87A52, 0x9C4529)
-LINK = 0x34343A
-CHUTE_FLOOR = 0x17171B
+def copper_coil(x, y, w, h):
+    """Copper-wound electric drive motor stator coils with crisp wire wraps & soft cylindrical gleam."""
+    strand = x % 4
+    across = y / max(1, h - 1)
+    # Cylindrical sheen across Y
+    cyl = abs(across - 0.36) * 1.7
+    if strand == 0:
+        t = 0.85
+    elif strand == 1:
+        t = 0.18 + 0.45 * cyl
+    elif strand == 2:
+        t = 0.38 + 0.40 * cyl
+    else:
+        t = 0.68 + 0.25 * cyl
+    # Crisp dark separator seam near ends
+    if x < 2 or x >= w - 2:
+        return K.rgb(rampN(BRASS_RAMP, 0.25 + 0.55 * cyl))
+    return K.rgb(rampN(COPPER_COIL_RAMP, t))
+
+
+LINK_RAMP = (0x626A7A, 0x424856, 0x292E38)
+CHUTE_FLOOR = 0x141720
 
 
 def belt(x, y, w, h):
-    """Three linked rounds side by side, bullets toward v = 0 (the muzzle): copper tip, brass case, darker rim, with
-    the steel links between them."""
-    col = x % 4
-    if col == 0:
-        return K.rgb(LINK if y >= 3 else CHUTE_FLOOR)
-    c = col - 1
-    if y == 0:
-        return K.rgb(COPPER[1] if c == 1 else CHUTE_FLOOR)
-    if y <= 2:
-        return K.rgb(COPPER[c])
-    if y == 3:
-        return K.rgb(mix(BRASS[c], 0x000000, 0.22))
-    if y == h - 1:
-        return K.rgb(mix(BRASS[c], 0x000000, 0.35))
-    return K.rgb(BRASS[c])
+    """Three crisp linked 7.62 rounds side by side, bullets toward v = 0 (muzzle): copper ogive tip, brass case,
+    neck crimp shadow, rim groove, and dark steel disintegrating links."""
+    lane = w // 3
+    lx = x % lane
+    u = lx / max(1, lane - 1)
+    v = y / max(1, h - 1)
+    # Steel disintegrating belt link bands between cartridges
+    if lx < 3:
+        if 0.22 <= v <= 0.84:
+            return K.rgb(rampN(LINK_RAMP, 0.2 if lx == 1 else 0.7))
+        return K.rgb(CHUTE_FLOOR)
+    # Cartridge profile (narrower at bullet tip)
+    cx = (lx - 3) / max(1, lane - 4) - 0.5
+    if v < 0.26:
+        half_w = 0.10 + 0.36 * (v / 0.26) ** 0.75
+        if abs(cx) > half_w:
+            return K.rgb(CHUTE_FLOOR)
+        cyl = abs(cx / max(0.05, half_w) + 0.22)
+        return K.rgb(rampN((0xF8A670, 0xDE7640, 0xB45026, 0x7E3016), cyl * 0.85))
+    # Case body + dark neck crimp & extractor rim
+    if abs(cx) > 0.46:
+        return K.rgb(CHUTE_FLOOR)
+    cyl = abs(cx / 0.46 + 0.25)
+    t = min(1.0, cyl * 0.82)
+    if 0.26 <= v < 0.31:
+        t = min(1.0, t + 0.35)
+    elif 0.52 <= v <= 0.62:
+        # Steel link clip wrapping over brass case
+        return K.rgb(rampN(LINK_RAMP, 0.15 + 0.7 * cyl))
+    elif v > 0.90:
+        t = min(1.0, t + 0.45)
+    return K.rgb(rampN(BRASS_RAMP, t))
 
 
 def hazard(x, y, w, h):
-    return K.rgb(0xF0AF15 if ((x + y) // 2) % 2 == 0 else 0x1B1B1F)
+    """Crisp industrial diagonal hazard stripes (warm amber-gold / cool charcoal-slate)."""
+    stripe = ((x + y) // 8) % 2
+    sub = (x + y) % 8
+    if stripe == 0:
+        t = 0.12 if sub == 0 else 0.55 if sub == 7 else 0.30
+        return K.rgb(rampN(YELLOW_RAMP, t))
+    return K.rgb(0x2B313E if sub == 0 else 0x1D212B)
+
+
+def hazard_bar(x, y, w, h):
+    """Framed hazard stripe plate with brushed steel trim lips for the feed chute throat."""
+    if y <= 2 or y >= h - 3:
+        return K.rgb(rampN(PARK_RAMP, 0.15 if y <= 2 else 0.85))
+    return hazard(x, y, w, h)
 
 
 def vent(x, y, w, h):
-    """Blued steel with three cross slots, each with a lit lip below it."""
-    base = mix(0x5C6170, 0x3E414D, y / (h - 1))
-    if 2 <= x <= w - 3:
-        if y % 5 in (2, 3) and y < 15:
-            return K.rgb(0x15161A)
-        if y % 5 == 4 and y < 15:
-            return K.rgb(mix(base, 0xFFFFFF, 0.12))
-    return K.rgb(base)
+    """Brushed gunmetal hand-guard with crisp beveled cooling slots and bright lower specular lips."""
+    t = 0.15 + 0.58 * (y / max(1, h - 1))
+    if x <= 1 or x >= w - 2:
+        t = 0.08 if x <= 1 else 0.88
+    if 5 <= x <= w - 6:
+        slot_y = y % 16
+        if 4 <= slot_y <= 10 and y < h - 4:
+            return K.rgb(0x0D1017 if slot_y <= 6 else 0x151A24)
+        if slot_y == 3 and y < h - 4:
+            return K.rgb(0x28303E)
+        if slot_y == 11 and y < h - 4:
+            return K.rgb(0x9BA6BC)
+    return K.rgb(rampN(BLUED_RAMP, t))
 
 
 def grip(x, y, w, h):
-    """Rubber with moulded finger ridges."""
-    if y % 3 == 2:
-        return K.rgb(0x111114)
-    return K.rgb(mix(0x34343A, 0x1E1E22, abs(x - (w - 1) / 2) / ((w - 1) / 2)))
+    """Molded matte rubber spade grip with crisp curved finger ridges."""
+    pos = y % 10
+    across = abs(x - (w - 1) * 0.42) / ((w - 1) * 0.58)
+    if pos == 0:
+        t = 0.96
+    elif pos == 1:
+        t = 0.10 + 0.35 * across
+    else:
+        t = 0.25 + 0.55 * across
+    return K.rgb(rampN(RUBBER_RAMP, t))
 
 
 def bore(x, y, w, h):
-    return K.rgb(mix(0x060606, 0x5A5E68, max(0.0, min(1.0, (math.hypot(x - 7.5, y - 7.5) - 3.0) / 4.0))))
+    """Rotary barrel bore hole with crisp beveled steel muzzle crown."""
+    d = math.hypot(x - (w - 1) / 2.0, y - (h - 1) / 2.0) / (w * 0.5)
+    if d < 0.46:
+        return K.rgb(0x06070B)
+    if d < 0.62:
+        ang = math.atan2(y - h * 0.5, x - w * 0.5)
+        return K.rgb(mix(0xDCE2EE, 0x262E3C, 0.5 + 0.5 * math.cos(ang + 0.85)))
+    return K.rgb(rampN(STEEL_RAMP, 0.25 + 0.55 * (d - 0.62) / 0.38))
 
 
-K.swatch("blued", 0, 0, 4, 4, ramp(0x5C6170, 0x3E414D))        # smooth basalt cooled toward blue
-K.swatch("blued_dark", 4, 0, 8, 4, ramp(0x3E404B, 0x272830))   # polished blackstone
-K.swatch("steel", 8, 0, 12, 4, ramp(0x9A9EA8, 0x5E626C))       # lodestone / iron ingot greys
-K.swatch("park", 12, 0, 16, 4, ramp(0x4C4C46, 0x2E2E2A))       # parkerized: netherite greys
-K.swatch("rubber", 0, 4, 4, 8, ramp(0x2C2C31, 0x141418))       # black wool
-K.swatch("olive", 4, 4, 8, 8, ramp(0x646C38, 0x474D26))        # green terracotta
-K.swatch("olive_dark", 8, 4, 12, 8, ramp(0x474E27, 0x33391C))
+def olive_stencil(x, y, w, h):
+    """Matte olive-drab ammo box side with stamped frame bevels and crisp cream/yellow stripe markings."""
+    t = 0.20 + 0.52 * (y / max(1, h - 1))
+    if x <= 1 or y <= 1:
+        t = 0.06
+    elif x >= w - 2 or y >= h - 2:
+        t = 0.92
+    if 5 <= x <= w - 6 and y in (5, h - 6):
+        t = 0.78 if y == 5 else 0.12
+    col = rampN(OLIVE_RAMP, t)
+    # Crisp industrial yellow + cream stencil stripe
+    if 15 <= y <= 18 and 8 <= x <= w - 9:
+        col = 0xF5B820 if (x // 4) % 2 == 0 else 0xD68F12
+    if 22 <= y <= 26 and 8 <= x <= w - 16:
+        col = 0xEFE7CC if ((x - 8) % 6 < 4) else col
+    if 30 <= y <= 33 and 8 <= x <= w - 22:
+        col = 0xD8D0B4 if ((x - 8) % 5 < 3) else col
+    return K.rgb(col)
+
+
+K.swatch("blued", 0, 0, 4, 4, ramp(BLUED_RAMP, horiz=True, bevel=0.12, freq=3))
+K.swatch("blued_dark", 4, 0, 8, 4, ramp(BLUED_DARK_RAMP, horiz=True, bevel=0.10, freq=2))
+K.swatch("steel", 8, 0, 12, 4, ramp(STEEL_RAMP, horiz=True, bevel=0.14, freq=3))
+K.swatch("park", 12, 0, 16, 4, ramp(PARK_RAMP, horiz=True, bevel=0.10, freq=2))
+K.swatch("rubber", 0, 4, 4, 8, ramp(RUBBER_RAMP, horiz=True, bevel=0.08, freq=2))
+K.swatch("olive", 4, 4, 8, 8, ramp(OLIVE_RAMP, horiz=True, bevel=0.10, freq=2))
+K.swatch("olive_dark", 8, 4, 12, 8, ramp(OLIVE_DARK_RAMP, horiz=True, bevel=0.10, freq=2))
 K.swatch("bore", 12, 4, 16, 8, bore, picture=True)
-# The hot front of a barrel, as a picture so the ramp runs the face's whole length: u along it for the side faces,
-# v along it for the top and bottom.
-K.swatch("hot_u", 0, 8, 8, 10, heat(True), picture=True)
+K.swatch("hot_u", 0, 8, 4, 10, heat(True, reverse=False), picture=True)
+K.swatch("hot_u_rev", 4, 8, 8, 10, heat(True, reverse=True), picture=True)
 K.swatch("hot_v", 8, 8, 10, 16, heat(False), picture=True)
 K.swatch("belt", 10, 8, 13, 11, belt, picture=True)
 K.swatch("hazard", 13, 8, 16, 9, hazard, picture=True)
-K.swatch("yellow", 13, 9, 16, 10, ramp(0xF4B41A, 0xC58A12))     # yellow concrete to terracotta
+K.swatch("yellow", 13, 9, 16, 10, ramp(YELLOW_RAMP, horiz=True, bevel=0.10, freq=1))
 K.swatch("vent", 0, 10, 2, 14, vent, picture=True)
 K.swatch("grip", 2, 10, 4, 12, grip, picture=True)
-K.swatch("brass", 4, 10, 6, 12, ramp(0xE6BE52, 0xA8791F))       # gold ingot to yellow terracotta
-K.swatch("bolt", 6, 10, 8, 12, ramp(0xB4B6BE, 0x7A7C84))
-K.swatch("shadow", 2, 12, 4, 14, flat(0x15161A))
+K.swatch("brass", 4, 10, 6, 12, ramp(BRASS_RAMP, horiz=True, bevel=0.12, freq=2))
+K.swatch("bolt", 6, 10, 8, 12, ramp(STEEL_RAMP, horiz=True, bevel=0.18, freq=1))
+K.swatch("shadow", 2, 12, 4, 14, flat(0x151821))
+K.swatch("steel_tip", 0, 14, 2, 16, heat_blued_tip(True, reverse=False), picture=True)
+K.swatch("steel_tip_rev", 2, 14, 4, 16, heat_blued_tip(True, reverse=True), picture=True)
+K.swatch("steel_tip_v", 4, 12, 6, 16, heat_blued_tip(False), picture=True)
+K.swatch("copper_coil", 10, 11, 13, 14, copper_coil, picture=True)
+K.swatch("olive_stencil", 13, 10, 16, 13, olive_stencil, picture=True)
+K.swatch("hazard_bar", 10, 14, 16, 16, hazard_bar, picture=True)
 K.save(TEX)
 
 # ===================================================================================================== dimensions
@@ -192,10 +335,17 @@ def barrels(angle, hot):
             if hot:
                 g = 0.01
                 K.box(one, cx - hw - g, cy - hh - g, tip, cx + hw + g, cy + hh + g, BARREL_TIP + HOT_LENGTH, "hot_u", emit=True,
+                      east="hot_u_rev", west="hot_u",
                       north="bore" if k == 0 else "hot_v", up="hot_v", down="hot_v", south=None, name=nm)
                 K.box(one, cx - hw, cy - hh, BARREL_TIP + HOT_LENGTH, cx + hw, cy + hh, BARREL_END, "steel", north=None, south=None)
             else:
-                K.box(one, cx - hw, cy - hh, tip, cx + hw, cy + hh, BARREL_END, "steel", north=face, south=None, name=nm)
+                # Cool barrel: brushed steel body with heat-blued muzzle tip on the front 1.8 voxels.
+                tip_end = BARREL_TIP + 1.8
+                K.box(one, cx - hw, cy - hh, tip, cx + hw, cy + hh, tip_end, "steel_tip",
+                      east="steel_tip_rev", west="steel_tip",
+                      north=face, up="steel_tip_v", down="steel_tip_v", south=None, name=nm)
+                K.box(one, cx - hw, cy - hh, tip_end, cx + hw, cy + hh, BARREL_END, "steel",
+                      north=None, south=None)
         out += rotate(one, rz(60.0 * i), (BX, BY, 0.0))
     # The muzzle shroud: a ring of twelve plates, dark inside.
     for k in range(12):
@@ -222,7 +372,7 @@ def housing():
     K.rod(out, 8.2, 9.2, 3.45, "yellow", cx=BX, cy=BY, name="housing_band")
     for sx, sy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
         x, y = BX + sx * 2.33, BY + sy * 2.33
-        K.box(out, x - 0.25, y - 0.25, 3.0, x + 0.25, y + 0.25, 3.3, "bolt", south=None, name="flange_bolt")
+        K.box(out, x - 0.25, y - 0.25, 3.0, x + 0.25, y + 0.25, 3.3, "brass", south=None, name="flange_bolt")
     return out
 
 
@@ -247,8 +397,8 @@ def receiver(z1=19.4):
 def handle():
     out = []
     for z in (11.0, 16.4):
-        K.box(out, 7.3, 13.0, z, 8.7, 15.2, z + 1.0, "park", up=None, down=None, name="carry_handle_post")
-    K.box(out, 7.15, 15.2, 10.6, 8.85, 16.2, 17.8, "park", name="carry_handle")
+        K.box(out, 7.3, 13.0, z, 8.7, 15.2, z + 1.0, "steel", up=None, down=None, name="carry_handle_post")
+    K.box(out, 7.15, 15.2, 10.6, 8.85, 16.2, 17.8, "steel", name="carry_handle")
     K.box(out, 7.0, 15.05, 12.2, 9.0, 16.35, 16.0, "grip", up="rubber", down="rubber", name="carry_handle_sleeve")
     return out
 
@@ -257,24 +407,29 @@ MOTOR = (13.5, 7.6)
 
 
 def motor(z0=10.2, z1=17.6, fins=5):
-    """The drive motor down the right side: a parkerized can, steel cooling fins, a bracket to the receiver, an end cap."""
+    """The drive motor down the right side: a copper-wound core between brushed steel cooling fins, brass end collars,
+    a bracket to the receiver, and a brass-accented end cap."""
     out = []
     mx, my = MOTOR
-    K.rod(out, z0, z1, 1.7, "park", cap="blued_dark", cx=mx, cy=my, name="drive_motor")
+    K.rod(out, z0, z1, 1.7, "copper_coil", along="copper_coil", cap="blued_dark", cx=mx, cy=my, name="drive_motor")
+    # Brass front/rear bearing collars on the electric motor.
+    K.rod(out, z0 - 0.35, z0, 1.85, "brass", cap="brass", cx=mx, cy=my, name="motor_collar_front")
+    K.rod(out, z1 - 0.3, z1 + 0.1, 1.85, "brass", cap="brass", cx=mx, cy=my, name="motor_collar_rear")
     step = (z1 - z0 - 1.4) / (fins - 1)
     for k in range(fins):
         z = z0 + 0.7 + step * k
         K.box(out, 11.7, my - 2.1, z, mx + 2.1, my + 2.1, z + 0.3, "steel", name="cooling_fin" if k == 0 else None)
     K.box(out, 11.6, my - 1.4, z0 + 0.5, 12.0, my + 1.4, z1 - 0.5, "blued_dark", west=None, name="motor_bracket")
-    K.box(out, mx - 0.9, my - 0.9, z1, mx + 0.9, my + 0.9, z1 + 0.7, "steel", north=None, name="motor_cap")
+    K.box(out, mx - 0.9, my - 0.9, z1 + 0.1, mx + 0.9, my + 0.9, z1 + 0.75, "brass", north=None, name="motor_cap")
     return out
 
 
 def feeder(z0=10.8, z1=16.4):
-    """The feeder/delinker on the left, the chute's throat, a yellow cover latch."""
+    """The feeder/delinker on the left, the hazard-striped chute throat, and a yellow cover latch."""
     out = []
     K.box(out, 2.8, 6.2, z0, 4.4, 11.6, z1, "park", east=None, name="feeder")
-    K.box(out, 1.8, 7.2, 11.4, 2.8, 10.8, 15.8, "blued_dark", east=None, name="feed_throat")
+    K.box(out, 1.8, 7.2, 11.4, 2.8, 10.8, 15.8, "hazard_bar", east=None, north="hazard_bar", south="hazard_bar",
+          up="blued_dark", down="blued_dark", name="feed_throat")
     K.box(out, 3.0, 11.6, 12.8, 4.2, 12.0, 14.4, "yellow", down=None, name="feeder_latch")
     return out
 
@@ -298,7 +453,8 @@ def chute(segments=4, sweep=180.0):
               down="shadow", north=None, south=None, name="feed_chute_belt" if k == 0 else None)
         d = 0.02 * (k % 2)
         for z0, z1 in ((BELT_Z[0] - 0.4 - d, BELT_Z[0] + d), (BELT_Z[1] - d, BELT_Z[1] + 0.4 + d)):
-            K.box(seg, cx - length / 2 - 0.05, top - 0.9, z0, cx + length / 2 + 0.05, top + 0.95, z1, "park",
+            K.box(seg, cx - length / 2 - 0.05, top - 0.9, z0, cx + length / 2 + 0.05, top + 0.95, z1, "hazard_bar",
+                  up="park", down="park",
                   name="feed_chute_rail" if k == 0 and z0 < 12 else None)
         out += rotate(seg, rz(step * (k + 0.5)), (cx, cy, 0.0))
     return out
@@ -309,7 +465,7 @@ def ammo_box():
     line from a backpack."""
     out = []
     K.box(out, 1.4, CHUTE_C[1] - CHUTE_R - 1.5, 11.4, 2.6, CHUTE_C[1] - CHUTE_R + 1.5, 15.8, "blued_dark", name="box_feed_mouth")
-    K.box(out, 2.4, -0.9, 10.6, 9.8, 3.4, 16.8, "olive", up=None, name="ammo_box")
+    K.box(out, 2.4, -0.9, 10.6, 9.8, 3.4, 16.8, "olive", east="olive_stencil", west="olive_stencil", up=None, name="ammo_box")
     K.box(out, 2.2, 3.4, 10.4, 10.0, 4.3, 17.0, "olive_dark", name="ammo_box_lid")
     K.box(out, 5.6, 4.3, 12.0, 8.4, 4.7, 15.0, "park", up=None, down=None, name="ammo_box_hanger")
     K.box(out, 9.8, 1.6, 13.0, 10.15, 3.2, 14.4, "yellow", west=None, name="ammo_box_latch")
@@ -320,11 +476,11 @@ def ammo_box():
 
 
 def spade_grips():
-    """The rear spade grips: a back plate, top and bottom bars, two upright rubber grips, a yellow butterfly trigger."""
+    """The rear spade grips: a brushed steel frame, top and bottom bars, two upright rubber grips, a yellow butterfly trigger."""
     out = []
     K.box(out, 4.8, 5.0, 19.4, 11.2, 12.0, 20.2, "park", name="spade_back_plate")
-    K.box(out, 4.4, 11.0, 20.2, 11.6, 12.0, 24.0, "park", north=None, name="spade_top_bar")
-    K.box(out, 4.4, 4.2, 20.2, 11.6, 5.2, 24.0, "park", north=None, name="spade_bottom_bar")
+    K.box(out, 4.4, 11.0, 20.2, 11.6, 12.0, 24.0, "steel", north=None, name="spade_top_bar")
+    K.box(out, 4.4, 4.2, 20.2, 11.6, 5.2, 24.0, "steel", north=None, name="spade_bottom_bar")
     for x in (5.0, 11.0):
         K.box(out, x - 0.7, 5.2, 22.4, x + 0.7, 11.0, 23.8, "grip", up=None, down=None, name="spade_grip")
     K.box(out, 7.2, 10.4, 20.2, 8.8, 11.0, 23.2, "blued_dark", up=None, north=None, name="trigger_housing")
@@ -345,7 +501,7 @@ def mount_body():
     out = housing() + hand_guard() + receiver(z1=14.6) + motor(10.2, 14.2, 3) + feeder(10.4, 14.4) + chute(2, 90.0)
     ex = CHUTE_C[0] - CHUTE_R
     K.box(out, ex - 1.5, 4.9, 11.4, ex + 1.5, 6.1, 15.8, "blued_dark", name="can_feed_mouth")
-    K.box(out, ex - 2.2, 1.5, 10.6, ex + 2.2, 4.9, 16.6, "olive", name="ammo_can")
+    K.box(out, ex - 2.2, 1.5, 10.6, ex + 2.2, 4.9, 16.6, "olive", east="olive_stencil", west="olive_stencil", name="ammo_can")
     K.box(out, ex + 2.2, 2.4, 13.0, ex + 2.5, 4.0, 14.2, "yellow", west=None, name="ammo_can_latch")
     K.box(out, 6.4, 1.5, 9.8, 9.6, 4.6, 14.0, "park", up=None, name="pylon")
     K.box(out, ex - 2.6, 0.9, 8.0, 12.0, 1.5, 16.8, "olive_dark", name="saddle_plate")

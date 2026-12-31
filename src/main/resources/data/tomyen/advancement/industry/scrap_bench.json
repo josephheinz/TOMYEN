@@ -1,0 +1,35 @@
+{
+    "parent":  "tomyen:industry/root",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:scrap_bench"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.industry.scrap_bench.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.industry.scrap_bench.description"
+                                    },
+                    "frame":  "task",
+                    "show_toast":  true,
+                    "announce_to_chat":  false,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:scrap_bench"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0"
+                         ]
+                     ]
+}

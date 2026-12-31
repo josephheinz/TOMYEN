@@ -1,0 +1,57 @@
+{
+    "parent":  "tomyen:exploration/root",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:fae_dust"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.exploration.feywild.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.exploration.feywild.description"
+                                    },
+                    "frame":  "goal",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:fae_dust"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_1":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:fae_silver_ingot"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_2":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:fairy_in_a_bottle"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0",
+                             "has_1",
+                             "has_2"
+                         ]
+                     ]
+}

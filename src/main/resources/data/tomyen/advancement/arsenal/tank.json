@@ -1,0 +1,35 @@
+{
+    "parent":  "tomyen:arsenal/weapon_station",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:tank"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.arsenal.tank.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.arsenal.tank.description"
+                                    },
+                    "frame":  "goal",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:tank"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0"
+                         ]
+                     ]
+}

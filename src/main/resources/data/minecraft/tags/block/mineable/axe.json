@@ -9,6 +9,11 @@
     "tomyen:scrap_bench",
     "tomyen:fish_fish_crate",
     "tomyen:crow_nest",
-    "tomyen:giant_fish_mount"
+    "tomyen:giant_fish_mount",
+    "tomyen:chip_cage",
+    "tomyen:roulette_table",
+    "tomyen:blackjack_table",
+    "tomyen:craps_table",
+    "tomyen:casino_table_part"
   ]
 }

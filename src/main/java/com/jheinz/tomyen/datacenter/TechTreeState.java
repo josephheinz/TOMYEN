@@ -1,16 +1,28 @@
 package com.jheinz.tomyen.datacenter;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
+
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
@@ -110,6 +122,7 @@ public final class TechTreeState extends SavedData {
 		progress = 0;
 		setDirty();
 		syncAll(server);
+		syncAllRecipes(server);
 	}
 
 	/** Feeds 1 second of cluster compute into the active research node, accelerated by trained AI models! */
@@ -153,6 +166,7 @@ public final class TechTreeState extends SavedData {
 							.withStyle(ChatFormatting.AQUA));
 				}
 			}
+			syncAllRecipes(server);
 		}
 		syncAll(level.getServer());
 	}
@@ -172,6 +186,47 @@ public final class TechTreeState extends SavedData {
 
 	public void syncTo(ServerPlayer player) {
 		DataCenterNetworking.sendSync(player, toPayload());
+		syncRecipes(player);
+	}
+
+	/**
+	 * Keeps each player's Crafting Table Recipe Book strictly aligned with researched Tech Tree nodes:
+	 * unresearched AI/GPU recipes stay hidden, and newly researched nodes pop right into the Recipe Book.
+	 */
+	public void syncRecipes(ServerPlayer player) {
+		MinecraftServer server = player.level().getServer();
+		if (server == null) {
+			return;
+		}
+		RecipeManager recipes = server.getRecipeManager();
+		List<RecipeHolder<?>> toUnlock = new ArrayList<>();
+		List<RecipeHolder<?>> toLock = new ArrayList<>();
+		for (TechTree.Node node : TechTree.NODES) {
+			boolean unlocked = (unlockedMask & node.bit()) != 0;
+			for (Supplier<Item> sup : node.unlocks()) {
+				Identifier id = BuiltInRegistries.ITEM.getKey(sup.get());
+				ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, id);
+				recipes.byKey(key).ifPresent(holder -> {
+					if (unlocked) {
+						toUnlock.add(holder);
+					} else {
+						toLock.add(holder);
+					}
+				});
+			}
+		}
+		if (!toLock.isEmpty()) {
+			player.resetRecipes(toLock);
+		}
+		if (!toUnlock.isEmpty()) {
+			player.awardRecipes(toUnlock);
+		}
+	}
+
+	public void syncAllRecipes(MinecraftServer server) {
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			syncRecipes(p);
+		}
 	}
 
 	public void syncAll(MinecraftServer server) {

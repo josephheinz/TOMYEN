@@ -18,24 +18,23 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.jheinz.tomyen.GunItem;
 import com.jheinz.tomyen.MagazineItem;
 import com.jheinz.tomyen.ModNetworking;
+import com.jheinz.tomyen.client.GunControls;
 import com.jheinz.tomyen.client.gunsmith.GunsmithClient;
 import com.jheinz.tomyen.holy.CrucifixItem;
 
 /**
- * Turns the attack key into reload (gun), pack (sneaking with a magazine) and light orbs (crucifix) instead of punching. Holding
- * it with a cylinder-fed gun keeps loading rounds.
+ * Prevents vanilla punching/block-mining while holding a gun (since Left-Click is now Shoot by default, and
+ * Reload lives on its own R keybind!). Still handles bayonet stabs when Shoot isn't bound to attack, sneaking
+ * with a magazine to pack rounds, and crucifix light-orb punches.
  */
 @Mixin(Minecraft.class)
 public abstract class MinecraftAttackMixin {
 	private static final int PACK_INTERVAL_TICKS = 4;
-	private static final int LOAD_INTERVAL_TICKS = 5;
 
 	@Shadow
 	public LocalPlayer player;
 
 	private int tomyen$packCooldown;
-
-	private int tomyen$loadCooldown;
 
 	@Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
 	private void tomyen$startAttack(CallbackInfoReturnable<Boolean> cir) {
@@ -43,17 +42,17 @@ public abstract class MinecraftAttackMixin {
 			return;
 		}
 		Item held = player.getMainHandItem().getItem();
-		if (held instanceof GunItem && GunsmithClient.bayonetStab(player)) {
-			// A fitted bayonet with a mob under the crosshair: a thrust, as vanilla attacks.
-			return;
-		} else if (held instanceof GunItem) {
-			ClientPlayNetworking.send(ModNetworking.Reload.INSTANCE);
-			tomyen$loadCooldown = LOAD_INTERVAL_TICKS;
+		if (held instanceof GunItem) {
+			// If the player rebound Shoot off Left-Click and has a bayonet on a mob, allow bayonet thrust.
+			if (GunControls.SHOOT_KEY != null && !GunControls.SHOOT_KEY.same(((Minecraft) (Object) this).options.keyAttack)
+					&& GunsmithClient.bayonetStab(player)) {
+				return;
+			}
+			// Never punch or mine with a gun (Left-Click shoots via GunControls / MinecraftSemiAutoMixin).
 			cir.setReturnValue(false);
 		} else if (held instanceof MagazineItem && player.isShiftKeyDown()) {
 			cir.setReturnValue(false);
 		} else if (held instanceof CrucifixItem) {
-			// A punch sends out an orb of light instead of hitting anything.
 			ItemStack stack = player.getMainHandItem();
 			if (!player.getCooldowns().isOnCooldown(stack)) {
 				ClientPlayNetworking.send(ModNetworking.CrucifixPunch.INSTANCE);
@@ -75,15 +74,8 @@ public abstract class MinecraftAttackMixin {
 				tomyen$packCooldown = PACK_INTERVAL_TICKS;
 			}
 			ci.cancel();
-		} else if (held instanceof CrucifixItem) {
-			// Never mines blocks either.
-			ci.cancel();
-		} else if (held instanceof GunItem gun) {
-			// Holding attack keeps loading a cylinder round by round. Guns never mine blocks.
-			if (attacking && gun.stats().singleRounds() && --tomyen$loadCooldown <= 0) {
-				ClientPlayNetworking.send(ModNetworking.Reload.INSTANCE);
-				tomyen$loadCooldown = LOAD_INTERVAL_TICKS;
-			}
+		} else if (held instanceof CrucifixItem || held instanceof GunItem) {
+			// Guns and crucifixes never mine blocks.
 			ci.cancel();
 		}
 	}

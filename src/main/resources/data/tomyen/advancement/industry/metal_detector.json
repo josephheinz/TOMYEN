@@ -1,0 +1,57 @@
+{
+    "parent":  "tomyen:industry/scrap_bench",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:metal_detector"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.industry.metal_detector.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.industry.metal_detector.description"
+                                    },
+                    "frame":  "task",
+                    "show_toast":  true,
+                    "announce_to_chat":  false,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:metal_detector"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_1":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:prospectors_pendulum"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_2":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:dowsing_rod"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0",
+                             "has_1",
+                             "has_2"
+                         ]
+                     ]
+}

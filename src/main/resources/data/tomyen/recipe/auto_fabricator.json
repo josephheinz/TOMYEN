@@ -11,7 +11,7 @@
     "F": "tomyen:fiber_cable",
     "W": "tomyen:silicon_wafer",
     "C": "minecraft:crafting_table",
-    "R": "tomyen:ram_module"
+    "R": "tomyen:cpu_node"
   },
   "result": {
     "id": "tomyen:auto_fabricator",

@@ -1,0 +1,46 @@
+{
+    "parent":  "tomyen:industry/pump_jack",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:refinery"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.industry.refinery.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.industry.refinery.description"
+                                    },
+                    "frame":  "task",
+                    "show_toast":  true,
+                    "announce_to_chat":  false,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:refinery"
+                                                                    }
+                                                                ]
+                                                  }
+                               },
+                     "has_1":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:kerosene_canister"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0",
+                             "has_1"
+                         ]
+                     ]
+}

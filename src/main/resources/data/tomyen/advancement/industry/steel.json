@@ -1,0 +1,35 @@
+{
+    "parent":  "tomyen:industry/foundry",
+    "display":  {
+                    "icon":  {
+                                 "id":  "tomyen:steel_ingot"
+                             },
+                    "title":  {
+                                  "translate":  "advancements.tomyen.industry.steel.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.tomyen.industry.steel.description"
+                                    },
+                    "frame":  "task",
+                    "show_toast":  true,
+                    "announce_to_chat":  false,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_0":  {
+                                   "trigger":  "minecraft:inventory_changed",
+                                   "conditions":  {
+                                                      "items":  [
+                                                                    {
+                                                                        "items":  "tomyen:steel_ingot"
+                                                                    }
+                                                                ]
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "has_0"
+                         ]
+                     ]
+}
