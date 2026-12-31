@@ -69,71 +69,76 @@ class Canvas:
             self.put(x0, y, col)
             self.put(x1 - 1, y, col)
 
-    def steel_panel(self, x0, y0, w, h, base=(128, 134, 142), jitter=7, seed=1, rivets=True):
-        """Jappa beveled industrial steel panel with top/left rim light, bottom/right shadow, noise & corner rivets."""
-        rng = random.Random(seed)
+    def steel_panel(self, x0, y0, w, h, base=(126, 132, 142), jitter=0, seed=1, rivets=False):
+        """Calm Mojang Jappa brushed steel plate: broad smooth surface, gentle directional shading, zero static."""
         x1, y1 = x0 + w, y0 + h
         for y in range(y0, y1):
+            ly = y - y0
+            v_frac = ly / max(1, h - 1)
+            # Gentle vertical lighting gradient (+6 top -> -6 bottom)
+            grad = int(round(6.0 - 12.0 * v_frac))
             for x in range(x0, x1):
-                d = rng.randint(-jitter, jitter)
-                # Subtle top-to-bottom Jappa gradient
-                grad = int(6 * (1.0 - (y - y0) / max(1, h - 1))) - 3
-                c = shade(base, d + grad)
-                self.put(x, y, c)
+                lx = x - x0
+                # Calm broad 4x2 brushed-steel tonal clusters (only ~25% of surface shifts by +/-6)
+                ch = ((lx // 4) * 374761393 + (ly // 2) * 668265263 + seed * 1442695041) & 0xFFFFFFFF
+                ch = ((ch ^ (ch >> 13)) * 1274126177) & 0xFFFFFFFF
+                v = ((ch ^ (ch >> 16)) & 0xFF)
+                nudge = 6 if v < 34 else (-6 if v > 220 else 0)
+                self.put(x, y, shade(base, grad + nudge))
+        # Soft directional top highlight and bottom shadow ONLY (no harsh black picture-frame borders!)
         if w >= 3 and h >= 3:
-            hi = shade(base, 26)
-            lo = shade(base, -34)
-            dark = shade(base, -54)
+            hi = shade(base, 12)
+            lo = shade(base, -14)
             for x in range(x0, x1):
                 self.put(x, y0, hi)
-                self.put(x, y1 - 1, dark)
-            for y in range(y0, y1):
-                self.put(x0, y, hi)
-                self.put(x1 - 1, y, lo)
-            self.put(x1 - 1, y1 - 1, dark)
-        if rivets and w >= 6 and h >= 6:
-            rv_dark = shade(base, -46)
-            rv_hi = shade(base, 36)
+                if h >= 4:
+                    self.put(x, y1 - 1, lo)
+        # Tasteful low-contrast corner bolts ONLY on large primary chassis plates
+        if rivets and w >= 10 and h >= 10:
+            rv = shade(base, -18)
             for rx, ry in [(x0 + 1, y0 + 1), (x1 - 2, y0 + 1), (x0 + 1, y1 - 2), (x1 - 2, y1 - 2)]:
-                self.put(rx, ry, rv_dark)
-                if rx + 1 < x1 - 1 and ry == y0 + 1:
-                    self.put(rx, ry + 1, rv_hi)
+                self.put(rx, ry, rv)
 
     def yellow_panel(self, x0, y0, w, h, seed=10, hazard=False):
-        """Industrial construction yellow armor plate, optionally with black diagonal hazard stripes."""
-        base = (228, 174, 34)
-        rng = random.Random(seed)
+        """Calm industrial construction yellow armor plate, optionally with crisp dark-charcoal hazard stripes."""
+        base = (224, 174, 42)
+        charcoal = (40, 44, 52)
         x1, y1 = x0 + w, y0 + h
         for y in range(y0, y1):
+            ly = y - y0
+            v_frac = ly / max(1, h - 1)
+            grad = int(round(8.0 - 16.0 * v_frac))
             for x in range(x0, x1):
                 if hazard and ((x + y) // 2) % 2 == 0:
-                    d = rng.randint(-5, 5)
-                    self.put(x, y, shade((34, 38, 44), d))
+                    self.put(x, y, shade(charcoal, grad // 3))
                 else:
-                    d = rng.randint(-8, 8)
-                    grad = int(10 * (1.0 - (y - y0) / max(1, h - 1))) - 5
-                    self.put(x, y, shade(base, d + grad))
-        if w >= 3 and h >= 3:
+                    self.put(x, y, shade(base, grad))
+        if not hazard and w >= 3 and h >= 3:
             for x in range(x0, x1):
-                if not hazard or ((x + y0) // 2) % 2 != 0:
-                    self.put(x, y0, (250, 212, 86, 255))
-                self.put(x, y1 - 1, (118, 78, 14, 255))
-            for y in range(y0, y1):
-                self.put(x1 - 1, y, (148, 102, 18, 255))
+                self.put(x, y0, shade(base, 16))
+                if h >= 4:
+                    self.put(x, y1 - 1, shade(base, -22))
 
     def copper_panel(self, x0, y0, w, h, seed=20):
-        """Oxidized industrial copper/bronze strut & turret texture."""
-        base = (166, 98, 56)
-        rng = random.Random(seed)
-        for y in range(y0, y0 + h):
-            for x in range(x0, x0 + w):
-                d = rng.randint(-8, 8)
-                band = 10 if (y - y0) % 3 == 0 else (-8 if (y - y0) % 3 == 2 else 0)
-                self.put(x, y, shade(base, d + band))
+        """Calm smooth brushed bronze-copper strut & turret surface."""
+        base = (158, 98, 58)
+        x1, y1 = x0 + w, y0 + h
+        for y in range(y0, y1):
+            ly = y - y0
+            v_frac = ly / max(1, h - 1)
+            grad = int(round(8.0 - 16.0 * v_frac))
+            for x in range(x0, x1):
+                lx = x - x0
+                ch = ((lx // 3) * 374761393 + (ly // 2) * 668265263 + seed * 1442695041) & 0xFFFFFFFF
+                ch = ((ch ^ (ch >> 13)) * 1274126177) & 0xFFFFFFFF
+                v = ((ch ^ (ch >> 16)) & 0xFF)
+                nudge = 6 if v < 36 else (-6 if v > 218 else 0)
+                self.put(x, y, shade(base, grad + nudge))
         if w >= 3 and h >= 3:
-            for x in range(x0, x0 + w):
-                self.put(x, y0, shade(base, 28))
-                self.put(x, y0 + h - 1, shade(base, -42))
+            for x in range(x0, x1):
+                self.put(x, y0, shade(base, 14))
+                if h >= 4:
+                    self.put(x, y1 - 1, shade(base, -18))
 
     def save(self, path):
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -200,138 +205,86 @@ def build_overlord_textures():
     # 1. Torso Main Chassis: texOffs(0, 0), size (20, 18, 14)
     f = uv.register("torso", 0, 0, 20, 18, 14)
     for k, (x, y, w, h) in f.items():
-        tex.steel_panel(x, y, w, h, base=(122, 128, 138), jitter=6, seed=101 + len(k), rivets=True)
-    # Torso front recess behind skull + corner hazard bolts
+        base_col = (134, 140, 150) if k == "top" else ((104, 110, 120) if k == "bottom" else (124, 130, 140))
+        tex.steel_panel(x, y, w, h, base=base_col, seed=101 + len(k), rivets=(k in ("front", "back")))
+    # Torso front clean panel recess behind skull
     fx, fy, fw, fh = f["front"]
-    tex.steel_panel(fx + 1, fy + 1, fw - 2, fh - 2, base=(104, 110, 120), jitter=5, seed=110, rivets=True)
-    # Subtle vertical panel seams
-    for sx in (fx + 3, fx + fw - 4):
-        tex.fill(sx, fy + 2, sx + 1, fy + fh - 2, (62, 68, 76, 255))
-    # Top chassis rivets & vents
-    tx, ty, tw, th = f["top"]
-    tex.steel_panel(tx + 2, ty + 2, tw - 4, th - 4, base=(136, 142, 152), jitter=5, seed=112, rivets=True)
-    # Side recessed dark shoulder sockets
+    tex.steel_panel(fx + 2, fy + 2, fw - 4, fh - 4, base=(110, 116, 126), seed=110, rivets=False)
+    # Side recessed shoulder sockets (calm low-contrast recess)
     for side_k in ("left", "right"):
         sx, sy, sw, sh = f[side_k]
-        tex.fill(sx + 3, sy + 4, sx + sw - 3, sy + sh - 4, (58, 62, 70, 255))
-        tex.rect_outline(sx + 3, sy + 4, sx + sw - 3, sy + sh - 4, (36, 40, 46, 255))
-    # Back vents
+        tex.fill(sx + 3, sy + 4, sx + sw - 3, sy + sh - 4, (74, 80, 90, 255))
+        tex.fill(sx + 4, sy + 5, sx + sw - 4, sy + sh - 5, (58, 63, 72, 255))
+    # Back clean cooling vents (calm low-contrast louvers)
     bx, by, bw, bh = f["back"]
-    for gy in range(by + 3, by + bh - 3, 2):
-        tex.fill(bx + 3, gy, bx + bw - 3, gy + 1, (44, 48, 56, 255))
+    for gy in range(by + 4, by + bh - 4, 3):
+        tex.fill(bx + 4, gy, bx + bw - 4, gy + 1, (82, 88, 98, 255))
 
     # 2. Skull Faceplate Cranium: texOffs(68, 0), size (14, 10, 4)
     f = uv.register("skull_cranium", 68, 0, 14, 10, 4)
     for k, (x, y, w, h) in f.items():
-        tex.steel_panel(x, y, w, h, base=(186, 190, 196), jitter=5, seed=201 + len(k), rivets=(k != "front"))
+        tex.steel_panel(x, y, w, h, base=(188, 192, 200), seed=201 + len(k), rivets=False)
     fx, fy, fw, fh = f["front"]
-    # Sculpted machined pale-steel skull face (14x10)
-    tex.steel_panel(fx, fy, fw, fh, base=(192, 196, 202), jitter=4, seed=205, rivets=False)
-    # Temple bevel shadows & rivets
-    tex.put(fx + 1, fy + 1, (112, 118, 126, 255))
-    tex.put(fx + fw - 2, fy + 1, (112, 118, 126, 255))
-    # Dark hollow LEFT eye socket (viewer's left, x = fx+2..fx+5, y = fy+3..fy+6)
-    tex.fill(fx + 2, fy + 3, fx + 6, fy + 7, (18, 20, 26, 255))
-    tex.rect_outline(fx + 1, fy + 2, fx + 6, fy + 7, (116, 122, 130, 255))
-    tex.fill(fx + 2, fy + 3, fx + 5, fy + 6, (10, 12, 16, 255))
-    # Right eye socket housing (viewer's right, x = fx+8..fx+12, y = fy+3..fy+7) — holds glowing crimson optic!
-    tex.fill(fx + 8, fy + 2, fx + 13, fy + 7, (44, 48, 56, 255))
-    tex.fill(fx + 9, fy + 3, fx + 12, fy + 6, (195, 20, 32, 255))
-    tex.put(fx + 10, fy + 4, (255, 165, 165, 255))
-    # Also glow the recessed right optic ring!
+    # Clean calm pale white-grey machined skull faceplate (14x10)
+    tex.steel_panel(fx, fy, fw, fh, base=(196, 200, 208), seed=205, rivets=False)
+    # Crisp dark hollow LEFT eye socket (viewer's left, x = fx+2..fx+5, y = fy+3..fy+6)
+    tex.rect_outline(fx + 1, fy + 2, fx + 6, fy + 7, (142, 148, 158, 255))
+    tex.fill(fx + 2, fy + 3, fx + 5, fy + 6, (14, 16, 22, 255))
+    # Crisp crimson RIGHT optic socket housing (viewer's right, x = fx+8..fx+12, y = fy+2..fy+6)
+    tex.fill(fx + 8, fy + 2, fx + 13, fy + 7, (50, 54, 62, 255))
+    tex.fill(fx + 9, fy + 3, fx + 12, fy + 6, (206, 22, 34, 255))
+    tex.put(fx + 10, fy + 4, (255, 185, 180, 255))
     glow.fill(fx + 9, fy + 3, fx + 12, fy + 6, (230, 24, 34, 255))
-    glow.put(fx + 10, fy + 4, (255, 190, 180, 255))
-    # Dark inverted-T skull nasal cavity (center x = fx+6..fx+8, y = fy+6..fy+10)
-    tex.fill(fx + 6, fy + 6, fx + 8, fy + 9, (18, 20, 26, 255))
-    tex.fill(fx + 5, fy + 8, fx + 9, fy + 10, (18, 20, 26, 255))
-    tex.put(fx + 6, fy + 5, (124, 130, 138, 255))
-    tex.put(fx + 7, fy + 5, (124, 130, 138, 255))
+    glow.put(fx + 10, fy + 4, (255, 200, 190, 255))
+    # Clean dark inverted-T skull nasal cavity
+    tex.fill(fx + 6, fy + 6, fx + 8, fy + 9, (20, 22, 28, 255))
+    tex.fill(fx + 5, fy + 8, fx + 9, fy + 10, (20, 22, 28, 255))
+    tex.put(fx + 6, fy + 5, (146, 152, 162, 255))
+    tex.put(fx + 7, fy + 5, (146, 152, 162, 255))
 
     # 3. Skull Brow Ridge: texOffs(68, 14), size (16, 2, 2)
     f = uv.register("skull_brow", 68, 14, 16, 2, 2)
     for k, (x, y, w, h) in f.items():
-        tex.steel_panel(x, y, w, h, base=(168, 174, 182), jitter=4, seed=220 + len(k), rivets=False)
+        tex.steel_panel(x, y, w, h, base=(178, 182, 190), seed=220 + len(k), rivets=False)
     fx, fy, fw, fh = f["front"]
-    tex.fill(fx, fy, fx + fw, fy + 1, (216, 220, 226, 255))
-    tex.fill(fx, fy + 1, fx + fw, fy + 2, (118, 124, 132, 255))
-    # Center brow furrow
-    tex.fill(fx + 7, fy + 1, fx + 9, fy + 2, (62, 68, 76, 255))
+    tex.fill(fx, fy, fx + fw, fy + 1, (212, 216, 224, 255))
+    tex.fill(fx, fy + 1, fx + fw, fy + 2, (150, 156, 166, 255))
+    tex.fill(fx + 7, fy + 1, fx + 9, fy + 2, (92, 98, 108, 255))
 
     # 4. Skull Jaw / Teeth Grille: texOffs(68, 18), size (10, 5, 4)
     f = uv.register("skull_jaw", 68, 18, 10, 5, 4)
     for k, (x, y, w, h) in f.items():
-        tex.steel_panel(x, y, w, h, base=(170, 176, 184), jitter=4, seed=230 + len(k), rivets=False)
+        tex.steel_panel(x, y, w, h, base=(180, 184, 192), seed=230 + len(k), rivets=False)
     fx, fy, fw, fh = f["front"]
-    # Upper lip rim
-    tex.fill(fx, fy, fx + fw, fy + 1, (132, 138, 146, 255))
-    # 4 bold machined metal teeth separated by deep black vertical slots
-    tex.fill(fx, fy + 1, fx + fw, fy + fh, (18, 20, 26, 255))
-    for tx_off in (1, 3, 5, 7):
-        tex.fill(fx + tx_off, fy + 1, fx + tx_off + 2, fy + fh - 1, (204, 208, 214, 255))
-        tex.fill(fx + tx_off, fy + 1, fx + tx_off + 1, fy + fh - 1, (222, 226, 232, 255))
-        tex.put(fx + tx_off + 1, fy + fh - 2, (148, 154, 162, 255))
-    # Clean dark gaps between teeth
-    for gx in (0, 3, 5, 7, 9):
-        if gx in (0, 9):
-            tex.fill(fx + gx, fy + 1, fx + gx + 1, fy + fh, (112, 118, 126, 255))
-    # Re-carve 3 crisp vertical tooth gaps at x+2, x+5, x+7 -> 4 teeth at [1..2], [3..4], [6..7], [8] -> better:
-    # 10px wide: [0]=frame, [1]=tooth1, [2]=gap, [3..4]=tooth2, [5]=gap, [6..7]=tooth3, [8]=gap, [9]=frame?
-    # Even more symmetrical (10px): [0]=gap, [1..2]=T1, [3]=gap, [4]=T2, [5]=T3? Better:
-    # [0]=steel cheek, [1]=T1, [2]=gap, [3]=T2, [4]=gap, [5]=gap? No, 10px symmetrical:
-    # [0]=outer, [1]=T1, [2]=gap, [3..4]=T2, [5..6]=T3? Wait:
-    # 0=frame, 1=T1, 2=gap, 3=T2, 4=gap? Let's make 4 clean symmetrical teeth on 10px:
-    # x: 0=dark, 1=tooth, 2=tooth, 3=gap, 4=tooth, 5=gap, 6=tooth, 7=gap, 8=tooth, 9=dark -> 4 teeth? That's 4 teeth (1-2, 4, 6, 8)
-    # Best symmetrical 4-tooth skull jaw on 10px:
-    # 0:steel_edge, 1:gap, 2:T1, 3:gap, 4:T2, 5:T3? Wait: 10px -> center is between 4 and 5!
-    # Symmetrical around 4.5:
-    #   0: dark shadow, 1: T1, 2: dark gap, 3: T2, 4: T2_edge/gap?
-    #   Look! [0]=frame, [1]=T1, [2]=gap, [3]=T2, [4]=gap, [5]=gap, [6]=T3, [7]=gap, [8]=T4, [9]=frame!
-    #   Or: [0..1]=T1, [2]=gap, [3..4]=T2 (split at 4?), no:
-    #   [0]=dark, [1]=T1, [2]=dark, [3]=T2, [4]=T2, [5]=dark, [6]=T3, [7]=dark, [8]=T4, [9]=dark
-    #   EVEN CLEANER symmetrical 4 teeth:
-    #   col 0: frame (136)
-    #   col 1: tooth 1 (216)
-    #   col 2: dark gap (16)
-    #   col 3: tooth 2 (216)
-    #   col 4: dark gap (16)  -- wait 10 cols: 0,1,2,3,4 | 5,6,7,8,9 -> mirror of 4 is 5!
-    #   So: 0=frame, 1=T1, 2=gap, 3=T2, 4=T2_sh, 5=gap? No, mirror:
-    #   0=gap, 1=T1, 2=T1, 3=gap, 4=T2, 5=T3, 6=gap, 7=T4, 8=T4, 9=gap -> 3 wide tooth blocks (looks like skull teeth!)
-    #   OR 4 symmetrical teeth with chin bar at bottom (fy+4):
-    tex.fill(fx, fy + 1, fx + fw, fy + fh, (16, 18, 24, 255))
-    tex.fill(fx, fy + fh - 1, fx + fw, fy + fh, (124, 130, 138, 255))  # bottom jaw rim
+    tex.fill(fx, fy, fx + fw, fy + 1, (152, 158, 168, 255))
+    tex.fill(fx, fy + 1, fx + fw, fy + fh, (20, 22, 28, 255))
+    tex.fill(fx, fy + fh - 1, fx + fw, fy + fh, (150, 156, 166, 255))
     for col in (0, 9):
-        tex.fill(fx + col, fy + 1, fx + col + 1, fy + fh, (158, 164, 172, 255))
-    # 4 crisp teeth inside cols 1..8: cols (1), (3), (6), (8) — wait 2px wide? No, 1px tooth + 1px gap:
-    # cols 1, 3, 5, 7 -> slightly off by 1, OR cols (1,2), (4,5), (7,8) = 3 bold steel teeth (classic Minecraft skull!)
-    # Wait: cols (1), (3), (6), (8) has 2px center gap. Let's do 4 crisp teeth: (1), (3..4? no), let's do 3 bold + 2 side = 4 slots:
+        tex.fill(fx + col, fy + 1, fx + col + 1, fy + fh, (176, 180, 188, 255))
+    # 3 crisp bold machined steel teeth (cols 1-2, 4-5, 7-8) separated by clean dark gaps
     for tx_c in (1, 2, 4, 5, 7, 8):
-        hi_col = (218, 222, 228, 255) if tx_c in (1, 4, 7) else (188, 194, 202, 255)
+        hi_col = (214, 218, 224, 255) if tx_c in (1, 4, 7) else (194, 198, 206, 255)
         tex.fill(fx + tx_c, fy + 1, fx + tx_c + 1, fy + 4, hi_col)
-    # Dark horizontal mouth slit cutting across middle of teeth (y = fy + 2)
-    tex.fill(fx + 1, fy + 2, fx + 9, fy + 3, (48, 52, 60, 255))
+    tex.fill(fx + 1, fy + 2, fx + 9, fy + 3, (64, 68, 78, 255))
     for tx_c in (1, 4, 7):
-        tex.put(fx + tx_c, fy + 2, (166, 172, 180, 255))
+        tex.put(fx + tx_c, fy + 2, (172, 178, 186, 255))
 
     # 5. Skull Cheek Flanges: texOffs(96, 18), size (3, 4, 3)
     f = uv.register("skull_cheek", 96, 18, 3, 4, 3)
     for k, (x, y, w, h) in f.items():
-        tex.steel_panel(x, y, w, h, base=(174, 180, 188), jitter=4, seed=240 + len(k), rivets=False)
-    fx, fy, fw, fh = f["front"]
-    tex.put(fx + 1, fy + 1, (82, 88, 96, 255))  # cheek bolt
+        tex.steel_panel(x, y, w, h, base=(182, 186, 194), seed=240 + len(k), rivets=False)
 
     # 6. Crimson Cybernetic Optic Lens: texOffs(108, 18), size (3, 3, 2)
     f = uv.register("optic_lens", 108, 18, 3, 3, 2)
     for k, (x, y, w, h) in f.items():
-        tex.steel_panel(x, y, w, h, base=(56, 60, 68), jitter=3, seed=250 + len(k), rivets=False)
+        tex.steel_panel(x, y, w, h, base=(58, 62, 70), seed=250 + len(k), rivets=False)
     fx, fy, fw, fh = f["front"]
-    # Crimson outer rim + glowing hot core
     tex.fill(fx, fy, fx + 3, fy + 3, (175, 16, 26, 255))
     tex.put(fx + 1, fy + 1, (255, 225, 220, 255))
     tex.put(fx + 1, fy, (238, 42, 52, 255))
     tex.put(fx, fy + 1, (238, 42, 52, 255))
     tex.put(fx + 2, fy + 1, (238, 42, 52, 255))
     tex.put(fx + 1, fy + 2, (238, 42, 52, 255))
-    # Emissive glow layer for optic lens!
     glow.fill(fx, fy, fx + 3, fy + 3, (220, 18, 28, 255))
     glow.put(fx + 1, fy, (255, 48, 56, 255))
     glow.put(fx, fy + 1, (255, 48, 56, 255))
@@ -345,18 +298,15 @@ def build_overlord_textures():
         tex.fill(x, y, x + w, y + h, (235, 128, 18, 255))
         glow.fill(x, y, x + w, y + h, (235, 118, 14, 255))
         if k in ("front", "back", "left", "right"):
-            # Vertical bright golden filament core & dark metal corner cage struts
             tex.fill(x + 1, y + 1, x + w - 1, y + h - 1, (255, 198, 48, 255))
             tex.fill(x + 2, y + 1, x + 3, y + h - 1, (255, 244, 178, 255))
             glow.fill(x + 1, y + 1, x + w - 1, y + h - 1, (255, 186, 42, 255))
             glow.fill(x + 2, y + 1, x + 3, y + h - 1, (255, 248, 196, 255))
-            # Dark iron cage corner bars (not glowing!)
             for cy in range(y, y + h):
                 tex.put(x, cy, (92, 62, 34, 255))
                 tex.put(x + w - 1, cy, (72, 48, 28, 255))
                 glow.put(x, cy, (0, 0, 0, 0))
                 glow.put(x + w - 1, cy, (0, 0, 0, 0))
-            # Mid horizontal cage ring
             tex.fill(x, y + h - 1, x + w, y + h, (68, 52, 42, 255))
             glow.fill(x, y + h - 1, x + w, y + h, (0, 0, 0, 0))
         elif k == "top":
@@ -368,49 +318,46 @@ def build_overlord_textures():
     # 8. Beacon Pedestal: texOffs(104, 24), size (6, 2, 6)
     f = uv.register("beacon_pedestal", 104, 24, 6, 2, 6)
     for k, (x, y, w, h) in f.items():
-        tex.steel_panel(x, y, w, h, base=(74, 80, 88), jitter=4, seed=260 + len(k), rivets=False)
+        tex.steel_panel(x, y, w, h, base=(78, 84, 92), seed=260 + len(k), rivets=False)
 
     # 9. Twin Caterpillar Treads (Outer Track Belt): texOffs(0, 32), size (7, 9, 20)
     f = uv.register("tread_belt", 0, 32, 7, 9, 20)
-    # Top & bottom & front & back: ribbed dark gunmetal track cleats!
+    # Calm low-contrast gunmetal track cleats (14 RGB rhythm instead of harsh 40 RGB shimmer!)
     for k in ("top", "bottom", "front", "back"):
         x, y, w, h = f[k]
         for yy in range(y, y + h):
-            is_rib = (yy - y) % 2 == 0
-            c = (74, 78, 86, 255) if is_rib else (34, 38, 44, 255)
+            is_rib = ((yy - y) // 2) % 2 == 0
+            c = (64, 68, 76, 255) if is_rib else (48, 52, 60, 255)
             for xx in range(x, x + w):
-                edge = -16 if (xx == x or xx == x + w - 1) else 0
+                edge = -8 if (xx == x or xx == x + w - 1) else 0
                 tex.put(xx, yy, shade(c, edge))
-    # Left & right side faces (20x9): track rim + 3 steel road wheels + copper suspension beam!
+    # Left & right side faces (20x9): clean track rim + copper suspension + 4 steel road wheels
     for k in ("left", "right"):
         x, y, w, h = f[k]
-        tex.fill(x, y, x + w, y + h, (42, 46, 52, 255))
-        # Upper & lower rubber-steel track belt edges with teeth
+        tex.fill(x, y, x + w, y + h, (48, 52, 60, 255))
         for xx in range(x, x + w):
-            rib = (78, 82, 90, 255) if xx % 2 == 0 else (38, 42, 48, 255)
+            rib = (66, 70, 78, 255) if (xx // 2) % 2 == 0 else (48, 52, 60, 255)
             tex.put(xx, y, rib)
-            tex.put(xx, y + 1, (54, 58, 66, 255))
-            tex.put(xx, y + h - 2, (54, 58, 66, 255))
+            tex.put(xx, y + 1, (56, 60, 68, 255))
+            tex.put(xx, y + h - 2, (56, 60, 68, 255))
             tex.put(xx, y + h - 1, rib)
-        # Inner copper-orange suspension armor frame (like concept art!)
-        tex.fill(x + 1, y + 2, x + w - 1, y + h - 2, (148, 88, 48, 255))
-        tex.fill(x + 2, y + 3, x + w - 2, y + h - 3, (112, 66, 36, 255))
-        # 4 steel road wheels along the tread
+        tex.fill(x + 1, y + 2, x + w - 1, y + h - 2, (146, 88, 50, 255))
+        tex.fill(x + 2, y + 3, x + w - 2, y + h - 3, (118, 70, 40, 255))
         for wx in (x + 2, x + 7, x + 12, x + 16):
             tex.fill(wx, y + 3, wx + 3, y + 6, (108, 114, 124, 255))
-            tex.put(wx + 1, y + 4, (176, 112, 62, 255))  # bronze axle hub
-            tex.put(wx, y + 3, (152, 158, 168, 255))
+            tex.put(wx + 1, y + 4, (166, 108, 64, 255))
+            tex.put(wx, y + 3, (138, 144, 154, 255))
 
     # 10. Tread Front/Rear Drive Rollers: texOffs(54, 32), size (6, 6, 3)
     f = uv.register("tread_roller", 54, 32, 6, 6, 3)
     for k, (x, y, w, h) in f.items():
         if k in ("top", "bottom", "front", "back"):
             for yy in range(y, y + h):
-                c = (74, 78, 86, 255) if (yy - y) % 2 == 0 else (34, 38, 44, 255)
+                c = (64, 68, 76, 255) if ((yy - y) // 2) % 2 == 0 else (48, 52, 60, 255)
                 tex.fill(x, yy, x + w, yy + 1, c)
         else:
-            tex.steel_panel(x, y, w, h, base=(92, 98, 108), jitter=4, seed=310, rivets=False)
-            tex.fill(x + 1, y + 2, x + w - 1, y + h - 2, (168, 104, 56, 255))
+            tex.steel_panel(x, y, w, h, base=(94, 100, 110), seed=310, rivets=False)
+            tex.fill(x + 1, y + 2, x + w - 1, y + h - 2, (154, 96, 56, 255))
 
     # 11. Inner Tread Copper Suspension Frame: texOffs(54, 41), size (2, 6, 14)
     f = uv.register("tread_suspension", 54, 41, 2, 6, 14)
@@ -420,18 +367,16 @@ def build_overlord_textures():
     # 12. Lower Chassis / Pelvis Axle Block: texOffs(0, 61), size (12, 6, 12)
     f = uv.register("lower_chassis", 0, 61, 12, 6, 12)
     for k, (x, y, w, h) in f.items():
-        tex.steel_panel(x, y, w, h, base=(108, 114, 124), jitter=5, seed=340 + len(k), rivets=True)
+        tex.steel_panel(x, y, w, h, base=(108, 114, 124), seed=340 + len(k), rivets=False)
     fx, fy, fw, fh = f["front"]
-    # Front armored vent slats & copper trim bolts
-    tex.fill(fx + 2, fy + 1, fx + fw - 2, fy + fh - 1, (54, 58, 66, 255))
+    tex.fill(fx + 2, fy + 1, fx + fw - 2, fy + fh - 1, (70, 76, 86, 255))
     for vy in (fy + 2, fy + 4):
-        tex.fill(fx + 3, vy, fx + fw - 3, vy + 1, (148, 154, 164, 255))
+        tex.fill(fx + 3, vy, fx + fw - 3, vy + 1, (132, 138, 148, 255))
 
     # 13. Waist Turret Swivel Column: texOffs(48, 61), size (10, 5, 10)
     f = uv.register("waist_turret", 48, 61, 10, 5, 10)
     for k, (x, y, w, h) in f.items():
         tex.copper_panel(x, y, w, h, seed=360 + len(k))
-    # Tiny crimson reactor indicator LEDs on front waist
     fx, fy, fw, fh = f["front"]
     for lx in (fx + 2, fx + fw - 3):
         tex.put(lx, fy + 2, (235, 38, 42, 255))
@@ -442,54 +387,44 @@ def build_overlord_textures():
     for k, (x, y, w, h) in f.items():
         tex.copper_panel(x, y, w, h, seed=380 + len(k))
         if k in ("front", "back", "left", "right"):
-            # Iron heat-shield vents along pipe
-            for gy in (y + 1, y + 3, y + 5):
-                tex.fill(x, gy, x + w, gy + 1, (76, 80, 88, 255))
-                tex.put(x + 1, gy, (34, 36, 42, 255))
+            for gy in (y + 2, y + 5):
+                tex.fill(x, gy, x + w, gy + 1, (82, 86, 94, 255))
 
     f = uv.register("exhaust_rim", 100, 32, 4, 2, 4)
     for k, (x, y, w, h) in f.items():
-        tex.steel_panel(x, y, w, h, base=(68, 72, 80), jitter=4, seed=390 + len(k), rivets=False)
+        tex.steel_panel(x, y, w, h, base=(74, 78, 86), seed=390 + len(k), rivets=False)
     tx, ty, tw, th = f["top"]
-    tex.fill(tx + 1, ty + 1, tx + tw - 1, ty + th - 1, (18, 20, 24, 255))  # dark hollow flue opening!
+    tex.fill(tx + 1, ty + 1, tx + tw - 1, ty + th - 1, (22, 24, 28, 255))
 
     # 15. Heavy Shoulder Armor Block: texOffs(88, 43), size (7, 8, 9)
     f = uv.register("shoulder", 88, 43, 7, 8, 9)
     for k, (x, y, w, h) in f.items():
-        tex.steel_panel(x, y, w, h, base=(118, 124, 134), jitter=5, seed=410 + len(k), rivets=True)
-        # Bold golden-yellow lower industrial armor band (matches concept art shoulders!)
+        tex.steel_panel(x, y, w, h, base=(122, 128, 138), seed=410 + len(k), rivets=False)
         if k in ("front", "back", "left", "right"):
             tex.yellow_panel(x, y + h - 4, w, 4, seed=415 + len(k), hazard=False)
-            # Rivets on yellow plate
-            tex.put(x + 1, y + h - 3, (124, 82, 16, 255))
-            tex.put(x + w - 2, y + h - 3, (124, 82, 16, 255))
-            # Dark horizontal separation seam
-            tex.fill(x, y + h - 4, x + w, y + h - 3, (46, 50, 58, 255))
+            tex.fill(x, y + h - 4, x + w, y + h - 3, (78, 84, 92, 255))
 
     # 16. Upper Arm Hydraulic Strut: texOffs(88, 60), size (4, 7, 4)
     f = uv.register("upper_arm", 88, 60, 4, 7, 4)
     for k, (x, y, w, h) in f.items():
-        tex.steel_panel(x, y, w, h, base=(78, 84, 94), jitter=5, seed=430 + len(k), rivets=False)
+        tex.steel_panel(x, y, w, h, base=(86, 92, 102), seed=430 + len(k), rivets=False)
         if k in ("front", "back", "left", "right"):
-            # Bright chrome piston rod down center
-            tex.fill(x + 1, y + 1, x + 3, y + h - 1, (132, 140, 152, 255))
-            tex.fill(x + 1, y + 3, x + 3, y + 4, (46, 50, 58, 255))
+            tex.fill(x + 1, y + 1, x + 3, y + h - 1, (136, 142, 152, 255))
+            tex.fill(x + 1, y + 3, x + 3, y + 4, (64, 70, 78, 255))
 
     # 17. Forearm Yellow Hazard Gauntlet: texOffs(0, 79), size (6, 8, 6)
     f = uv.register("forearm", 0, 79, 6, 8, 6)
     for k, (x, y, w, h) in f.items():
         tex.yellow_panel(x, y, w, h, seed=450 + len(k), hazard=False)
         if k in ("front", "back", "left", "right"):
-            # Top steel cuff trim
-            tex.fill(x, y, x + w, y + 1, (72, 78, 86, 255))
-            # Lower diagonal black-and-yellow hazard stripes!
+            tex.fill(x, y, x + w, y + 1, (82, 88, 98, 255))
             tex.yellow_panel(x, y + 4, w, 4, seed=455 + len(k), hazard=True)
-            tex.fill(x, y + 3, x + w, y + 4, (64, 68, 76, 255))
+            tex.fill(x, y + 3, x + w, y + 4, (74, 80, 88, 255))
 
     # 18. Wrist Collar / Servo Joint: texOffs(24, 79), size (5, 3, 5)
     f = uv.register("wrist", 24, 79, 5, 3, 5)
     for k, (x, y, w, h) in f.items():
-        tex.steel_panel(x, y, w, h, base=(68, 74, 82), jitter=4, seed=470 + len(k), rivets=False)
+        tex.steel_panel(x, y, w, h, base=(76, 82, 92), seed=470 + len(k), rivets=False)
 
     # 19. Pincer Claw Base (Yellow Knuckle): texOffs(44, 79), size (2, 5, 3)
     f = uv.register("pincer_base", 44, 79, 2, 5, 3)
@@ -499,21 +434,20 @@ def build_overlord_textures():
     # 20. Pincer Claw Tip (Gunmetal Steel Blade): texOffs(54, 79), size (2, 5, 3)
     f = uv.register("pincer_tip", 54, 79, 2, 5, 3)
     for k, (x, y, w, h) in f.items():
-        tex.steel_panel(x, y, w, h, base=(96, 102, 112), jitter=4, seed=490 + len(k), rivets=False)
+        tex.steel_panel(x, y, w, h, base=(104, 110, 120), seed=490 + len(k), rivets=False)
         if k in ("front", "back", "left", "right"):
-            tex.fill(x, y + h - 1, x + w, y + h, (164, 172, 184, 255))  # sharpened claw edge!
+            tex.fill(x, y + h - 1, x + w, y + h, (158, 164, 174, 255))
 
     # 21. Beacon Top Cap: texOffs(64, 79), size (4, 1, 4)
     f = uv.register("beacon_cap", 64, 79, 4, 1, 4)
     for k, (x, y, w, h) in f.items():
-        tex.steel_panel(x, y, w, h, base=(66, 70, 78), jitter=3, seed=500 + len(k), rivets=False)
+        tex.steel_panel(x, y, w, h, base=(74, 80, 88), seed=500 + len(k), rivets=False)
 
     # 22. Back Cooling Core / Battery Pack: texOffs(0, 93), size (14, 12, 4)
     f = uv.register("back_pack", 0, 93, 14, 12, 4)
     for k, (x, y, w, h) in f.items():
-        tex.steel_panel(x, y, w, h, base=(96, 102, 112), jitter=5, seed=510 + len(k), rivets=True)
+        tex.steel_panel(x, y, w, h, base=(104, 110, 120), seed=510 + len(k), rivets=(k == "back"))
     bx, by, bw, bh = f["back"]
-    # Copper cooling fins + glowing amber power cells on rear core!
     tex.copper_panel(bx + 2, by + 2, bw - 4, 4, seed=515)
     for px in (bx + 3, bx + 6, bx + 9):
         tex.fill(px, by + 7, px + 2, by + 10, (240, 140, 24, 255))

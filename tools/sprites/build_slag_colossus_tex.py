@@ -23,27 +23,27 @@ SPAWN_EGG_SPRITE = os.path.join(TEX_ROOT, "item", "slag_colossus_spawn_egg.png")
 
 CLEAR = (0, 0, 0, 0)
 
-# --- Mojang Jappa Palette (faithful to approved Slag Colossus concept art) ---
-# Dark charcoal-slate oil-shale stone (cool purplish-slate charcoal tones)
-SHALE_DEEP   = (30, 27, 36, 255)
-SHALE_DARK   = (42, 38, 49, 255)
-SHALE_MID    = (56, 51, 64, 255)
-SHALE_LIGHT  = (73, 67, 82, 255)
-SHALE_HIGH   = (92, 85, 102, 255)
-SHALE_WARM   = (66, 50, 56, 255)   # scorched stone rim next to magma veins
+# --- Calm Mojang Jappa Palette (Warden / Blackstone / Deepslate oil-shale) ---
+# Tight low-contrast charcoal-slate ramp (~10-12 RGB steps, zero gravelly static)
+SHALE_DEEP   = (33, 30, 40, 255)   # eye sockets, knuckle grooves, deep shadow
+SHALE_DARK   = (44, 41, 53, 255)   # shaded lower slabs & subtle strata bands
+SHALE_MID    = (55, 51, 65, 255)   # calm primary shale rock (~70% of surface)
+SHALE_LIGHT  = (67, 63, 79, 255)   # soft upper catchlight & broad top slabs
+SHALE_HIGH   = (79, 75, 92, 255)   # sparing top-face highlight
+SHALE_WARM   = (64, 44, 48, 255)   # subtle scorched rim hugging magma veins
 
-# Glossy black crude-oil / tar shoulder caps
-TAR_DEEP     = (10, 9, 13, 255)
-TAR_DARK     = (17, 16, 22, 255)
-TAR_MID      = (26, 25, 34, 255)
-TAR_SHEEN    = (44, 43, 56, 255)   # glossy oil highlight
+# Glossy smooth black crude-oil / tar shoulder caps
+TAR_DEEP     = (14, 13, 19, 255)
+TAR_DARK     = (21, 20, 28, 255)
+TAR_MID      = (30, 29, 39, 255)
+TAR_SHEEN    = (48, 47, 62, 255)   # clean glossy oil highlight
 
-# Molten orange-yellow magma veins & eyes
-MAGMA_CRUST  = (138, 32, 8, 255)
-MAGMA_RED    = (212, 64, 10, 255)
-MAGMA_ORANGE = (255, 128, 18, 255)
-MAGMA_GOLD   = (255, 198, 48, 255)
-MAGMA_WHITE  = (255, 244, 168, 255)
+# Molten orange-yellow magma veins & eyes (crisp readable focal contrast)
+MAGMA_CRUST  = (138, 34, 10, 255)
+MAGMA_RED    = (214, 66, 12, 255)
+MAGMA_ORANGE = (255, 130, 20, 255)
+MAGMA_GOLD   = (255, 202, 54, 255)
+MAGMA_WHITE  = (255, 244, 174, 255)
 
 # Exact box UV definitions matching SlagColossusModel.java!
 # Format: name -> (u, v, w, h, d)
@@ -156,114 +156,103 @@ class Canvas:
 
 
 def paint_shale_face(diffuse, box_name, face, seed=0, shade_bias=0):
-    """Paints chunky Jappa-style layered oil-shale basalt rock with directional lighting."""
+    """Paints calm Mojang Warden/Blackstone-style broad charcoal-slate oil-shale slabs (zero gravelly static)."""
     x0, y0, fw, fh = face_rect(box_name, face)
     shades = [SHALE_DEEP, SHALE_DARK, SHALE_MID, SHALE_LIGHT, SHALE_HIGH]
 
     for ly in range(fh):
+        v_frac = ly / max(1, fh - 1)
         for lx in range(fw):
-            # Chunky basalt/shale block strata (2x2 and 3x2 stone plates)
-            bx = lx // 2
+            # Broad 4x2 horizontal basalt/shale slab clusters (leaving ~70% calm SHALE_MID!)
+            bx = (lx + (ly // 2)) // 4
             by = ly // 2
-            plate_h = hash2d(bx, by, seed + 17) % 100
-            fine_h = hash2d(lx, ly, seed + 91) % 100
+            slab_h = hash2d(bx, by, seed + 17) % 100
 
-            # Base index 2 (MID)
             idx = 2
-            if plate_h < 22:
-                idx -= 1
-            elif plate_h > 78:
-                idx += 1
-
-            # Subtle per-pixel rocky grain
-            if fine_h < 18:
-                idx -= 1
-            elif fine_h > 85:
-                idx += 1
-
-            # Horizontal sedimentary oil-shale strata lines
-            if ly % 4 == 0 and (hash2d(lx // 3, ly, seed + 5) % 3 == 0):
-                idx -= 1
-
-            # Top-edge light catch & bottom-edge ambient occlusion
             if face == "top":
-                idx += 1
-                if lx == 0 or ly == 0 or lx == fw - 1 or ly == fh - 1:
-                    idx -= 1
+                idx = 3
+                if slab_h < 22:
+                    idx = 2
+                elif slab_h > 84:
+                    idx = 4
             elif face == "bottom":
-                idx -= 1
+                idx = 1
+                if slab_h < 24:
+                    idx = 0
             else:
-                if ly == 0:
-                    idx += 1
-                elif ly == fh - 1:
-                    idx -= 1
-                if lx == 0 or lx == fw - 1:
-                    if fine_h < 55:
-                        idx -= 1
+                # Calm vertical lighting + subtle broad strata bands
+                if slab_h < 18:
+                    idx = 1
+                elif slab_h > 82 and v_frac < 0.65:
+                    idx = 3
+
+                # Soft directional top catchlight & bottom grounding (no harsh 1px picture-frame borders)
+                if ly == 0 and fh >= 3:
+                    idx = min(3, idx + 1)
+                elif ly == fh - 1 and fh >= 4:
+                    idx = max(1, idx - 1)
 
             idx = max(0, min(4, idx + shade_bias))
             diffuse.set(x0 + lx, y0 + ly, shades[idx])
 
 
 def paint_tar_face(diffuse, box_name, face, seed=0, drip_bottom=False):
-    """Paints glossy thick black crude-oil/tar with subtle purple-slate specular sheen."""
+    """Paints smooth, glossy obsidian-black crude-oil/tar with cohesive specular sheen (zero static)."""
     x0, y0, fw, fh = face_rect(box_name, face)
     for ly in range(fh):
         for lx in range(fw):
-            h = hash2d(lx, ly, seed + 303) % 100
             if face == "top":
-                # Glossy pooled tar top with specular highlight band
-                if (lx in (2, 3, 4) and ly in (2, 3)) or (lx in (fw - 4, fw - 3) and ly == 2):
+                # Smooth pooled glossy tar with cohesive specular highlight patch
+                if (2 <= lx <= 4 and 2 <= ly <= 3) or (lx == fw - 3 and 2 <= ly <= 3):
                     col = TAR_SHEEN
-                elif lx == 0 or ly == 0 or lx == fw - 1 or ly == fh - 1:
-                    col = TAR_DEEP
-                elif h > 72:
+                elif (1 <= lx <= 5 and 1 <= ly <= 4) or (fw - 4 <= lx <= fw - 2 and 1 <= ly <= 4):
                     col = TAR_MID
+                elif ly == fh - 1 or lx == fw - 1:
+                    col = TAR_DEEP
                 else:
                     col = TAR_DARK
             elif face == "bottom":
                 col = TAR_DEEP
             else:
-                # Dripping vertical oil ridges on sides
-                ridge = (lx + (hash2d(lx, 0, seed + 19) % 2)) % 3 == 0
+                # Smooth glossy upper lip & calm dark tar curtain
                 if ly == 0:
-                    col = TAR_SHEEN if (lx % 3 == 1 and lx > 0 and lx < fw - 1) else TAR_MID
+                    col = TAR_SHEEN if (2 <= lx <= fw - 3 and (lx // 2) % 2 == 1) else TAR_MID
+                elif ly == 1:
+                    col = TAR_MID if (2 <= lx <= fw - 3) else TAR_DARK
                 elif drip_bottom and ly == fh - 1:
-                    # Jagged oil drip edge at bottom of shoulder cap
-                    drip = hash2d(lx, 7, seed + 77) % 3
-                    col = TAR_DEEP if drip == 0 else TAR_DARK
-                elif ridge and ly <= fh - 2 and h > 40:
-                    col = TAR_MID if ly < 2 else TAR_DARK
-                elif h < 25:
-                    col = TAR_DEEP
+                    col = TAR_DEEP if (lx // 2) % 2 == 0 else TAR_DARK
                 else:
                     col = TAR_DARK
             diffuse.set(x0 + lx, y0 + ly, col)
 
 
 def paint_tar_drips_on_upper_arm(diffuse, box_name, seed=0):
-    """Paints thick black crude-oil drips running down the top of the shale upper arm."""
+    """Paints smooth, cohesive rounded crude-oil drip lobes running down the top of the shale upper arm."""
     for face in ("front", "back", "left", "right"):
         x0, y0, fw, fh = face_rect(box_name, face)
         for lx in range(fw):
-            # Vary drip length between 2 and 6 pixels from the top of the upper arm
-            drip_len = 2 + (hash2d(lx, ord(face[0]), seed + 411) % 5)
-            for ly in range(min(drip_len, fh)):
+            # Smooth 2px-wide cohesive drip lobes (no ragged 1px teeth or checkerboards!)
+            lobe_id = lx // 2
+            lobe_len = 2 + (hash2d(lobe_id, ord(face[0]), seed + 411) % 3) * 2
+            # Softly taper edges of wide lobes by 1px for rounded droplet look
+            drip_len = min(fh, max(2, lobe_len - (1 if (lx % 2 == 1 and lobe_len >= 5) else 0)))
+            for ly in range(drip_len):
                 if ly == drip_len - 1:
                     col = TAR_DEEP
                 elif ly == 0 and lx % 3 == 1:
                     col = TAR_SHEEN
-                elif (lx + ly) % 2 == 0:
-                    col = TAR_DARK
+                elif ly <= 1:
+                    col = TAR_MID
                 else:
-                    col = TAR_MID if ly == 1 else TAR_DEEP
+                    col = TAR_DARK
                 diffuse.set(x0 + lx, y0 + ly, col)
 
 
 def draw_magma_crack(diffuse, glow, box_name, face, points, hot_core=True):
-    """Draws a glowing jagged molten-orange magma fissure across a face onto both diffuse & glow layers."""
+    """Draws a crisp, readable molten-orange magma fissure across a face onto both diffuse & glow layers."""
     x0, y0, fw, fh = face_rect(box_name, face)
     crack_pixels = []
+    seen = set()
     for i in range(len(points) - 1):
         ax, ay = points[i]
         bx, by = points[i + 1]
@@ -272,41 +261,33 @@ def draw_magma_crack(diffuse, glow, box_name, face, points, hot_core=True):
             t = s / steps
             px = int(round(ax + (bx - ax) * t))
             py = int(round(ay + (by - ay) * t))
-            if 0 <= px < fw and 0 <= py < fh:
+            if 0 <= px < fw and 0 <= py < fh and (px, py) not in seen:
+                seen.add((px, py))
                 crack_pixels.append((px, py))
 
-    crack_set = set(crack_pixels)
-
-    # 1. Scorched dark-red heat halo around crack on diffuse
-    for (px, py) in crack_set:
+    # 1. Clean subtle scorched warm-slate halo hugging the magma fissure on diffuse (no random confetti)
+    for (px, py) in crack_pixels:
         for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
             nx, ny = px + dx, py + dy
-            if 0 <= nx < fw and 0 <= ny < fh and (nx, ny) not in crack_set:
-                h = hash2d(nx, ny, 901) % 10
-                if h < 5:
+            if 0 <= nx < fw and 0 <= ny < fh and (nx, ny) not in seen:
+                cur = diffuse.get(x0 + nx, y0 + ny)
+                if cur not in (MAGMA_RED, MAGMA_ORANGE, MAGMA_GOLD, MAGMA_WHITE, TAR_DEEP, TAR_DARK, TAR_MID, TAR_SHEEN):
                     diffuse.set(x0 + nx, y0 + ny, SHALE_WARM)
-                elif h < 7:
-                    diffuse.set(x0 + nx, y0 + ny, MAGMA_CRUST)
-                    glow.set(x0 + nx, y0 + ny, (130, 30, 6, 175))
 
-    # 2. Molten crack interior on both diffuse and glow
+    # 2. Smooth molten temperature progression along the crack on both diffuse & glow
+    n = len(crack_pixels)
     for idx, (px, py) in enumerate(crack_pixels):
-        is_end = (idx == 0 or idx == len(crack_pixels) - 1)
-        h = hash2d(px, py, 555) % 10
-        if is_end:
-            dcol = MAGMA_RED
-            gcol = MAGMA_RED
-        elif hot_core and h < 4:
-            dcol = MAGMA_GOLD
-            gcol = MAGMA_GOLD
-        elif hot_core and h == 4:
-            dcol = MAGMA_WHITE
-            gcol = MAGMA_WHITE
+        center_dist = abs((idx / max(1, n - 1)) - 0.5) * 2.0  # 0 at center, 1 at ends
+        if idx == 0 or idx == n - 1:
+            col = MAGMA_RED
+        elif hot_core and n >= 8 and center_dist < 0.14:
+            col = MAGMA_WHITE
+        elif hot_core and center_dist < 0.55:
+            col = MAGMA_GOLD
         else:
-            dcol = MAGMA_ORANGE
-            gcol = MAGMA_ORANGE
-        diffuse.set(x0 + px, y0 + py, dcol)
-        glow.set(x0 + px, y0 + py, gcol)
+            col = MAGMA_ORANGE
+        diffuse.set(x0 + px, y0 + py, col)
+        glow.set(x0 + px, y0 + py, col)
 
 
 def build_entity_textures():
@@ -332,16 +313,16 @@ def build_entity_textures():
         for f_idx, face in enumerate(("top", "bottom", "right", "front", "left", "back")):
             paint_tar_face(diffuse, name, face, seed=500 + idx * 19 + f_idx, drip_bottom=True)
 
-    # Add dripping black crude oil running down onto the upper arms from the caps
+    # Add smooth dripping black crude oil running down onto the upper arms from the caps
     paint_tar_drips_on_upper_arm(diffuse, "right_upper_arm", seed=601)
     paint_tar_drips_on_upper_arm(diffuse, "left_upper_arm", seed=602)
 
-    # Also add a subtle puddle of dark tar along the top rim of the chest shoulders
+    # Clean cohesive dark tar trim along the outer shoulder edges of chest top
     cx0, cy0, cfw, cfh = face_rect("chest", "top")
     for ly in range(cfh):
         for lx in range(cfw):
-            if (lx < 2 or lx >= cfw - 2) and (hash2d(lx, ly, 777) % 3 != 0):
-                diffuse.set(cx0 + lx, cy0 + ly, TAR_DARK)
+            if lx < 2 or lx >= cfw - 2:
+                diffuse.set(cx0 + lx, cy0 + ly, TAR_DARK if (1 <= ly <= cfh - 2) else TAR_DEEP)
 
     # 3. Paint the iconic glowing face on the head (10x10 front face)
     hx0, hy0, hfw, hfh = face_rect("head", "front")
@@ -490,27 +471,27 @@ def build_trophy_sprite():
     ]
     pal = {
         ".": CLEAR,
-        "o": TAR_DEEP,
-        "t": TAR_SHEEN,
-        "d": SHALE_DARK,
-        "m": SHALE_MID,
-        "l": SHALE_LIGHT,
-        "1": SHALE_HIGH,
-        "r": MAGMA_RED,
-        "g": MAGMA_ORANGE,
-        "y": MAGMA_GOLD,
-        "w": MAGMA_WHITE,
+        "o": (10, 9, 13, 255),
+        "t": (44, 43, 56, 255),
+        "d": (42, 38, 49, 255),
+        "m": (56, 51, 64, 255),
+        "l": (73, 67, 82, 255),
+        "1": (92, 85, 102, 255),
+        "r": (212, 64, 10, 255),
+        "g": (255, 128, 18, 255),
+        "y": (255, 198, 48, 255),
+        "w": (255, 244, 168, 255),
     }
     for y, row in enumerate(art):
         for x, ch in enumerate(row):
             c.set(x, y, pal[ch])
 
     # Add glowing ember flecks floating slightly off top & tar drip at bottom
-    c.set(7, 1, MAGMA_ORANGE)
-    c.set(8, 2, MAGMA_RED)
-    c.set(2, 8, TAR_DEEP)
-    c.set(13, 8, TAR_DEEP)
-    c.set(13, 9, TAR_MID)
+    c.set(7, 1, (255, 128, 18, 255))
+    c.set(8, 2, (212, 64, 10, 255))
+    c.set(2, 8, (10, 9, 13, 255))
+    c.set(13, 8, (10, 9, 13, 255))
+    c.set(13, 9, (26, 25, 34, 255))
 
     write_png(TROPHY_SPRITE, 16, 16, c.px)
     print(f"Wrote {TROPHY_SPRITE} (16x16)")
@@ -541,25 +522,25 @@ def build_spawn_egg_sprite():
     ]
     pal = {
         ".": CLEAR,
-        "o": TAR_DEEP,
-        "t": TAR_MID,
-        "d": SHALE_DARK,
-        "m": SHALE_MID,
-        "l": SHALE_LIGHT,
-        "r": MAGMA_RED,
-        "g": MAGMA_ORANGE,
-        "y": MAGMA_GOLD,
+        "o": (10, 9, 13, 255),
+        "t": (26, 25, 34, 255),
+        "d": (42, 38, 49, 255),
+        "m": (56, 51, 64, 255),
+        "l": (73, 67, 82, 255),
+        "r": (212, 64, 10, 255),
+        "g": (255, 128, 18, 255),
+        "y": (255, 198, 48, 255),
     }
     for y, row in enumerate(art):
         for x, ch in enumerate(row):
             c.set(x, y, pal[ch])
     # Specular tar shine pixel on top-left of egg
-    c.set(6, 2, TAR_SHEEN)
-    c.set(5, 3, TAR_SHEEN)
+    c.set(6, 2, (44, 43, 56, 255))
+    c.set(5, 3, (44, 43, 56, 255))
     # White-hot eye/core glints
-    c.set(5, 6, MAGMA_WHITE)
-    c.set(10, 6, MAGMA_WHITE)
-    c.set(8, 9, MAGMA_WHITE)
+    c.set(5, 6, (255, 244, 168, 255))
+    c.set(10, 6, (255, 244, 168, 255))
+    c.set(8, 9, (255, 244, 168, 255))
 
     write_png(SPAWN_EGG_SPRITE, 16, 16, c.px)
     print(f"Wrote {SPAWN_EGG_SPRITE} (16x16)")
