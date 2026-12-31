@@ -1,15 +1,32 @@
 {
   "model": {
-    "type": "minecraft:condition",
-    "property": "minecraft:has_component",
-    "component": "tomyen:rocket_in_flight",
-    "on_true": {
-      "type": "minecraft:model",
-      "model": "tomyen:item/pg7_homing_rocket_flight"
-    },
-    "on_false": {
-      "type": "minecraft:model",
-      "model": "tomyen:item/pg7_homing_rocket"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "ground",
+          "fixed"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "tomyen:item/pg7_homing_rocket_gui"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:condition",
+      "property": "minecraft:has_component",
+      "component": "tomyen:rocket_in_flight",
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "tomyen:item/pg7_homing_rocket_flight"
+      },
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "tomyen:item/pg7_homing_rocket"
+      }
     }
   }
 }
