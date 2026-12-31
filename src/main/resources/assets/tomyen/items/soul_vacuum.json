@@ -1,40 +1,57 @@
 {
   "model": {
-    "type": "minecraft:range_dispatch",
-    "property": "tomyen:soul_fill",
-    "entries": [
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
       {
-        "threshold": 0.01,
+        "when": [
+          "gui",
+          "ground",
+          "fixed"
+        ],
         "model": {
           "type": "minecraft:model",
-          "model": "tomyen:item/soul_vacuum_1"
-        }
-      },
-      {
-        "threshold": 0.26,
-        "model": {
-          "type": "minecraft:model",
-          "model": "tomyen:item/soul_vacuum_2"
-        }
-      },
-      {
-        "threshold": 0.51,
-        "model": {
-          "type": "minecraft:model",
-          "model": "tomyen:item/soul_vacuum_3"
-        }
-      },
-      {
-        "threshold": 0.76,
-        "model": {
-          "type": "minecraft:model",
-          "model": "tomyen:item/soul_vacuum_4"
+          "model": "tomyen:item/soul_vacuum_gui"
         }
       }
     ],
     "fallback": {
-      "type": "minecraft:model",
-      "model": "tomyen:item/soul_vacuum_0"
+      "type": "minecraft:range_dispatch",
+      "property": "tomyen:soul_fill",
+      "entries": [
+        {
+          "threshold": 0.01,
+          "model": {
+            "type": "minecraft:model",
+            "model": "tomyen:item/soul_vacuum_1"
+          }
+        },
+        {
+          "threshold": 0.26,
+          "model": {
+            "type": "minecraft:model",
+            "model": "tomyen:item/soul_vacuum_2"
+          }
+        },
+        {
+          "threshold": 0.51,
+          "model": {
+            "type": "minecraft:model",
+            "model": "tomyen:item/soul_vacuum_3"
+          }
+        },
+        {
+          "threshold": 0.76,
+          "model": {
+            "type": "minecraft:model",
+            "model": "tomyen:item/soul_vacuum_4"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "tomyen:item/soul_vacuum_0"
+      }
     }
   }
 }
