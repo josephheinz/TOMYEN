@@ -45,6 +45,13 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import com.jheinz.tomyen.alien.Aliens;
+import com.jheinz.tomyen.blueprint.Blueprints;
+import com.jheinz.tomyen.casino.Casinos;
+import com.jheinz.tomyen.fishing.Fishing;
+import com.jheinz.tomyen.meteorite.Meteorites;
+import com.jheinz.tomyen.voidsteel.Voidsteel;
+
 /**
  * Automated 24/7 Villager-replacement Kiosk implementing vanilla's {@link Merchant} interface directly.
  * Absorbs a nearby villager's soul (profession, biome type, level, XP, and trades) with infinite stock,
@@ -136,6 +143,129 @@ public class AiKioskBlockEntity extends BlockEntity implements Merchant {
 		setTradingPlayer(player);
 		Component title = buildTitle();
 		openTradingScreen(player, title, currentLevel());
+	}
+
+	/**
+	 * Opens the High-Roller Casino Chip Exchange without touching the kiosk's emerald/villager trades or leveling.
+	 */
+	public void openChipExchangeMenu(ServerPlayer player) {
+		if (!online) {
+			player.sendOverlayMessage(Component.translatable("message.tomyen.datacenter.offline")
+					.withStyle(ChatFormatting.RED));
+			return;
+		}
+		ChipExchangeMerchant exchange = new ChipExchangeMerchant(this, chipExchangeOffers());
+		exchange.setTradingPlayer(player);
+		if (level instanceof ServerLevel serverLevel) {
+			serverLevel.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.7f, 1.35f);
+		}
+		player.sendOverlayMessage(Component.translatable("message.tomyen.datacenter.chip_exchange_open")
+				.withStyle(ChatFormatting.GOLD));
+		exchange.openTradingScreen(player, Component.translatable("container.tomyen.ai_kiosk.chip_exchange"), 5);
+	}
+
+	private static MerchantOffers chipExchangeOffers() {
+		MerchantOffers offers = new MerchantOffers();
+		// Encrypted Data Drives (feeds directly into Cluster Terminal decryption!)
+		offers.add(new MerchantOffer(new ItemCost(Casinos.CHIP_100, 1), Optional.empty(),
+				new ItemStack(DataCenters.ENCRYPTED_DATA_DRIVE, 1), 0, 99999, 0, 0.0f));
+		offers.add(new MerchantOffer(new ItemCost(Casinos.CHIP_100, 2), Optional.of(new ItemCost(Casinos.CHIP_25, 2)),
+				new ItemStack(DataCenters.ENCRYPTED_DATA_DRIVE, 3), 0, 99999, 0, 0.0f));
+		// Trophy Fishing Bait
+		offers.add(new MerchantOffer(new ItemCost(Casinos.CHIP_25, 1), Optional.empty(),
+				new ItemStack(Fishing.STAR_BAIT, 6), 0, 99999, 0, 0.0f));
+		// Rare Cosmic & Industrial Materials
+		offers.add(new MerchantOffer(new ItemCost(Casinos.CHIP_25, 2), Optional.empty(),
+				new ItemStack(Aliens.ALIEN_ALLOY, 4), 0, 99999, 0, 0.0f));
+		offers.add(new MerchantOffer(new ItemCost(Casinos.CHIP_100, 1), Optional.empty(),
+				new ItemStack(Meteorites.STAR_CRYSTAL_SHARD, 4), 0, 99999, 0, 0.0f));
+		offers.add(new MerchantOffer(new ItemCost(Casinos.CHIP_500, 1), Optional.empty(),
+				new ItemStack(Voidsteel.VOID_FLUX, 4), 0, 99999, 0, 0.0f));
+		// Blueprint & High-Tier Tech Hardware
+		offers.add(new MerchantOffer(new ItemCost(Casinos.CHIP_100, 1), Optional.empty(),
+				Blueprints.stack(Blueprints.SUPPRESSOR), 0, 99999, 0, 0.0f));
+		offers.add(new MerchantOffer(new ItemCost(Casinos.CHIP_500, 1), Optional.empty(),
+				new ItemStack(DataCenters.GPU_BLADE, 1), 0, 99999, 0, 0.0f));
+		offers.add(new MerchantOffer(new ItemCost(Casinos.CHIP_1000, 1), Optional.empty(),
+				new ItemStack(DataCenters.SINGULARITY_SILICON, 2), 0, 99999, 0, 0.0f));
+		offers.add(new MerchantOffer(new ItemCost(Casinos.CHIP_5000, 1), Optional.empty(),
+				new ItemStack(DataCenters.FRONTIER_CORE, 1), 0, 99999, 0, 0.0f));
+		return offers;
+	}
+
+	/** Isolated Merchant proxy for the High-Roller Chip Exchange so villager XP/trades stay 100% intact. */
+	private static final class ChipExchangeMerchant implements Merchant {
+		private final AiKioskBlockEntity kiosk;
+		private MerchantOffers offers;
+		private @Nullable Player customer;
+
+		ChipExchangeMerchant(AiKioskBlockEntity kiosk, MerchantOffers offers) {
+			this.kiosk = kiosk;
+			this.offers = offers;
+		}
+
+		@Override
+		public void setTradingPlayer(@Nullable Player player) {
+			this.customer = player;
+		}
+
+		@Override
+		public @Nullable Player getTradingPlayer() {
+			return customer;
+		}
+
+		@Override
+		public MerchantOffers getOffers() {
+			return offers;
+		}
+
+		@Override
+		public void overrideOffers(MerchantOffers offers) {
+			this.offers = offers;
+		}
+
+		@Override
+		public void notifyTrade(MerchantOffer offer) {
+			if (kiosk.level instanceof ServerLevel sl) {
+				sl.playSound(null, kiosk.worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.8f, 1.45f);
+				sl.sendParticles(ParticleTypes.END_ROD,
+						kiosk.worldPosition.getX() + 0.5, kiosk.worldPosition.getY() + 1.15, kiosk.worldPosition.getZ() + 0.5,
+						8, 0.25, 0.25, 0.25, 0.04);
+			}
+		}
+
+		@Override
+		public void notifyTradeUpdated(ItemStack stack) {
+		}
+
+		@Override
+		public int getVillagerXp() {
+			return 0;
+		}
+
+		@Override
+		public void overrideXp(int xp) {
+		}
+
+		@Override
+		public boolean showProgressBar() {
+			return false;
+		}
+
+		@Override
+		public SoundEvent getNotifyTradeSound() {
+			return SoundEvents.AMETHYST_BLOCK_CHIME;
+		}
+
+		@Override
+		public boolean isClientSide() {
+			return kiosk.isClientSide();
+		}
+
+		@Override
+		public boolean stillValid(Player player) {
+			return kiosk.stillValid(player);
+		}
 	}
 
 	private Component buildTitle() {

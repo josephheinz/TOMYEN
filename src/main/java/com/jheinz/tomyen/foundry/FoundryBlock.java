@@ -8,10 +8,12 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -32,6 +34,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 import com.jheinz.tomyen.ModBlocks;
+import com.jheinz.tomyen.fishing.fish.Fishes;
 
 /** The Foundry: faces the player who placed it, and glows while it's smelting. */
 public class FoundryBlock extends BaseEntityBlock {
@@ -51,6 +54,18 @@ public class FoundryBlock extends BaseEntityBlock {
 	@Override
 	public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
 		return level instanceof ServerLevel ? createTickerHelper(type, ModBlocks.FOUNDRY_ENTITY, FoundryBlockEntity::serverTick) : null;
+	}
+
+	@Override
+	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+			InteractionHand hand, BlockHitResult hit) {
+		if (stack.is(Fishes.FISH_OIL) && level.getBlockEntity(pos) instanceof FoundryBlockEntity foundry) {
+			if (level instanceof ServerLevel server) {
+				foundry.applyOilBoost(server, player, stack);
+			}
+			return InteractionResult.SUCCESS;
+		}
+		return super.useItemOn(stack, state, level, pos, player, hand, hit);
 	}
 
 	@Override

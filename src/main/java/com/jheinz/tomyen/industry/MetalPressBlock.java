@@ -24,6 +24,8 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import org.jspecify.annotations.Nullable;
 
+import com.jheinz.tomyen.fishing.fish.Fishes;
+
 /**
  * The Metal Press: a frame with a heavy ram over an anvil bed. Use ingots on it to stack them on the bed, then give
  * it a redstone pulse: the ram slams down and stamps one ingot into a plate or sheet (see
@@ -64,10 +66,19 @@ public class MetalPressBlock extends BaseEntityBlock {
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
 			BlockHitResult hit) {
-		if (!MetalPressBlockEntity.isPressable(stack) || !(level.getBlockEntity(pos) instanceof MetalPressBlockEntity press)) {
+		if (!(level.getBlockEntity(pos) instanceof MetalPressBlockEntity press)) {
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		}
-		if (!level.isClientSide() && !press.load(stack)) {
+		if (stack.is(Fishes.FISH_OIL)) {
+			if (level instanceof ServerLevel server) {
+				press.lubricate(server, player, stack);
+			}
+			return InteractionResult.SUCCESS;
+		}
+		if (!MetalPressBlockEntity.isPressable(stack)) {
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
+		}
+		if (!level.isClientSide() && !press.load(stack, player)) {
 			return InteractionResult.FAIL;
 		}
 		return InteractionResult.SUCCESS;
@@ -75,7 +86,14 @@ public class MetalPressBlock extends BaseEntityBlock {
 
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-		if (!(level.getBlockEntity(pos) instanceof MetalPressBlockEntity press) || press.isEmpty()) {
+		if (!(level.getBlockEntity(pos) instanceof MetalPressBlockEntity press)) {
+			return InteractionResult.PASS;
+		}
+		if (press.isEmpty()) {
+			if (!level.isClientSide() && press.lubricatedCharges() > 0) {
+				press.showLubricationOverlay(player);
+				return InteractionResult.SUCCESS;
+			}
 			return InteractionResult.PASS;
 		}
 		if (!level.isClientSide()) {

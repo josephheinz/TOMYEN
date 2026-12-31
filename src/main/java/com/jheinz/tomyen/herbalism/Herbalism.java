@@ -282,6 +282,8 @@ public final class Herbalism {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
 				!(source.getDirectEntity() instanceof Vampire && entity.hasEffect(GARLIC_BREATH)));
 		ItemComponentTooltipProviderRegistry.addLast(WOLFSBANE_COATING, Wolfsbane::tooltip);
+		ItemComponentTooltipProviderRegistry.addLast(com.jheinz.tomyen.ModComponents.HERBAL_COATING, HerbalCoating::tooltip);
+		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, MyMod.id("herbal_coating"), HerbalCoatingRecipe.SERIALIZER);
 		DispenserBlock.registerProjectileBehavior(WOLFSBANE_ARROW);
 
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(output -> {

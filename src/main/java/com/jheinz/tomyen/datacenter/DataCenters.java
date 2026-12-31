@@ -296,6 +296,18 @@ public final class DataCenters {
 	public static final Item SAFETY_CHIP = simpleItem("safety_chip", 16, Rarity.UNCOMMON);
 	public static final Item FRIED_GPU = simpleItem("fried_gpu", 16, Rarity.COMMON);
 	public static final Item SINGULARITY_SILICON = simpleItem("singularity_silicon", 64, Rarity.EPIC);
+	public static final Item ENCRYPTED_DATA_DRIVE = registerItem("encrypted_data_drive",
+			p -> new Item(p) {
+				@Override
+				public void appendHoverText(ItemStack stack, TooltipContext context,
+						net.minecraft.world.item.component.TooltipDisplay display,
+						java.util.function.Consumer<Component> tooltip, net.minecraft.world.item.TooltipFlag flag) {
+					tooltip.accept(Component.translatable("tooltip.tomyen.encrypted_data_drive.use")
+							.withStyle(ChatFormatting.AQUA));
+					tooltip.accept(Component.translatable("tooltip.tomyen.encrypted_data_drive.source")
+							.withStyle(ChatFormatting.GRAY));
+				}
+			}, new Item.Properties().stacksTo(16).rarity(Rarity.RARE));
 	public static final Item DATA_LINKER = simpleItem("data_linker", 1, Rarity.UNCOMMON);
 	public static final Item LAYOFF_NOTICE = simpleItem("layoff_notice", 16, Rarity.COMMON);
 
@@ -398,6 +410,7 @@ public final class DataCenters {
 						out.accept(RAM_MODULE);
 						out.accept(SAFETY_CHIP);
 						out.accept(SINGULARITY_SILICON);
+						out.accept(ENCRYPTED_DATA_DRIVE);
 						out.accept(FRIED_GPU);
 						out.accept(MAGIC_SMOKE);
 						out.accept(DATA_LINKER);
@@ -458,6 +471,7 @@ public final class DataCenters {
 
 	public static void initialize() {
 		DataCenterNetworking.initialize();
+		EncryptedDriveLoot.initialize();
 		FabricDefaultAttributeRegistry.register(COMPUTE_DRONE, ComputeDroneEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(VC_INVESTOR, VcInvestorEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(ROGUE_MAINFRAME, RogueMainframeEntity.createAttributes());

@@ -9,6 +9,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Containers;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -21,6 +22,8 @@ import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+
+import com.jheinz.tomyen.fishing.fish.Fishes;
 
 /**
  * The Refinery: three input slots, a fuel slot, the product and two byproduct slots. Like the Foundry it only
@@ -92,9 +95,9 @@ public class RefineryBlockEntity extends BaseContainerBlockEntity implements Wor
 		super(Industry.REFINERY_ENTITY, pos, state);
 	}
 
-	/** Ticks of refining a fuel item powers: coal 1600, coal block 16000, crude oil bucket 6400, lava bucket 20000, tar 800. */
+	/** Ticks of refining a fuel item powers: coal/fish oil 1600, crude oil bucket 6400, coal block 16000, lava bucket 20000, tar 800. */
 	public static int burnTicks(ItemStack stack) {
-		if (stack.is(Items.COAL) || stack.is(Items.CHARCOAL)) {
+		if (stack.is(Items.COAL) || stack.is(Items.CHARCOAL) || stack.is(Fishes.FISH_OIL)) {
 			return 1600;
 		}
 		if (stack.is(Items.COAL_BLOCK)) {
@@ -123,6 +126,16 @@ public class RefineryBlockEntity extends BaseContainerBlockEntity implements Wor
 				refinery.burn = refinery.burnTotal = ticks;
 				if (fuel.is(Items.LAVA_BUCKET) || fuel.is(Industry.CRUDE_OIL_BUCKET)) {
 					refinery.items.set(FUEL_SLOT, new ItemStack(Items.BUCKET));
+				} else if (fuel.is(Fishes.FISH_OIL)) {
+					fuel.shrink(1);
+					ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
+					if (fuel.isEmpty()) {
+						refinery.items.set(FUEL_SLOT, bottle);
+					} else if (refinery.fits(BYPRODUCT_SLOT + 1, bottle)) {
+						refinery.put(BYPRODUCT_SLOT + 1, bottle);
+					} else {
+						Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, bottle);
+					}
 				} else {
 					fuel.shrink(1);
 				}
@@ -251,7 +264,7 @@ public class RefineryBlockEntity extends BaseContainerBlockEntity implements Wor
 
 	@Override
 	public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction direction) {
-		// Outputs always come out below; empty buckets come out of fuel or input slots once emptied.
-		return direction == Direction.DOWN && (slot >= OUTPUT_SLOT || stack.is(Items.BUCKET));
+		// Outputs always come out below; empty buckets and glass bottles come out of fuel/input slots once emptied.
+		return direction == Direction.DOWN && (slot >= OUTPUT_SLOT || stack.is(Items.BUCKET) || stack.is(Items.GLASS_BOTTLE));
 	}
 }

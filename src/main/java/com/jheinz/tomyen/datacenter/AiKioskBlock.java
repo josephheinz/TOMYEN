@@ -28,6 +28,8 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
+import com.jheinz.tomyen.casino.CasinoChipItem;
+
 /**
  * The AI Kiosk: replaces a villager 24/7 with zero restock cooldowns! Place next to a villager (or lay one off with
  * a Layoff Notice) to absorb their trades. When your Data Center overheats, the Kiosk hallucinates absurd deals.
@@ -57,12 +59,23 @@ public class AiKioskBlock extends BaseEntityBlock {
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
 			InteractionHand hand, BlockHitResult hit) {
-		if (!level.isClientSide() && stack.is(DataCenters.DATA_LINKER) && level.getBlockEntity(pos) instanceof AiKioskBlockEntity kiosk) {
-			ClusterPos link = stack.get(DataCenters.LINKED_TERMINAL);
-			if (link != null) {
-				kiosk.setLinkedCluster(link);
-				player.sendOverlayMessage(Component.translatable("message.tomyen.datacenter.machine_linked")
-						.withStyle(ChatFormatting.AQUA));
+		if (level.getBlockEntity(pos) instanceof AiKioskBlockEntity kiosk) {
+			if (stack.is(DataCenters.DATA_LINKER)) {
+				if (!level.isClientSide()) {
+					ClusterPos link = stack.get(DataCenters.LINKED_TERMINAL);
+					if (link != null) {
+						kiosk.setLinkedCluster(link);
+						player.sendOverlayMessage(Component.translatable("message.tomyen.datacenter.machine_linked")
+								.withStyle(ChatFormatting.AQUA));
+						return InteractionResult.SUCCESS;
+					}
+				}
+				return InteractionResult.SUCCESS;
+			}
+			if (CasinoChipItem.isChip(stack)) {
+				if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
+					kiosk.openChipExchangeMenu(serverPlayer);
+				}
 				return InteractionResult.SUCCESS;
 			}
 		}

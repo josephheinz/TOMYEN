@@ -57,12 +57,6 @@ The Isle itself is built (gravestone, Revenant, depths, shades, Soul Tide). Stil
 - **Weapon skins.** Cosmetic finishes from rare drops, e.g. UFO chrome, a werewolf-fur grip, a fae-wood stock.
 - **Taxidermy.** Extend the Fish Mount idea to mobs you've killed, e.g. a werewolf head or a Cathode Walker screen on the wall.
 
-## Cross-System Connections
-- **Casino Chips ↔ AI Kiosk.** Connect Casino Chips to AI Kiosks (spend chips for rare blueprints, boss summoners, encrypted loot, or special stock).
-- **Fish Oil as Early Lubricant.** Use Fish Oil in the Metal Press / Foundry to temporarily boost/double processing speed (or feed early Refinery recipes).
-- **Herbalism-Coated Ammo, Magazines & Drills.** Vanilla tipped-arrow style coatings: dip magazines, bullets, or drill bits in herbal extracts (e.g. Wolfsbane-coated mags for werewolves, Radroot-coated drill that clears radiation while mining uranium, Garlic-coated rounds for vampires, Moonpetal coating).
-- **Data Centers ↔ Encrypted Blueprints & Wynncraft-Style Stat Rolls.** Mobs/bosses/loot drop encrypted blueprints or unidentified gear; feed FLOPS into the Cluster Terminal to decrypt/identify them with Wynncraft-style rolled stats/modifiers.
-
 ## Equipment Slots, Armor Set Bonuses & Active Weapons (3D Modeled)
 - **4-Slot Equipment Panel (Skyblock-style).** Add Necklace, 2× Ring, and Belt/Cloak slots to the player inventory — populated via crafting, rare mob/fishing/mining drops, Casino, and bosses, with Tinker-style combo upgrades.
 - **Armor Set Bonuses (existing metal sets):**

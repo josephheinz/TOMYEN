@@ -12,6 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 import com.jheinz.tomyen.ModEffects;
+import com.jheinz.tomyen.herbalism.HerbalCoating;
 import com.jheinz.tomyen.herbalism.HerbalRemedies;
 import com.jheinz.tomyen.powerarmor.PowerArmor;
 import com.jheinz.tomyen.powerarmor.PowerArmorSuit;
@@ -51,7 +52,9 @@ public final class Radiation {
 		ServerTickEvents.END_SERVER_TICK.register(Radiation::tick);
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
 			if (state.is(Uranium.URANIUM_ORES) && player instanceof ServerPlayer serverPlayer) {
-				irradiate(serverPlayer, MINING_DOSE);
+				if (!HerbalCoating.handleRadioactiveMining(serverPlayer)) {
+					irradiate(serverPlayer, MINING_DOSE);
+				}
 			}
 		});
 	}

@@ -12,6 +12,8 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.ItemContainerContents;
 
+import com.jheinz.tomyen.datacenter.RolledStats;
+import com.jheinz.tomyen.herbalism.HerbalCoating;
 import com.jheinz.tomyen.silver.EvilBane;
 
 public final class ModComponents {
@@ -52,6 +54,14 @@ public final class ModComponents {
 
 	/** On a silver weapon or round: how much harder it hits the evil (see EvilBane). */
 	public static final DataComponentType<EvilBane> EVIL_BANE = register("evil_bane", EvilBane.CODEC, EvilBane.STREAM_CODEC);
+
+	/** On a gun, magazine, or mining drill: herbalism coating type and remaining coated uses. */
+	public static final DataComponentType<HerbalCoating> HERBAL_COATING =
+			register("herbal_coating", HerbalCoating.CODEC, HerbalCoating.STREAM_CODEC);
+
+	/** On decrypted gear: Wynncraft-style rarity tier and rolled attribute bonuses. */
+	public static final DataComponentType<RolledStats> ROLLED_STATS =
+			register("rolled_stats", RolledStats.CODEC, RolledStats.STREAM_CODEC);
 
 	private ModComponents() {
 	}

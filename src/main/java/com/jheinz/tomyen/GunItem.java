@@ -41,6 +41,7 @@ import net.minecraft.world.phys.Vec3;
 import com.jheinz.tomyen.attachment.AttachmentItem;
 import com.jheinz.tomyen.attachment.Attachments;
 import com.jheinz.tomyen.gunsmith.GunsmithAttachments;
+import com.jheinz.tomyen.herbalism.HerbalCoating;
 import com.jheinz.tomyen.neuralink.NeuralinkItem;
 import com.jheinz.tomyen.neuralink.NeuralinkModule;
 import com.jheinz.tomyen.silver.EvilBane;
@@ -236,7 +237,7 @@ public class GunItem extends Item {
 
 		float spread = player instanceof ServerPlayer serverPlayer ? GunSpread.serverShot(serverPlayer, stats(gun, player)) : 0.0f;
 		boolean suppressed = Attachments.suppressed(gun);
-		fire(level, player, round, spread, Attachments.hidesMuzzleSmoke(gun), suppressed);
+		fire(level, player, gun, round, spread, Attachments.hidesMuzzleSmoke(gun), suppressed);
 		// Suppressed: a muffled crack instead of the full report.
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), stats.sound(), SoundSource.PLAYERS,
 				Attachments.loudness(gun), (suppressed ? SUPPRESSED_PITCH : 1.0f) * (0.95f + player.getRandom().nextFloat() * 0.1f));
@@ -292,6 +293,7 @@ public class GunItem extends Item {
 		ejectMagazine(player, gun);
 		gun.set(ModComponents.LOADED_MAGAZINE, fresh.get(ModComponents.MAGAZINE_CONTENTS));
 		gun.set(ModComponents.LOADED_MAGAZINE_TYPE, fresh.typeHolder());
+		HerbalCoating.transferToGun(fresh, gun);
 		gun.remove(ModComponents.BOLT_OPEN);
 		// From empty, the gun also has to be racked (or its bolt worked) once the new magazine is in.
 		int reloadTicks = stats.reloadTicks() + freshType.extraReloadTicks() + (roundsLeft == 0 ? RACK_TICKS : 0);
@@ -344,7 +346,10 @@ public class GunItem extends Item {
 
 	/** Empties a speedloader into the cylinder; it stays in the inventory, and leftover live rounds come back loose. */
 	private void useSpeedloader(ServerPlayer player, ItemStack gun, int slot) {
-		MagazineContents fresh = player.getInventory().getItem(slot).remove(ModComponents.MAGAZINE_CONTENTS);
+		ItemStack loader = player.getInventory().getItem(slot);
+		MagazineContents fresh = loader.remove(ModComponents.MAGAZINE_CONTENTS);
+		HerbalCoating.transferToGun(loader, gun);
+		loader.remove(ModComponents.HERBAL_COATING);
 		returnLooseRounds(player, gun);
 		gun.set(ModComponents.LOADED_MAGAZINE, fresh);
 		player.getCooldowns().addCooldown(gun, Math.round(stats.reloadTicks() * reloadFactor(player)));
@@ -404,7 +409,7 @@ public class GunItem extends Item {
 	 * @param noSmoke    no smoke puff at the muzzle
 	 * @param suppressed no tracer either
 	 */
-	private void fire(ServerLevel level, Player shooter, Ammo round, float spread, boolean noSmoke, boolean suppressed) {
+	private void fire(ServerLevel level, Player shooter, ItemStack gun, Ammo round, float spread, boolean noSmoke, boolean suppressed) {
 		Vec3 eye = shooter.getEyePosition();
 		Vec3 look = shooter.getViewVector(1.0f);
 		if (spread > 0.0f) {
@@ -431,7 +436,7 @@ public class GunItem extends Item {
 		}
 
 		if (entityHit != null) {
-			hit(level, shooter, round, entityHit.getEntity());
+			boolean coated = hit(level, shooter, gun, round, entityHit.getEntity());
 			Vec3 hit = entityHit.getLocation();
 			level.sendParticles(ParticleTypes.CRIT, hit.x, hit.y, hit.z, 6, 0.1, 0.1, 0.1, 0.2);
 			// A penetrator carries on through into whatever is next along the line of fire, up to the wall.
@@ -443,9 +448,12 @@ public class GunItem extends Item {
 					break;
 				}
 				struck.add(next.getEntity());
-				hit(level, shooter, round, next.getEntity());
+				coated |= hit(level, shooter, gun, round, next.getEntity());
 				hit = next.getLocation();
 				level.sendParticles(ParticleTypes.CRIT, hit.x, hit.y, hit.z, 6, 0.1, 0.1, 0.1, 0.2);
+			}
+			if (coated) {
+				HerbalCoating.consumeUse(gun, shooter);
 			}
 			drawTracer(level, muzzle, hit, suppressed);
 		} else if (blockHit.getType() == HitResult.Type.BLOCK) {
@@ -459,15 +467,26 @@ public class GunItem extends Item {
 		}
 	}
 
-	/** One round striking a target: its damage (with any silver bite), and a DU round's fire. */
+	/** One round striking a target: its damage (with any silver or herbal coating bite), and a DU round's fire. */
 	public static void hit(ServerLevel level, Player shooter, Ammo round, Entity target) {
+		ItemStack gun = shooter.getMainHandItem();
+		if (hit(level, shooter, gun, round, target)) {
+			HerbalCoating.consumeUse(gun, shooter);
+		}
+	}
+
+	/** Like {@link #hit(ServerLevel, Player, Ammo, Entity)}, returning true if a herbal coating triggered. */
+	public static boolean hit(ServerLevel level, Player shooter, ItemStack gun, Ammo round, Entity target) {
 		DamageSource source = new DamageSource(
 				level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(round.damageType()), shooter);
-		target.hurtServer(level, source, round.damage() * EvilBane.multiplier(round.item(), target));
+		float mult = EvilBane.multiplier(round.item(), target) * HerbalCoating.gunDamageMultiplier(level, gun, target);
+		target.hurtServer(level, source, round.damage() * mult);
 		EvilBane.afterHit(level, round.item(), target);
+		boolean coated = HerbalCoating.afterGunHit(level, shooter, gun, target);
 		if (round.burnSeconds() > 0.0f) {
 			target.igniteForSeconds(round.burnSeconds());
 		}
+		return coated;
 	}
 
 	public static void drawTracer(ServerLevel level, Vec3 from, Vec3 to, boolean suppressed) {
