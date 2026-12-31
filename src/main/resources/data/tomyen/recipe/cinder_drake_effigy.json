@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "D": "tomyen:ancient_dragon_scale",
+    "B": "minecraft:blaze_rod",
+    "M": "tomyen:magmasteel_ingot",
+    "F": "tomyen:fossilized_dragon_bone"
+  },
+  "pattern": [
+    " D ",
+    "BMB",
+    "FDF"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:cinder_drake_effigy"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "R": "tomyen:rusty_scrap",
+    "S": "minecraft:redstone",
+    "G": "tomyen:screws"
+  },
+  "pattern": [
+    "I I",
+    "RSR",
+    " G "
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:scrap_lure"
+  }
+}

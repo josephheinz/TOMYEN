@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "R": "minecraft:redstone_block",
+    "B": "minecraft:bone",
+    "C": "tomyen:copper_coil",
+    "S": "tomyen:steel_ingot",
+    "I": "minecraft:iron_bars"
+  },
+  "pattern": [
+    " R ",
+    "BCB",
+    "SIS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:skullcrane_signal_beacon"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "tomyen:meteoric_iron_ingot",
+    "C": "tomyen:star_crystal_shard",
+    "E": "minecraft:ender_eye"
+  },
+  "pattern": [
+    "MCM",
+    "CEC",
+    "MCM"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:starbound_lure"
+  }
+}

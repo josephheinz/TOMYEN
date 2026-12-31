@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "E": "minecraft:ender_pearl",
+    "C": "tomyen:copper_coil",
+    "R": "tomyen:computer_chip",
+    "S": "tomyen:steel_plate",
+    "I": "minecraft:emerald"
+  },
+  "pattern": [
+    " E ",
+    "CRC",
+    "SIS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:alien_transponder"
+  }
+}

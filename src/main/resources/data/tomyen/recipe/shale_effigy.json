@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "O": "tomyen:oil_shale",
+    "B": "tomyen:bloom",
+    "C": "minecraft:coal"
+  },
+  "pattern": [
+    " O ",
+    "OBO",
+    "OCO"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:shale_effigy"
+  }
+}

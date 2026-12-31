@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": "minecraft:gunpowder",
+    "R": "tomyen:stink_bait",
+    "C": "tomyen:chum_bucket",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    " G ",
+    "RCR",
+    " I "
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:chum_bomb"
+  }
+}

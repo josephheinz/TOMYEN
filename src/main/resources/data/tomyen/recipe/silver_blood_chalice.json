@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "H": "tomyen:holy_silver_ingot",
+    "N": "minecraft:nether_wart",
+    "R": "minecraft:redstone_block",
+    "S": "tomyen:silver_ingot"
+  },
+  "pattern": [
+    "HNH",
+    "HRH",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:silver_blood_chalice"
+  }
+}

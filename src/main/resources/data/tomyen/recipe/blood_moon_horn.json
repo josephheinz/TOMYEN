@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "E": "minecraft:fermented_spider_eye",
+    "S": "tomyen:silver_ingot",
+    "B": "minecraft:bone",
+    "R": "minecraft:redstone_block"
+  },
+  "pattern": [
+    " ES",
+    "BRB",
+    "SB "
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:blood_moon_horn"
+  }
+}
