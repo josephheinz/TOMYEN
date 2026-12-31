@@ -3479,5 +3479,13 @@
   "advancements.tomyen.arsenal.trick_weapons.title": "Trick of the Trade",
   "advancements.tomyen.arsenal.trick_weapons.description": "Craft any of the 7 Trick & Transforming Weapons",
   "advancements.tomyen.arsenal.trick_master.title": "Grand Artificer of Tricks",
-  "advancements.tomyen.arsenal.trick_master.description": "Collect all 7 Trick & Transforming Weapons"
+  "advancements.tomyen.arsenal.trick_master.description": "Collect all 7 Trick & Transforming Weapons",
+  "entity.tomyen.starbound_core": "Starbound Core",
+  "entity.tomyen.star_shard": "Star Shard",
+  "item.tomyen.starbound_gyro_trophy": "Starbound Gyro Relic",
+  "item.tomyen.starbound_core_spawn_egg": "Starbound Core Spawn Egg",
+  "tooltip.tomyen.starbound_gyro_trophy.tier": "Tier 3.5 Boss Trophy — Starbound Core",
+  "tooltip.tomyen.starbound_gyro_trophy.stand": "Mount on a Boss Trophy Stand to radiate a base-wide Starlight aura.",
+  "advancements.tomyen.bosses.slay_starbound_core.title": "Shattered Orbit",
+  "advancements.tomyen.bosses.slay_starbound_core.description": "Defeat the Starbound Core and claim its Starbound Gyro Relic"
 }
