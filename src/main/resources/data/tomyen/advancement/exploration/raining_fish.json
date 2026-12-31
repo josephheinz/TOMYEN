@@ -1,0 +1,28 @@
+{
+  "parent": "tomyen:exploration/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:cod"
+    },
+    "title": {
+      "translate": "advancements.tomyen.exploration.raining_fish.title"
+    },
+    "description": {
+      "translate": "advancements.tomyen.exploration.raining_fish.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "sky_caught_fish": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "sky_caught_fish"
+    ]
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "type": "tomyen:cheese_meteorite_crash_site",
+  "crater_radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 5,
+    "max_inclusive": 7
+  },
+  "core_radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 3,
+    "max_inclusive": 4
+  }
+}
