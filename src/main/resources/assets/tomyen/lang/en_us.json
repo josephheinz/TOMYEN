@@ -3479,5 +3479,19 @@
   "advancements.tomyen.arsenal.trick_weapons.title": "Trick of the Trade",
   "advancements.tomyen.arsenal.trick_weapons.description": "Craft any of the 7 Trick & Transforming Weapons",
   "advancements.tomyen.arsenal.trick_master.title": "Grand Artificer of Tricks",
-  "advancements.tomyen.arsenal.trick_master.description": "Collect all 7 Trick & Transforming Weapons"
+  "advancements.tomyen.arsenal.trick_master.description": "Collect all 7 Trick & Transforming Weapons",
+  "entity.tomyen.rust_crawler": "Rust Crawler",
+  "entity.tomyen.vending_mimic": "Vending Mimic",
+  "entity.tomyen.roomba": "Roomba",
+  "entity.tomyen.drone_hornet": "Drone Hornet",
+  "entity.tomyen.hornet_bb": "Hornet BB",
+  "item.tomyen.rust_crawler_spawn_egg": "Rust Crawler Spawn Egg",
+  "item.tomyen.vending_mimic_spawn_egg": "Vending Mimic Spawn Egg",
+  "item.tomyen.roomba_spawn_egg": "Roomba Spawn Egg",
+  "item.tomyen.drone_hornet_spawn_egg": "Drone Hornet Spawn Egg",
+  "message.tomyen.vending_mimic.vended": "*CLUNK* Dispensed %s!",
+  "message.tomyen.vending_mimic.jammed": "*CLUNK* The vending machine jammed... it's starting to rumble!",
+  "message.tomyen.vending_mimic.shook": "You shook the vending machine — IT WOKE UP!",
+  "advancements.tomyen.mobs.rogue_machines.title": "Scrap Heap Saboteur",
+  "advancements.tomyen.mobs.rogue_machines.description": "Dismantle all 4 Rogue Machines: Rust Crawler, Vending Mimic, Roomba, and Drone Hornet"
 }
