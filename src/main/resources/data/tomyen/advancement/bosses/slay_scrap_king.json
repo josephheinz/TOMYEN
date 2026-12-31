@@ -1,5 +1,5 @@
 {
-  "parent": "tomyen:bosses/root",
+  "parent": "tomyen:exploration/root",
   "display": {
     "icon": {
       "id": "tomyen:scrap_king_crown_trophy"
