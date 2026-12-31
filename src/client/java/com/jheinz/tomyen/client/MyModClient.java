@@ -232,5 +232,6 @@ public class MyModClient implements ClientModInitializer {
 		TechWeaponsAClient.initialize();
 		com.jheinz.tomyen.client.arsenal.techb.TechWeaponsBClient.initialize();
 		com.jheinz.tomyen.client.arsenal.trick.TrickWeaponsClient.initialize();
+		com.jheinz.tomyen.client.boss.drake.CinderDrakeBossClient.initialize();
 	}
 }
