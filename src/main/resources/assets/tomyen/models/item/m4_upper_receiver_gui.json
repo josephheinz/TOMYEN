@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "tomyen:item/m4_upper_receiver_gui"
+  }
+}
