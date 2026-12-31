@@ -1,0 +1,44 @@
+{
+  "parent": "tomyen:exploration/root",
+  "display": {
+    "icon": {
+      "id": "tomyen:anti_radiation_milk_bucket"
+    },
+    "title": {
+      "translate": "advancements.tomyen.mobs.uranium_mutants.title"
+    },
+    "description": {
+      "translate": "advancements.tomyen.mobs.uranium_mutants.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "kill_rat_king": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "tomyen:glowing_rat_king"
+        }
+      }
+    },
+    "milk_mutant_cow": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "tomyen:anti_radiation_milk_bucket"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "kill_rat_king",
+      "milk_mutant_cow"
+    ]
+  ]
+}

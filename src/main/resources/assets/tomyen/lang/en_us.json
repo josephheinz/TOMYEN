@@ -3637,5 +3637,18 @@
   "message.tomyen.probe_drone.interrupted": "Alien Probe destroyed \u2014 scan aborted!",
   "message.tomyen.probe_drone.summoned": "\u26a1 Alien Probe Signal Transmitted! A UFO is inbound!",
   "advancements.tomyen.mobs.alien_encounters.title": "Close Encounters",
-  "advancements.tomyen.mobs.alien_encounters.description": "Defeat a Grey Scout, a Crystal Mite, and a Probe Drone"
+  "advancements.tomyen.mobs.alien_encounters.description": "Defeat a Grey Scout, a Crystal Mite, and a Probe Drone",
+  "entity.tomyen.glowing_rat_king": "Glowing Rat King",
+  "entity.tomyen.glowing_rat_cluster": "Glowing Rat Cluster",
+  "entity.tomyen.glowing_rat": "Glowing Rat",
+  "entity.tomyen.two_headed_cow": "Two-Headed Cow",
+  "item.tomyen.glowing_rat_king_spawn_egg": "Glowing Rat King Spawn Egg",
+  "item.tomyen.two_headed_cow_spawn_egg": "Two-Headed Cow Spawn Egg",
+  "item.tomyen.anti_radiation_milk_bucket": "Anti-Radiation Milk Bucket",
+  "item.tomyen.anti_radiation_milk_bucket.desc": "Clears all negative effects & Radiation Sickness",
+  "item.tomyen.anti_radiation_milk_bucket.shield": "Grants 2:00 of Radiation Shield (Radiation & Poison Immunity)",
+  "effect.tomyen.radiation_shield": "Radiation Shield",
+  "message.tomyen.two_headed_cow.cooldown": "Two-Headed Cow needs %ss before milking again",
+  "advancements.tomyen.mobs.uranium_mutants.title": "Radioactive Menagerie",
+  "advancements.tomyen.mobs.uranium_mutants.description": "Slay a Glowing Rat King in the deep caves or milk a Two-Headed Cow for Anti-Radiation Milk"
 }

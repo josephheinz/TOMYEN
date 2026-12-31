@@ -198,6 +198,7 @@ public class MyMod implements ModInitializer {
 		com.jheinz.tomyen.mobs.fae.FaeMobs.initialize();
 		com.jheinz.tomyen.mobs.machines.RogueMachines.initialize();
 		com.jheinz.tomyen.mobs.alien.AlienMobs.initialize();
+		com.jheinz.tomyen.mobs.uranium.UraniumMobs.initialize();
 		linkBlockItems();
 	}
 
