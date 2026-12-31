@@ -2,27 +2,6 @@
 
 Ideas approved for later. Not started yet.
 
-## Mobs
-Rogue machines (early to mid game; drop parts):
-- **Rust Crawler.** A dog-sized scrap spider that comes in packs out of junk and drags small items away. An early source of tech scrap.
-- **Vending Mimic.** A vending machine that lurks in villages. It sells you a snack, or bites if you shake it. Drops coins and tubes.
-- **Roomba Swarm.** Tiny vacuum bots that eat dropped items. Kill them to get the items back.
-- **Drone Hornet.** A small flying quadcopter that strafes you with BBs. Countered by the shotgun and flare gun.
-
-Alien and meteor (mid game):
-- **Grey Scout.** A taller alien that blinks short distances and carries a stun wand. Comes with UFO landings.
-- **Crystal Mite.** Grows out of meteorite stone and shatters into star crystal shards.
-- **Probe Drone.** A floating orb that scans you. Stay in its beam too long and a UFO comes.
-
-Fae and Feywild:
-- **Will-o'-Wisp.** A floating light at night that lures you off paths, toward treasure or a trap.
-- **Changeling.** Looks like a villager or a cow until you get close. Steals items and flees to a fae ring.
-- **Toadstool Troll.** A big, slow Feywild brute covered in Fae Mushrooms. Drops Fae Dust and fae-wood.
-
-Mutated by uranium:
-- **Glowing Rat King.** A cluster of rats that splits when hit. Found near uranium deposits.
-- **Two-Headed Cow.** A passive mutant you can milk for anti-radiation milk.
-
 ## Vehicles, structures and big systems
 - **Hogfire air force.** Rocket-saddle any animal: cow bombers, chicken interceptors, a horse with a minigun.
 - **Abandoned shopping mall structure.** Vending mimics, mannequins that move when you aren't looking, and a food court full of loot. We might base the building on an existing structure, e.g. from Planet Minecraft (check the license and give credit).
