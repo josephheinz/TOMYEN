@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "D": "tomyen:duralumin_ingot",
+    "S": "tomyen:duralumin_sheet",
+    "B": "minecraft:blaze_rod",
+    "C": "tomyen:copper_coil"
+  },
+  "pattern": [
+    " B ",
+    "DSD",
+    "BCB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:thermal_saw_disc"
+  }
+}

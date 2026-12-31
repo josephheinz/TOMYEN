@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": "tomyen:steel_ingot",
+    "C": "tomyen:copper_coil",
+    "S": "tomyen:spring",
+    "H": "minecraft:tripwire_hook",
+    "R": "minecraft:redstone_block"
+  },
+  "pattern": [
+    "HCI",
+    "SRI",
+    "  I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:dual_mode_hook_shooter"
+  }
+}

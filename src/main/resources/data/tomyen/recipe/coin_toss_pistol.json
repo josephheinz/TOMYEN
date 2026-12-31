@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "E": "minecraft:emerald",
+    "C": "tomyen:casino_chip_25",
+    "S": "tomyen:spring",
+    "W": "minecraft:dark_oak_planks"
+  },
+  "pattern": [
+    "GEG",
+    "GCS",
+    "  W"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:coin_toss_pistol"
+  }
+}
