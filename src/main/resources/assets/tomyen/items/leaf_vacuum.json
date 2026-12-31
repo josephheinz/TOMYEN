@@ -1,15 +1,32 @@
 {
   "model": {
-    "type": "minecraft:condition",
-    "property": "minecraft:has_component",
-    "component": "tomyen:blower_suck",
-    "on_true": {
-      "type": "minecraft:model",
-      "model": "tomyen:item/leaf_vacuum_suck"
-    },
-    "on_false": {
-      "type": "minecraft:model",
-      "model": "tomyen:item/leaf_vacuum"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "ground",
+          "fixed"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "tomyen:item/leaf_vacuum_gui"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:condition",
+      "property": "minecraft:has_component",
+      "component": "tomyen:blower_suck",
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "tomyen:item/leaf_vacuum_suck"
+      },
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "tomyen:item/leaf_vacuum"
+      }
     }
   }
 }
