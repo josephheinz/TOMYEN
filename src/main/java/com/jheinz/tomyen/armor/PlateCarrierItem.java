@@ -30,10 +30,13 @@ public class PlateCarrierItem extends Item {
 		super(properties);
 	}
 
-	/** The plate in the vest the entity is wearing in its chest slot (or in its exoskeleton's chest socket), or null. */
+	/** The plate in the vest the entity is wearing in its chest slot (or in its exoskeleton's chest socket with Ability Conduit), or null. */
 	public static ArmorPlateItem wornPlate(LivingEntity entity) {
 		ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
 		if (chest.getItem() instanceof ExoskeletonItem) {
+			if (!ExoSockets.hasAbilityConduit(entity)) {
+				return null;
+			}
 			chest = ExoSockets.armor(chest, EquipmentSlot.CHEST);
 		}
 		if (!(chest.getItem() instanceof PlateCarrierItem)) {

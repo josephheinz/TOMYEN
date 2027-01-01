@@ -361,17 +361,24 @@ public final class ModCreativeTabs {
 	}
 
 	private static int cyberneticsOrder(Item item, String path) {
+		if (path.equals("exoskeleton") || isExoModule(path) || path.startsWith("servo_")) return 2;
 		if (path.startsWith("neuralink")) return 0;
-		if (path.endsWith("_module") && !path.equals("feral_lining_module")
-				&& !path.equals("reinforced_plating_module") && !path.equals("servo_legs_module")) return 1;
-		if (path.equals("exoskeleton") || path.equals("feral_lining_module")
-				|| path.equals("reinforced_plating_module") || path.equals("servo_legs_module")
-				|| path.startsWith("servo_")) return 2;
+		if (path.endsWith("_module")) return 1;
 		if (path.equals("power_armor_station") || path.equals("fusion_core")
 				|| path.startsWith("mk") || path.startsWith("power_armor_")) return 3;
 		if (path.equals("plate_carrier") || path.startsWith("armor_plate_")) return 4;
 		if (path.startsWith("hazmat_") || path.equals("geiger_counter")) return 5;
 		return 6; // jetpacks, wings, boots, tv helmet, grapple
+	}
+
+	private static boolean isExoModule(String path) {
+		return path.equals("feral_lining_module")
+				|| path.equals("reinforced_plating_module")
+				|| path.equals("servo_legs_module")
+				|| path.equals("neuralink_interface_module")
+				|| path.equals("set_synergy_module")
+				|| path.equals("ability_conduit_module")
+				|| path.equals("nutrient_injector_module");
 	}
 
 	private static int vehiclesOrder(Item item, String path) {

@@ -29,7 +29,15 @@ public enum ExoModule {
 	/** Werewolf hide padding the frame's joints: some of the beast's pace and strength. +10% speed, +1 attack damage. */
 	FERAL_LINING("feral_lining", 0xB07A4A,
 			new Bonus(Attributes.MOVEMENT_SPEED, 0.01),
-			new Bonus(Attributes.ATTACK_DAMAGE, 1.0));
+			new Bonus(Attributes.ATTACK_DAMAGE, 1.0)),
+	/** Neural interface bridge: wear a Neuralink on the head alongside the suit, or socket one inside the suit. */
+	NEURALINK_INTERFACE("neuralink_interface", 0x36E6F5),
+	/** Set-bonus relay: enables full armor set bonuses from armor pieces socketed in the exoskeleton. */
+	SET_SYNERGY("set_synergy", 0xF2B830),
+	/** Ability conduit: channels active and special abilities from socketed armor, wings, boots, and gear. */
+	ABILITY_CONDUIT("ability_conduit", 0xA84BFF),
+	/** Nutrient injector: continuously replenishes hunger and saturation while the suit is worn. */
+	NUTRIENT_INJECTOR("nutrient_injector", 0xF7C42E);
 
 	/** A flat amount added to one of the wearer's attributes. */
 	public record Bonus(Holder<Attribute> attribute, double amount) {

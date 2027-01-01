@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "tomyen:computer_chip",
+    "tomyen:computer_chip",
+    "minecraft:ender_eye",
+    "minecraft:gold_ingot",
+    "tomyen:tech_scrap"
+  ],
+  "result": {
+    "id": "tomyen:neuralink_interface_module"
+  }
+}

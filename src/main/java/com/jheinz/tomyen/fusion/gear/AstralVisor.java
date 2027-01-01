@@ -67,8 +67,7 @@ public final class AstralVisor {
 	}
 
 	public static boolean isWearing(LivingEntity entity) {
-		return entity.getItemBySlot(EquipmentSlot.HEAD).is(FusionGear.ASTRAL_VISOR)
-				|| ExoSockets.worn(entity, EquipmentSlot.HEAD).is(FusionGear.ASTRAL_VISOR);
+		return ExoSockets.hasAbilityItem(entity, EquipmentSlot.HEAD, FusionGear.ASTRAL_VISOR);
 	}
 
 	private static void scan(ServerLevel level, ServerPlayer player) {

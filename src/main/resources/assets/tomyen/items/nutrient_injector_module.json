@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "tomyen:item/nutrient_injector_module"
+  }
+}

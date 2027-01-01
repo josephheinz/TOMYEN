@@ -27,6 +27,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import com.jheinz.tomyen.exoskeleton.ExoSockets;
 import com.jheinz.tomyen.neuralink.NeuralinkItem;
 
 /**
@@ -224,8 +225,8 @@ public final class DataCenterSystems {
 			}
 
 			// Deepfake Holo-Mask check
-			ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
-			if (head.is(DataCenters.DEEPFAKE_MASK)) {
+			ItemStack head = ExoSockets.activeAbilityStack(player, EquipmentSlot.HEAD, DataCenters.DEEPFAKE_MASK);
+			if (!head.isEmpty()) {
 				ClusterPos explicit = head.get(DataCenters.LINKED_TERMINAL);
 				ClusterTerminalBlockEntity cluster = explicit != null
 						? ClusterRegistry.resolve(server, explicit)

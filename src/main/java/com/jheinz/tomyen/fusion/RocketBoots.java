@@ -14,6 +14,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
+import com.jheinz.tomyen.exoskeleton.ExoSockets;
+
 /**
  * Rocket Boots (Big Red Boots + the Soda-Bottle Jetpack, at a pond): the rubber boots with two soda bottles strapped to
  * the heels as rockets. Diamond boots' armor (3, toughness 1), the boots' halved fall damage, and no waddle.
@@ -47,7 +49,7 @@ public final class RocketBoots {
 	}
 
 	public static boolean isWearing(LivingEntity entity) {
-		return entity.getItemBySlot(EquipmentSlot.FEET).is(Fusions.ROCKET_BOOTS);
+		return ExoSockets.hasAbilityItem(entity, EquipmentSlot.FEET, Fusions.ROCKET_BOOTS);
 	}
 
 	/** Whether the boots can fire now: in the air, not swimming, climbing, gliding or flying. */
@@ -67,7 +69,7 @@ public final class RocketBoots {
 		ServerLevel level = player.level();
 		player.resetFallDistance();
 		if (!player.hasInfiniteMaterials()) {
-			player.getItemBySlot(EquipmentSlot.FEET).hurtAndBreak(1, player, EquipmentSlot.FEET);
+			ExoSockets.damageAbilityItem(player, EquipmentSlot.FEET, Fusions.ROCKET_BOOTS, 1);
 		}
 		double x = player.getX(), y = player.getY(), z = player.getZ();
 		level.sendParticles(ParticleTypes.POOF, x, y, z, 8, 0.2, 0.05, 0.2, 0.03);

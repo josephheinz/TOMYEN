@@ -108,18 +108,37 @@ public final class ExoSockets {
 		return stack.has(DataComponents.GLIDER) && armorSlot(stack) == EquipmentSlot.CHEST;
 	}
 
-	/** Whether a stack goes in a socket at all: a module or something wearable (armor or gear). */
+	/** Whether a stack goes in a socket at all: a module, a Neuralink (with Neuralink Bridge), or something wearable (armor or gear). */
 	public static boolean fits(ItemStack stack) {
-		return stack.getItem() instanceof ExoModuleItem || wornSlot(stack) != null;
+		return stack.getItem() instanceof ExoModuleItem || stack.getItem() instanceof NeuralinkItem || wornSlot(stack) != null;
 	}
 
 	/**
 	 * Whether a stack may go in one of the sockets, given what's in the others: one piece of armor per armor slot, one
-	 * of each module and one of each gear item.
+	 * of each module, one of each gear item, and at most one Neuralink when a Neuralink Bridge module is installed.
 	 */
 	public static boolean mayPlace(List<ItemStack> sockets, int socket, ItemStack stack) {
 		if (!fits(stack)) {
 			return false;
+		}
+		if (stack.getItem() instanceof NeuralinkItem) {
+			boolean hasBridge = false;
+			for (int i = 0; i < sockets.size(); i++) {
+				if (i == socket) {
+					continue;
+				}
+				ItemStack other = sockets.get(i);
+				if (other.isEmpty()) {
+					continue;
+				}
+				if (other.getItem() instanceof NeuralinkItem) {
+					return false;
+				}
+				if (other.getItem() instanceof ExoModuleItem item && item.module() == ExoModule.NEURALINK_INTERFACE) {
+					hasBridge = true;
+				}
+			}
+			return hasBridge;
 		}
 		EquipmentSlot slot = armorSlot(stack);
 		ExoModule module = stack.getItem() instanceof ExoModuleItem item ? item.module() : null;
@@ -217,11 +236,90 @@ public final class ExoSockets {
 		return false;
 	}
 
+	/** The Neuralink socketed in a suit, or empty. */
+	public static ItemStack neuralink(ItemStack suit) {
+		if (!(suit.getItem() instanceof ExoskeletonItem) || isEmpty(suit)) {
+			return ItemStack.EMPTY;
+		}
+		for (ItemStack stack : contents(suit)) {
+			if (stack.getItem() instanceof NeuralinkItem) {
+				return stack;
+			}
+		}
+		return ItemStack.EMPTY;
+	}
+
+	/** Whether the entity wears an exoskeleton with the Set-Bonus Relay module installed. */
+	public static boolean hasSetSynergy(LivingEntity entity) {
+		return ExoskeletonItem.activeModules(entity).contains(ExoModule.SET_SYNERGY);
+	}
+
+	/** The armor pieces socketed in the entity's exoskeleton for armor set bonus detection (requires Set-Bonus Relay). */
+	public static List<ItemStack> socketedArmorForSetBonus(LivingEntity entity) {
+		return hasSetSynergy(entity) ? socketedArmor(entity) : List.of();
+	}
+
+	/** Whether the entity wears an exoskeleton with the Ability Conduit module installed. */
+	public static boolean hasAbilityConduit(LivingEntity entity) {
+		return ExoskeletonItem.activeModules(entity).contains(ExoModule.ABILITY_CONDUIT);
+	}
+
+	/**
+	 * The active stack of {@code item} worn in {@code slot}, or socketed in a worn exoskeleton when
+	 * {@link ExoModule#ABILITY_CONDUIT} is installed; empty otherwise.
+	 */
+	public static ItemStack activeAbilityStack(LivingEntity entity, EquipmentSlot slot, Item item) {
+		ItemStack direct = entity.getItemBySlot(slot);
+		if (direct.is(item)) {
+			return direct;
+		}
+		if (!hasAbilityConduit(entity)) {
+			return ItemStack.EMPTY;
+		}
+		ItemStack worn = worn(entity, slot);
+		if (worn.is(item)) {
+			return worn;
+		}
+		return socketed(entity, item);
+	}
+
+	/** Whether {@code item} is active on {@code entity} directly in {@code slot} or via Ability Conduit. */
+	public static boolean hasAbilityItem(LivingEntity entity, EquipmentSlot slot, Item item) {
+		return !activeAbilityStack(entity, slot, item).isEmpty();
+	}
+
+	/**
+	 * Wears down {@code item} by {@code amount}: directly in {@code slot} if worn there, or inside the worn
+	 * exoskeleton's sockets when {@link ExoModule#ABILITY_CONDUIT} is installed.
+	 */
+	public static void damageAbilityItem(ServerPlayer player, EquipmentSlot slot, Item item, int amount) {
+		if (amount <= 0) {
+			return;
+		}
+		ItemStack direct = player.getItemBySlot(slot);
+		if (direct.is(item)) {
+			direct.hurtAndBreak(amount, player, slot);
+			return;
+		}
+		if (!hasAbilityConduit(player)) {
+			return;
+		}
+		ItemStack suit = player.getItemBySlot(EquipmentSlot.CHEST);
+		if (!(suit.getItem() instanceof ExoskeletonItem) || !(player.level() instanceof ServerLevel level)) {
+			return;
+		}
+		edit(suit, (pieceSlot, stack) -> {
+			if (stack.is(item)) {
+				stack.hurtAndBreak(amount, level, player, broken -> broke(player, broken));
+			}
+		});
+	}
+
 	/**
 	 * Edits copies of the socketed pieces, armor and gear (each with the slot it counts as worn in), and writes any
 	 * change back to the suit: durability, or a piece used up.
 	 */
-	static void edit(ItemStack suit, BiConsumer<EquipmentSlot, ItemStack> edit) {
+	public static void edit(ItemStack suit, BiConsumer<EquipmentSlot, ItemStack> edit) {
 		NonNullList<ItemStack> sockets = contents(suit);
 		List<ItemStack> before = sockets.stream().map(ItemStack::copy).toList();
 		for (ItemStack stack : sockets) {

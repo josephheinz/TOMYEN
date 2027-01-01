@@ -74,7 +74,7 @@ public final class GlacialFroststeel {
 
 	/** How many glacial pieces the entity wears, in their slots or socketed in a worn exoskeleton. */
 	public static int piecesWorn(LivingEntity entity) {
-		List<ItemStack> socketed = ExoSockets.socketedArmor(entity);
+		List<ItemStack> socketed = ExoSockets.socketedArmorForSetBonus(entity);
 		int worn = 0;
 		for (int i = 0; i < ARMOR.size(); i++) {
 			Item piece = ARMOR.get(i);

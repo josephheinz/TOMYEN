@@ -11,6 +11,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
+import com.jheinz.tomyen.exoskeleton.ExoSockets;
+
 /**
  * The Stormcrow Rig (Rocket Boots + Murder Wings, tier 2, in the reactor): storm-dark crow wings over a pair of soda
  * rockets turned into real thrusters. It glides like an elytra; hold jump while gliding and the thrusters drive you
@@ -33,13 +35,13 @@ public final class StormcrowFlight {
 	}
 
 	public static boolean isWearing(LivingEntity entity) {
-		return entity.getItemBySlot(EquipmentSlot.CHEST).is(Fusions.STORMCROW_RIG);
+		return ExoSockets.hasAbilityItem(entity, EquipmentSlot.CHEST, Fusions.STORMCROW_RIG);
 	}
 
-	/** Whether the rig can push: worn, gliding, not about to break. */
+	/** Whether the rig can push: worn (or socketed with Ability Conduit), gliding, not about to break. */
 	public static boolean canThrust(Player player) {
-		ItemStack rig = player.getItemBySlot(EquipmentSlot.CHEST);
-		return rig.is(Fusions.STORMCROW_RIG) && player.isFallFlying() && !rig.nextDamageWillBreak();
+		ItemStack rig = ExoSockets.activeAbilityStack(player, EquipmentSlot.CHEST, Fusions.STORMCROW_RIG);
+		return !rig.isEmpty() && player.isFallFlying() && !rig.nextDamageWillBreak();
 	}
 
 	/** The velocity after one tick of thrust, from the current velocity and the gaze. */
@@ -55,7 +57,7 @@ public final class StormcrowFlight {
 				continue;
 			}
 			if (player.tickCount % WEAR_TICKS == 0 && !player.hasInfiniteMaterials()) {
-				player.getItemBySlot(EquipmentSlot.CHEST).hurtAndBreak(1, player, EquipmentSlot.CHEST);
+				ExoSockets.damageAbilityItem(player, EquipmentSlot.CHEST, Fusions.STORMCROW_RIG, 1);
 			}
 			Vec3 look = player.getLookAngle();
 			Vec3 back = player.position().add(0.0, 0.4, 0.0).subtract(look.scale(0.6));

@@ -35,15 +35,19 @@ public final class ExoskeletonEffects {
 			return;
 		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			applyModules(player);
+			Set<ExoModule> active = ExoskeletonItem.activeModules(player);
+			applyModules(player, active);
 			if (ExoskeletonItem.isWearing(player)) {
 				clearCoveredSlots(player);
+				if (active.contains(ExoModule.NUTRIENT_INJECTOR)) {
+					player.getFoodData().setFoodLevel(20);
+					player.getFoodData().setSaturation(20.0f);
+				}
 			}
 		}
 	}
 
-	private static void applyModules(ServerPlayer player) {
-		Set<ExoModule> active = ExoskeletonItem.activeModules(player);
+	private static void applyModules(ServerPlayer player, Set<ExoModule> active) {
 		for (ExoModule module : ExoModule.values()) {
 			for (ExoModule.Bonus bonus : module.bonuses()) {
 				AttributeInstance attribute = player.getAttribute(bonus.attribute());
@@ -63,9 +67,10 @@ public final class ExoskeletonEffects {
 	}
 
 	private static void clearCoveredSlots(ServerPlayer player) {
+		ItemStack suit = player.getItemBySlot(EquipmentSlot.CHEST);
 		for (EquipmentSlot slot : ExoskeletonItem.coveredSlots()) {
 			ItemStack worn = player.getItemBySlot(slot);
-			if (!ExoskeletonItem.mayStayWithSuit(worn, slot)) {
+			if (!ExoskeletonItem.mayStayWithSuit(suit, worn, slot)) {
 				player.setItemSlot(slot, ItemStack.EMPTY);
 				if (!player.getInventory().add(worn)) {
 					player.drop(worn, false, Prediction.SERVER_ONLY);

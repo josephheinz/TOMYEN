@@ -110,22 +110,26 @@ public final class DragonscaleArmor {
 		return socketed.is(piece) ? socketed : ItemStack.EMPTY;
 	}
 
-	/** How many dragonscale pieces an entity wears, worn or socketed. Asked every tick, so it reads the sockets once. */
+	/** How many dragonscale pieces an entity wears, worn or socketed (requires Set-Bonus Relay for sockets). */
 	public static int pieces(LivingEntity entity) {
 		ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
-		int count = 0;
 		if (chest.getItem() instanceof ExoskeletonItem) {
-			// The suit fills every armor slot, so all the armor is in its sockets.
-			for (ItemStack stack : ExoSockets.contents(chest)) {
-				EquipmentSlot slot = ExoSockets.armorSlot(stack);
-				if (slot != null && stack.is(pieceFor(slot))) {
-					count++;
-				}
-			}
-			return count;
+			return ExoSockets.hasSetSynergy(entity) ? socketedPieces(chest) : 0;
 		}
+		int count = 0;
 		for (EquipmentSlot slot : ExoSockets.ARMOR_SLOTS) {
 			if (entity.getItemBySlot(slot).is(pieceFor(slot))) {
+				count++;
+			}
+		}
+		return count;
+	}
+
+	private static int socketedPieces(ItemStack suit) {
+		int count = 0;
+		for (ItemStack stack : ExoSockets.contents(suit)) {
+			EquipmentSlot slot = ExoSockets.armorSlot(stack);
+			if (slot != null && stack.is(pieceFor(slot))) {
 				count++;
 			}
 		}
@@ -136,9 +140,18 @@ public final class DragonscaleArmor {
 		return pieces(entity) == ExoSockets.ARMOR_SLOTS.size();
 	}
 
-	/** Whether the wearer has a full set of original Dragonscale or any Elemental Wyvern Dragonscale armor. */
+	/** Whether the wearer has a full set of original Dragonscale or any Elemental Wyvern Dragonscale armor (via Set-Bonus Relay or Ability Conduit when socketed). */
 	public static boolean canFlap(LivingEntity entity) {
-		return hasFullSet(entity) || Wyverns.wornFullElement(entity) != null;
+		if (hasFullSet(entity) || Wyverns.wornFullElement(entity) != null) {
+			return true;
+		}
+		if (ExoSockets.hasAbilityConduit(entity)) {
+			ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
+			if (chest.getItem() instanceof ExoskeletonItem) {
+				return socketedPieces(chest) == ExoSockets.ARMOR_SLOTS.size() || Wyverns.hasSocketedFullSet(chest);
+			}
+		}
+		return false;
 	}
 
 	/** Protection points the pieces add against a hit: only fire. */

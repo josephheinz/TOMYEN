@@ -22,6 +22,9 @@ import net.minecraft.world.level.Level;
 
 import com.jheinz.tomyen.ModComponents;
 import com.jheinz.tomyen.ModEffects;
+import com.jheinz.tomyen.exoskeleton.ExoModule;
+import com.jheinz.tomyen.exoskeleton.ExoSockets;
+import com.jheinz.tomyen.exoskeleton.ExoskeletonItem;
 import com.jheinz.tomyen.powerarmor.PowerArmor;
 import com.jheinz.tomyen.powerarmor.PowerArmorPieceItem;
 
@@ -81,7 +84,8 @@ public class NeuralinkItem extends Item {
 
 	/**
 	 * The modules in the Neuralink on an entity's head, working or not; inside power armor, those in the suit's
-	 * helmet. Works on both sides: the worn suit, helmet modules and all, is synced to every client.
+	 * helmet; or inside a worn exoskeleton with Neuralink Bridge, those in a socketed Neuralink. Works on both sides:
+	 * the worn suit, helmet/socketed modules and all, is synced to every client.
 	 */
 	public static Set<NeuralinkModule> installedModules(LivingEntity entity) {
 		ItemStack head = entity.getItemBySlot(EquipmentSlot.HEAD);
@@ -89,7 +93,18 @@ public class NeuralinkItem extends Item {
 			return modules(head);
 		}
 		ItemStack helmet = PowerArmor.wornHelmet(entity);
-		return helmet.isEmpty() ? EnumSet.noneOf(NeuralinkModule.class) : modules(helmet);
+		if (!helmet.isEmpty()) {
+			return modules(helmet);
+		}
+		ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
+		if (chest.getItem() instanceof ExoskeletonItem
+				&& ExoskeletonItem.modules(chest).contains(ExoModule.NEURALINK_INTERFACE)) {
+			ItemStack socketed = ExoSockets.neuralink(chest);
+			if (!socketed.isEmpty()) {
+				return modules(socketed);
+			}
+		}
+		return EnumSet.noneOf(NeuralinkModule.class);
 	}
 
 	/** Whether the entity's Neuralink is knocked out by an EMP. */

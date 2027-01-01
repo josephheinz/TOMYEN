@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:golden_apple",
+    "minecraft:golden_carrot",
+    "minecraft:honey_bottle",
+    "tomyen:computer_chip",
+    "tomyen:tech_scrap"
+  ],
+  "result": {
+    "id": "tomyen:nutrient_injector_module"
+  }
+}

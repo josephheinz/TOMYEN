@@ -94,7 +94,7 @@ public final class Froststeel {
 	 * socketed in a worn exoskeleton.
 	 */
 	public static int piecesWorn(LivingEntity entity) {
-		List<ItemStack> socketed = ExoSockets.socketedArmor(entity);
+		List<ItemStack> socketed = ExoSockets.socketedArmorForSetBonus(entity);
 		List<Item> plain = SET.armor();
 		int worn = 0;
 		for (int i = 0; i < SLOTS.size(); i++) {

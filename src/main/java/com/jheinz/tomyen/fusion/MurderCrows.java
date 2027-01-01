@@ -20,6 +20,7 @@ import net.minecraft.world.entity.player.Player;
 
 import com.jheinz.tomyen.crow.Crow;
 import com.jheinz.tomyen.crow.Crows;
+import com.jheinz.tomyen.exoskeleton.ExoSockets;
 
 /**
  * Murder Wings (Crow Feather + Elytra, in the reactor) and the Stormcrow Rig: whatever the wearer hurts (a mob, not a
@@ -41,8 +42,8 @@ public final class MurderCrows {
 	}
 
 	public static boolean isWearing(LivingEntity entity) {
-		var chest = entity.getItemBySlot(EquipmentSlot.CHEST);
-		return chest.is(Fusions.MURDER_WINGS) || chest.is(Fusions.STORMCROW_RIG);
+		return ExoSockets.hasAbilityItem(entity, EquipmentSlot.CHEST, Fusions.MURDER_WINGS)
+				|| ExoSockets.hasAbilityItem(entity, EquipmentSlot.CHEST, Fusions.STORMCROW_RIG);
 	}
 
 	static void initialize() {

@@ -16,6 +16,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
+import com.jheinz.tomyen.exoskeleton.ExoSockets;
+
 /**
  * The jetpack's server side. As with all player movement, the wearer's client does the flying (SodaJetpackClient
  * pushes them up while they hold jump in the air); the server works out from the same inputs whether they're
@@ -226,10 +228,7 @@ public final class SodaJetpackFlight {
 		level.sendParticles(ParticleTypes.POOF, at.x, at.y, at.z, 16, 0.4, 0.4, 0.4, 0.08);
 		level.sendParticles(ParticleTypes.BUBBLE_POP, at.x, at.y, at.z, 20, 0.5, 0.5, 0.5, 0.1);
 		play(level, player, SodaJetpacks.CRASH, 1.0f, 1.0f);
-		ItemStack worn = player.getItemBySlot(EquipmentSlot.CHEST);
-		if (worn.is(SodaJetpacks.SODA_JETPACK)) {
-			worn.hurtAndBreak(CRASH_WEAR, player, EquipmentSlot.CHEST);
-		}
+		ExoSockets.damageAbilityItem(player, EquipmentSlot.CHEST, SodaJetpacks.SODA_JETPACK, CRASH_WEAR);
 		return tank.withPressure(0.0f).withFlat(true);
 	}
 

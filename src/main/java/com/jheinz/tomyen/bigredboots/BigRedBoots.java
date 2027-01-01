@@ -89,9 +89,9 @@ public final class BigRedBoots {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.insertAfter(Items.LEATHER_BOOTS, BOOTS));
 	}
 
-	/** Whether an entity has the boots on: worn on its feet, or socketed in the exoskeleton it wears. */
+	/** Whether an entity has the boots active: worn on its feet, or socketed in an exoskeleton with Ability Conduit. */
 	public static boolean isWearing(LivingEntity entity) {
-		return entity.getItemBySlot(EquipmentSlot.FEET).is(BOOTS) || ExoSockets.hasSocketed(entity, BOOTS);
+		return ExoSockets.hasAbilityItem(entity, EquipmentSlot.FEET, BOOTS);
 	}
 
 	/** Whether an entity is wearing the boots (so it doesn't trample farmland). */

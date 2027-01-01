@@ -116,9 +116,9 @@ public final class FusionGear {
 		return Registry.register(BuiltInRegistries.ITEM, key, factory.apply(properties.setId(key)));
 	}
 
-	/** Whether the entity wears this item in its chest slot, or socketed in its exoskeleton's chest socket. */
+	/** Whether the entity wears this item in its chest slot, or socketed in its exoskeleton with Ability Conduit. */
 	static boolean wearsChest(LivingEntity entity, Item item) {
-		return entity.getItemBySlot(EquipmentSlot.CHEST).is(item) || ExoSockets.worn(entity, EquipmentSlot.CHEST).is(item);
+		return ExoSockets.hasAbilityItem(entity, EquipmentSlot.CHEST, item);
 	}
 
 	/** Phantasmal Chestplate or Revenant Mail: one hit in five passes through. */

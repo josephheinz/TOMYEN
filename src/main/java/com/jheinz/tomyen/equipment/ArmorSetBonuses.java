@@ -202,12 +202,7 @@ public final class ArmorSetBonuses {
 	}
 
 	private static int countStarSteel(LivingEntity entity) {
-		int count = 0;
-		if (entity.getItemBySlot(EquipmentSlot.HEAD).is(Meteorites.STAR_STEEL_HELMET)) count++;
-		if (entity.getItemBySlot(EquipmentSlot.CHEST).is(Meteorites.STAR_STEEL_CHESTPLATE)) count++;
-		if (entity.getItemBySlot(EquipmentSlot.LEGS).is(Meteorites.STAR_STEEL_LEGGINGS)) count++;
-		if (entity.getItemBySlot(EquipmentSlot.FEET).is(Meteorites.STAR_STEEL_BOOTS)) count++;
-		return count;
+		return StarSteel.piecesWorn(entity);
 	}
 
 	/** Returns the currently active full armor set worn by {@code player}, or {@code null} if none. */

@@ -35,6 +35,7 @@ import org.jspecify.annotations.Nullable;
 
 import com.jheinz.tomyen.ModComponents;
 import com.jheinz.tomyen.MyMod;
+import com.jheinz.tomyen.neuralink.NeuralinkItem;
 
 /**
  * A powered exoskeleton: a frame over the whole body. It goes in the chest slot but takes up every armor slot,
@@ -112,21 +113,27 @@ public class ExoskeletonItem extends Item {
 		}
 		if (slot == EquipmentSlot.CHEST && stack.getItem() instanceof ExoskeletonItem) {
 			for (EquipmentSlot covered : COVERED) {
-				if (!mayStayWithSuit(entity.getItemBySlot(covered), covered)) {
+				if (!mayStayWithSuit(stack, entity.getItemBySlot(covered), covered)) {
 					return Component.translatable("item.tomyen.exoskeleton.slots_occupied");
 				}
 			}
 			return null;
 		}
-		if (COVERED.contains(slot) && isWearing(entity) && !mayStayWithSuit(stack, slot)) {
+		if (COVERED.contains(slot) && isWearing(entity)
+				&& !mayStayWithSuit(entity.getItemBySlot(EquipmentSlot.CHEST), stack, slot)) {
 			return Component.translatable("item.tomyen.exoskeleton.slot_blocked");
 		}
 		return null;
 	}
 
-	/** Whether a worn stack is allowed in a covered slot while the suit is on: only nothing. */
-	static boolean mayStayWithSuit(ItemStack stack, EquipmentSlot slot) {
-		return stack.isEmpty();
+	/** Whether a worn stack is allowed in a covered slot while the suit is on: nothing, or a Neuralink on the head with Neuralink Bridge. */
+	static boolean mayStayWithSuit(ItemStack suit, ItemStack stack, EquipmentSlot slot) {
+		if (stack.isEmpty()) {
+			return true;
+		}
+		return slot == EquipmentSlot.HEAD
+				&& stack.getItem() instanceof NeuralinkItem
+				&& modules(suit).contains(ExoModule.NEURALINK_INTERFACE);
 	}
 
 	static List<EquipmentSlot> coveredSlots() {
@@ -172,8 +179,11 @@ public class ExoskeletonItem extends Item {
 		tooltip.accept(Component.translatable("item.tomyen.exoskeleton.wear").withStyle(ChatFormatting.GRAY));
 	}
 
-	/** What a socketed stack is there as: a module, gear, an elytra, or the armor for one slot. */
+	/** What a socketed stack is there as: a module, a Neuralink, gear, an elytra, or the armor for one slot. */
 	public static Component socketKind(ItemStack socketed) {
+		if (socketed.getItem() instanceof NeuralinkItem) {
+			return Component.translatable("container.tomyen.exoskeleton.kind.neuralink");
+		}
 		if (ExoSockets.isGear(socketed)) {
 			return Component.translatable("container.tomyen.exoskeleton.kind.gear");
 		}

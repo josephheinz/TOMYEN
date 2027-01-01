@@ -355,6 +355,14 @@ public final class ModItems {
 			properties -> new ExoModuleItem(properties, ExoModule.REINFORCED_PLATING), new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
 	public static final Item SERVO_LEGS_MODULE = register("servo_legs_module",
 			properties -> new ExoModuleItem(properties, ExoModule.SERVO_LEGS), new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+	public static final Item NEURALINK_INTERFACE_MODULE = register("neuralink_interface_module",
+			properties -> new ExoModuleItem(properties, ExoModule.NEURALINK_INTERFACE), new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+	public static final Item SET_SYNERGY_MODULE = register("set_synergy_module",
+			properties -> new ExoModuleItem(properties, ExoModule.SET_SYNERGY), new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+	public static final Item ABILITY_CONDUIT_MODULE = register("ability_conduit_module",
+			properties -> new ExoModuleItem(properties, ExoModule.ABILITY_CONDUIT), new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+	public static final Item NUTRIENT_INJECTOR_MODULE = register("nutrient_injector_module",
+			properties -> new ExoModuleItem(properties, ExoModule.NUTRIENT_INJECTOR), new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
 	public static final Item CRUCIFIX = register("crucifix", CrucifixItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
 
 	// Long swords: three swords of one material on the diagonal of a crafting table. Two-handed, slower and harder
@@ -458,7 +466,8 @@ public final class ModItems {
 							XRAY_MODULE, OPTIC_LASERS_MODULE, TELEKINESIS_MODULE, BLINK_MODULE, NEURAL_HIJACK_MODULE,
 							EMP_PULSE_MODULE, OVERCLOCK_MODULE, SMART_LINK_MODULE, MIND_READER_MODULE, BIO_MONITOR_MODULE,
 							HIVE_MIND_MODULE, RECALL_MODULE);
-					output.insertAfter(RECALL_MODULE, EXOSKELETON, REINFORCED_PLATING_MODULE, SERVO_LEGS_MODULE);
+					output.insertAfter(RECALL_MODULE, EXOSKELETON, REINFORCED_PLATING_MODULE, SERVO_LEGS_MODULE,
+							NEURALINK_INTERFACE_MODULE, SET_SYNERGY_MODULE, ABILITY_CONDUIT_MODULE, NUTRIENT_INJECTOR_MODULE);
 					output.insertAfter(Items.NETHERITE_BOOTS, PLATE_CARRIER, ARMOR_PLATE_LEVEL_1, ARMOR_PLATE_LEVEL_2,
 							ARMOR_PLATE_LEVEL_3);
 					output.insertAfter(Items.CROSSBOW, M4, M4_UPPER_RECEIVER, M4_LOWER_RECEIVER, AKM, AK_RECEIVER,

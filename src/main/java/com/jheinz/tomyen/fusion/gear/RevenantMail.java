@@ -19,6 +19,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gamerules.GameRules;
 
+import com.jheinz.tomyen.exoskeleton.ExoSockets;
+
 /**
  * The Revenant Mail's death ward: once per in-game day, dying while wearing it keeps all your gear on you, as the
  * {@code keepInventory} game rule would but for you alone, instead of it spilling on the ground (or, once the Isle of
@@ -83,11 +85,29 @@ public final class RevenantMail {
 			return true;
 		}
 		ServerLevel level = player.level();
-		ItemStack mail = player.getItemBySlot(EquipmentSlot.CHEST);
-		if (keepInventory(level) || !mail.is(FusionGear.REVENANT_MAIL) || !isReady(mail, level)) {
+		if (keepInventory(level)) {
 			return false;
 		}
-		mail.set(FusionGear.REVENANT_SPENT_DAY, day(level));
+		ItemStack direct = player.getItemBySlot(EquipmentSlot.CHEST);
+		if (direct.is(FusionGear.REVENANT_MAIL)) {
+			if (!isReady(direct, level)) {
+				return false;
+			}
+			direct.set(FusionGear.REVENANT_SPENT_DAY, day(level));
+			player.setAttached(FusionGear.REVENANT_KEPT, true);
+			holdOn(level, player);
+			return true;
+		}
+		ItemStack socketed = ExoSockets.activeAbilityStack(player, EquipmentSlot.CHEST, FusionGear.REVENANT_MAIL);
+		if (socketed.isEmpty() || !isReady(socketed, level)) {
+			return false;
+		}
+		long today = day(level);
+		ExoSockets.edit(direct, (slot, stack) -> {
+			if (stack.is(FusionGear.REVENANT_MAIL)) {
+				stack.set(FusionGear.REVENANT_SPENT_DAY, today);
+			}
+		});
 		player.setAttached(FusionGear.REVENANT_KEPT, true);
 		holdOn(level, player);
 		return true;

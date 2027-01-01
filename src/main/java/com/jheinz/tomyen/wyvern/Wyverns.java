@@ -242,22 +242,13 @@ public final class Wyverns {
 		return null;
 	}
 
-	/** How many pieces of a specific elemental dragonscale set the entity wears (armor slots or ExoSockets). */
+	/** How many pieces of a specific elemental dragonscale set the entity wears (armor slots, or ExoSockets with Set-Bonus Relay). */
 	public static int piecesWorn(LivingEntity entity, WyvernElement element) {
 		ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
-		int count = 0;
 		if (chest.getItem() instanceof ExoskeletonItem) {
-			for (ItemStack stack : ExoSockets.contents(chest)) {
-				EquipmentSlot slot = ExoSockets.armorSlot(stack);
-				if (slot != null) {
-					Item expected = pieceFor(element, slot);
-					if (expected != null && stack.is(expected)) {
-						count++;
-					}
-				}
-			}
-			return count;
+			return ExoSockets.hasSetSynergy(entity) ? socketedPieces(chest, element) : 0;
 		}
+		int count = 0;
 		for (EquipmentSlot slot : ExoSockets.ARMOR_SLOTS) {
 			Item expected = pieceFor(element, slot);
 			if (expected != null && entity.getItemBySlot(slot).is(expected)) {
@@ -265,6 +256,33 @@ public final class Wyverns {
 			}
 		}
 		return count;
+	}
+
+	private static int socketedPieces(ItemStack suit, WyvernElement element) {
+		int count = 0;
+		for (ItemStack stack : ExoSockets.contents(suit)) {
+			EquipmentSlot slot = ExoSockets.armorSlot(stack);
+			if (slot != null) {
+				Item expected = pieceFor(element, slot);
+				if (expected != null && stack.is(expected)) {
+					count++;
+				}
+			}
+		}
+		return count;
+	}
+
+	/** Whether an exoskeleton holds all 4 pieces of any single elemental wyvern dragonscale set (ignoring Set-Bonus Relay). */
+	public static boolean hasSocketedFullSet(ItemStack suit) {
+		if (!(suit.getItem() instanceof ExoskeletonItem)) {
+			return false;
+		}
+		for (WyvernElement element : WyvernElement.values()) {
+			if (socketedPieces(suit, element) == ExoSockets.ARMOR_SLOTS.size()) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public static boolean hasFullSet(LivingEntity entity, WyvernElement element) {

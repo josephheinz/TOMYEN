@@ -164,9 +164,9 @@ public final class TvHelmets {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.insertAfter(Items.TURTLE_HELMET, TV_HELMET));
 	}
 
-	/** Whether an entity has the set on: worn on its head, or socketed in the exoskeleton it wears. */
+	/** Whether an entity has the set active: worn on its head, or socketed in an exoskeleton with Ability Conduit. */
 	public static boolean isWearing(LivingEntity entity) {
-		return entity.getItemBySlot(EquipmentSlot.HEAD).is(TV_HELMET) || ExoSockets.hasSocketed(entity, TV_HELMET);
+		return ExoSockets.hasAbilityItem(entity, EquipmentSlot.HEAD, TV_HELMET);
 	}
 
 	public static TvScreen screen(LivingEntity entity) {

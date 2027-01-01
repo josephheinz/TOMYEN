@@ -1,5 +1,7 @@
 package com.jheinz.tomyen.meteorite;
 
+import java.util.List;
+
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
 import net.minecraft.core.particles.ParticleTypes;
@@ -25,6 +27,7 @@ import net.minecraft.tags.DamageTypeTags;
 
 import com.jheinz.tomyen.GearNightVision;
 import com.jheinz.tomyen.MyMod;
+import com.jheinz.tomyen.exoskeleton.ExoSockets;
 
 /**
  * Star Steel: meteoric iron alloyed with star crystal, a match for netherite that comes into its own at night.
@@ -60,13 +63,20 @@ public final class StarSteel {
 		return entity.level().isDarkOutside();
 	}
 
-	public static boolean wearingFullSet(LivingEntity entity) {
+	public static int piecesWorn(LivingEntity entity) {
+		List<ItemStack> socketed = ExoSockets.socketedArmorForSetBonus(entity);
+		int count = 0;
 		for (EquipmentSlot slot : ARMOR) {
-			if (!entity.getItemBySlot(slot).is(armorFor(slot))) {
-				return false;
+			Item piece = armorFor(slot);
+			if (entity.getItemBySlot(slot).is(piece) || socketed.stream().anyMatch(stack -> stack.is(piece))) {
+				count++;
 			}
 		}
-		return true;
+		return count;
+	}
+
+	public static boolean wearingFullSet(LivingEntity entity) {
+		return piecesWorn(entity) == ARMOR.length;
 	}
 
 	private static Item armorFor(EquipmentSlot slot) {

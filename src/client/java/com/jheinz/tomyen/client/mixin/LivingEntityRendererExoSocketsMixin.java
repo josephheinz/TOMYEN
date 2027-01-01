@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 import com.jheinz.tomyen.exoskeleton.ExoSockets;
+import com.jheinz.tomyen.neuralink.NeuralinkItem;
 
 /**
  * A head item without an armor texture (a carved pumpkin, a mob head) socketed in a worn exoskeleton is drawn on
@@ -24,6 +25,12 @@ public abstract class LivingEntityRendererExoSocketsMixin {
 					target = "Lnet/minecraft/world/entity/LivingEntity;getItemBySlot(Lnet/minecraft/world/entity/EquipmentSlot;)Lnet/minecraft/world/item/ItemStack;"))
 	private ItemStack tomyen$socketedHeadItem(LivingEntity entity, EquipmentSlot slot, Operation<ItemStack> original) {
 		ItemStack worn = original.call(entity, slot);
-		return worn.isEmpty() && slot == EquipmentSlot.HEAD ? ExoSockets.worn(entity, slot) : worn;
+		if (slot == EquipmentSlot.HEAD && (worn.isEmpty() || worn.getItem() instanceof NeuralinkItem)) {
+			ItemStack socketed = ExoSockets.worn(entity, slot);
+			if (!socketed.isEmpty()) {
+				return socketed;
+			}
+		}
+		return worn;
 	}
 }

@@ -164,9 +164,9 @@ public final class SodaJetpacks {
 				.register(output -> output.insertAfter(Items.TURTLE_HELMET, SODA_JETPACK, FIZZ_CHARGE));
 	}
 
-	/** Whether an entity has the jetpack on: worn, or socketed in the exoskeleton it wears. */
+	/** Whether an entity has the jetpack active: worn, or socketed in an exoskeleton with Ability Conduit. */
 	public static boolean isWearing(LivingEntity entity) {
-		return entity.getItemBySlot(EquipmentSlot.CHEST).is(SODA_JETPACK) || ExoSockets.hasSocketed(entity, SODA_JETPACK);
+		return ExoSockets.hasAbilityItem(entity, EquipmentSlot.CHEST, SODA_JETPACK);
 	}
 
 	public static JetpackTank tank(LivingEntity entity) {

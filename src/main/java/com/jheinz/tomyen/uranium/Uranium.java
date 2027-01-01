@@ -1,5 +1,6 @@
 package com.jheinz.tomyen.uranium;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
@@ -24,6 +25,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
@@ -39,6 +41,7 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.material.MapColor;
 
 import com.jheinz.tomyen.MyMod;
+import com.jheinz.tomyen.exoskeleton.ExoSockets;
 import com.jheinz.tomyen.industry.Industry;
 import com.jheinz.tomyen.tungsten.Tungsten;
 
@@ -106,10 +109,17 @@ public final class Uranium {
 	private Uranium() {
 	}
 
-	/** Whether all four pieces of the Hazmat Suit are on. */
+	/** Whether all four pieces of the Hazmat Suit are on (directly or socketed in an exoskeleton with Set-Bonus Relay). */
 	public static boolean wearsHazmatSuit(LivingEntity entity) {
-		return entity.getItemBySlot(EquipmentSlot.HEAD).is(HAZMAT_HELMET) && entity.getItemBySlot(EquipmentSlot.CHEST).is(HAZMAT_SUIT)
-				&& entity.getItemBySlot(EquipmentSlot.LEGS).is(HAZMAT_LEGGINGS) && entity.getItemBySlot(EquipmentSlot.FEET).is(HAZMAT_BOOTS);
+		List<ItemStack> socketed = ExoSockets.socketedArmorForSetBonus(entity);
+		return wearsHazmatPiece(entity, EquipmentSlot.HEAD, HAZMAT_HELMET, socketed)
+				&& wearsHazmatPiece(entity, EquipmentSlot.CHEST, HAZMAT_SUIT, socketed)
+				&& wearsHazmatPiece(entity, EquipmentSlot.LEGS, HAZMAT_LEGGINGS, socketed)
+				&& wearsHazmatPiece(entity, EquipmentSlot.FEET, HAZMAT_BOOTS, socketed);
+	}
+
+	private static boolean wearsHazmatPiece(LivingEntity entity, EquipmentSlot slot, Item piece, List<ItemStack> socketed) {
+		return entity.getItemBySlot(slot).is(piece) || socketed.stream().anyMatch(stack -> stack.is(piece));
 	}
 
 	private static Block block(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {

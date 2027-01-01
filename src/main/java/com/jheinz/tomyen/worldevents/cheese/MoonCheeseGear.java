@@ -168,15 +168,31 @@ public final class MoonCheeseGear {
 		return count;
 	}
 
-	/** Counts worn Moon Cheese Armor pieces in standard slots or socketed inside a worn exoskeleton (0..4). */
+	/** Counts worn Moon Cheese Armor pieces in standard slots or socketed inside a worn exoskeleton with Set-Bonus Relay (0..4). */
 	public static int piecesWorn(LivingEntity entity) {
-		List<ItemStack> socketed = ExoSockets.socketedArmor(entity);
+		List<ItemStack> socketed = ExoSockets.socketedArmorForSetBonus(entity);
 		int worn = 0;
 		worn += wearsPiece(entity, EquipmentSlot.HEAD, MOON_CHEESE_HELMET, socketed) ? 1 : 0;
 		worn += wearsPiece(entity, EquipmentSlot.CHEST, MOON_CHEESE_CHESTPLATE, socketed) ? 1 : 0;
 		worn += wearsPiece(entity, EquipmentSlot.LEGS, MOON_CHEESE_LEGGINGS, socketed) ? 1 : 0;
 		worn += wearsPiece(entity, EquipmentSlot.FEET, MOON_CHEESE_BOOTS, socketed) ? 1 : 0;
 		return worn;
+	}
+
+	/** Whether the entity has at least one Moon Cheese Armor piece available for Emergency Cheese Nibble. */
+	public static boolean canNibbleArmor(LivingEntity entity) {
+		if (countMoonCheeseArmor(entity) > 0) {
+			return true;
+		}
+		if (!ExoSockets.hasAbilityConduit(entity)) {
+			return false;
+		}
+		for (ItemStack stack : ExoSockets.socketedArmor(entity)) {
+			if (isMoonCheeseArmor(stack)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static boolean wearsPiece(LivingEntity entity, EquipmentSlot slot, Item piece, List<ItemStack> socketed) {
@@ -207,6 +223,7 @@ public final class MoonCheeseGear {
 
 		EquipmentSlot bestSlot = null;
 		ItemStack bestStack = ItemStack.EMPTY;
+		boolean bestFromSocket = false;
 		int bestRemaining = 0;
 
 		for (EquipmentSlot slot : ARMOR_SLOTS) {
@@ -217,6 +234,21 @@ public final class MoonCheeseGear {
 					bestRemaining = remaining;
 					bestSlot = slot;
 					bestStack = worn;
+					bestFromSocket = false;
+				}
+			}
+		}
+		if (ExoSockets.hasAbilityConduit(player)) {
+			for (ItemStack socketed : ExoSockets.socketedArmor(player)) {
+				if (isMoonCheeseArmor(socketed) && socketed.isDamageableItem()) {
+					int remaining = socketed.getMaxDamage() - socketed.getDamageValue();
+					EquipmentSlot slot = ExoSockets.armorSlot(socketed);
+					if (slot != null && remaining >= NIBBLE_MIN_REMAINING && remaining > bestRemaining) {
+						bestRemaining = remaining;
+						bestSlot = slot;
+						bestStack = socketed;
+						bestFromSocket = true;
+					}
 				}
 			}
 		}
@@ -225,7 +257,11 @@ public final class MoonCheeseGear {
 		}
 
 		NEXT_NIBBLE.put(player.getUUID(), now + NIBBLE_COOLDOWN_TICKS);
-		bestStack.hurtAndBreak(NIBBLE_DURABILITY_COST, player, bestSlot);
+		if (bestFromSocket) {
+			ExoSockets.damageAbilityItem(player, bestSlot, bestStack.getItem(), NIBBLE_DURABILITY_COST);
+		} else {
+			bestStack.hurtAndBreak(NIBBLE_DURABILITY_COST, player, bestSlot);
+		}
 		player.getFoodData().eat(4, 0.6f);
 
 		level.playSound(null, player.getX(), player.getY(), player.getZ(),
@@ -249,7 +285,7 @@ public final class MoonCheeseGear {
 			if (hand != InteractionHand.MAIN_HAND || !player.isShiftKeyDown() || !player.getMainHandItem().isEmpty()) {
 				return InteractionResult.PASS;
 			}
-			if (!player.canEat(false) || countMoonCheeseArmor(player) <= 0) {
+			if (!player.canEat(false) || !canNibbleArmor(player)) {
 				return InteractionResult.PASS;
 			}
 			if (player instanceof ServerPlayer serverPlayer && tryEmergencyNibble(serverPlayer)) {

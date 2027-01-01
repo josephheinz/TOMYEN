@@ -44,7 +44,7 @@ public final class WorldEventsClient {
 				&& client.player.isShiftKeyDown()
 				&& client.player.getMainHandItem().isEmpty()
 				&& client.player.canEat(false)
-				&& MoonCheeseGear.countMoonCheeseArmor(client.player) > 0) {
+				&& MoonCheeseGear.canNibbleArmor(client.player)) {
 			ClientPlayNetworking.send(MoonCheeseGear.CheeseNibble.INSTANCE);
 		}
 	}

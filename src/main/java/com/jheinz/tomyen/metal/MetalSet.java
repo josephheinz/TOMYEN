@@ -123,9 +123,9 @@ public final class MetalSet {
 		return tools().stream().anyMatch(tool::is) || tool.is(longSword);
 	}
 
-	/** How many pieces of this metal's armor the entity wears, in their slots or socketed in a worn exoskeleton. */
+	/** How many pieces of this metal's armor the entity wears, in their slots or socketed in a worn exoskeleton with Set-Bonus Relay. */
 	public int piecesWorn(LivingEntity entity) {
-		List<ItemStack> socketed = ExoSockets.socketedArmor(entity);
+		List<ItemStack> socketed = ExoSockets.socketedArmorForSetBonus(entity);
 		int worn = 0;
 		worn += wears(entity, EquipmentSlot.HEAD, helmet, socketed) ? 1 : 0;
 		worn += wears(entity, EquipmentSlot.CHEST, chestplate, socketed) ? 1 : 0;
