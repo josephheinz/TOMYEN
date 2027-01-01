@@ -4,6 +4,14 @@
     "tomyen:penetrator_bullet",
     "tomyen:armor_piercing_bullet",
     "tomyen:hollow_point_bullet",
+    "tomyen:tungsten_core_bullet",
+    "tomyen:depleted_uranium_bullet",
+    "tomyen:laser",
+    "tomyen:alien_ray",
+    "tomyen:railgun_slug",
+    "tomyen:optic_laser",
+    "tomyen:fish_gun",
+    "tomyen:napalm",
     "tomyen:napalm_burn"
   ]
 }
