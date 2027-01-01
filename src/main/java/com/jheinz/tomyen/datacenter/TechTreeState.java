@@ -87,6 +87,10 @@ public final class TechTreeState extends SavedData {
 		return isUnlocked(TechTree.AI_TRAINING_NODE);
 	}
 
+	public boolean isAiAlchemyUnlocked() {
+		return isUnlocked(TechTree.AI_ALCHEMY_NODE);
+	}
+
 	public void recordAiTier(MinecraftServer server, int tier) {
 		if (tier > highestAiTier) {
 			highestAiTier = tier;
@@ -104,7 +108,7 @@ public final class TechTreeState extends SavedData {
 			return true;
 		}
 		TechTree.Node node = TechTree.byIndex(index);
-		if (node == null || !TechTree.canResearch(unlockedMask, node)) {
+		if (node == null || !TechTree.canResearch(unlockedMask, node, highestAiTier)) {
 			return false;
 		}
 		if (activeNodeIndex != index) {
@@ -118,6 +122,7 @@ public final class TechTreeState extends SavedData {
 
 	public void unlockAllCreative(MinecraftServer server) {
 		unlockedMask = TechTree.allUnlockedMask();
+		highestAiTier = Math.max(highestAiTier, ClusterStats.MAX_MODEL_TIER);
 		activeNodeIndex = -1;
 		progress = 0;
 		setDirty();
@@ -133,9 +138,10 @@ public final class TechTreeState extends SavedData {
 		if (clusterAiTier > highestAiTier) {
 			highestAiTier = clusterAiTier;
 		}
+		int effectiveTier = Math.max(highestAiTier, clusterAiTier);
 		TechTree.Node active = TechTree.byIndex(activeNodeIndex);
-		if (active == null || !TechTree.canResearch(unlockedMask, active)) {
-			activeNodeIndex = findNextAvailable();
+		if (active == null || !TechTree.canResearch(unlockedMask, active, effectiveTier)) {
+			activeNodeIndex = findNextAvailable(effectiveTier);
 			progress = 0;
 			active = TechTree.byIndex(activeNodeIndex);
 			if (active == null) {
@@ -143,7 +149,7 @@ public final class TechTreeState extends SavedData {
 			}
 		}
 
-		double mult = TechTree.aiResearchMultiplier(Math.max(highestAiTier, clusterAiTier));
+		double mult = TechTree.aiResearchMultiplier(effectiveTier);
 		int gain = Math.max(1, (int) Math.round(rawFlops * mult));
 		progress += gain;
 		setDirty();
@@ -153,7 +159,8 @@ public final class TechTreeState extends SavedData {
 			progress = 0;
 			String completedTitle = active.title();
 			boolean unlockedAi = TechTree.AI_TRAINING_NODE.equals(active.id());
-			activeNodeIndex = findNextAvailable();
+			boolean unlockedAlchemy = TechTree.AI_ALCHEMY_NODE.equals(active.id());
+			activeNodeIndex = findNextAvailable(effectiveTier);
 
 			MinecraftServer server = level.getServer();
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -164,6 +171,10 @@ public final class TechTreeState extends SavedData {
 					player.sendSystemMessage(Component.literal(
 							"[AI Unlocked] You can now Train AI in your Cluster Terminal to accelerate research (2x-20x) and optimize legacy GPUs!")
 							.withStyle(ChatFormatting.AQUA));
+				} else if (unlockedAlchemy) {
+					player.sendSystemMessage(Component.literal(
+							"[AI Alchemy Unlocked] Craft an Alchemical Weights Drive and AI Transmutation Table to synthesize ANY item using cluster FLOPS!")
+							.withStyle(ChatFormatting.GOLD));
 				}
 			}
 			syncAllRecipes(server);
@@ -171,9 +182,9 @@ public final class TechTreeState extends SavedData {
 		syncAll(level.getServer());
 	}
 
-	private int findNextAvailable() {
+	private int findNextAvailable(int aiTier) {
 		for (TechTree.Node n : TechTree.NODES) {
-			if (TechTree.canResearch(unlockedMask, n)) {
+			if (TechTree.canResearch(unlockedMask, n, aiTier)) {
 				return n.index();
 			}
 		}

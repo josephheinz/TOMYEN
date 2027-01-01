@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:gold_block",
+    "W": "tomyen:alchemical_weights_drive",
+    "O": "minecraft:obsidian",
+    "F": "tomyen:frontier_core",
+    "S": "tomyen:steel_block",
+    "C": "tomyen:singularity_silicon"
+  },
+  "pattern": [
+    "GWG",
+    "OFO",
+    "SCS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:transmutation_table"
+  }
+}

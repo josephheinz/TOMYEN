@@ -181,6 +181,11 @@ public final class DataCenters {
 					.requiresCorrectToolForDrops().noOcclusion()
 					.lightLevel(s -> s.getValue(WorldControllerBlock.ACTIVE) ? 14 : 3));
 
+	public static final Block TRANSMUTATION_TABLE = block("transmutation_table", TransmutationTableBlock::new,
+			BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(4.5f, 10.0f).sound(SoundType.METAL)
+					.requiresCorrectToolForDrops().noOcclusion()
+					.lightLevel(s -> s.getValue(TransmutationTableBlock.WORKING) ? 14 : 5));
+
 	// --- Block Entities ----------------------------------------------------------------------------------------
 	public static final BlockEntityType<ServerRackBlockEntity> SERVER_RACK_ENTITY = Registry.register(
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, MyMod.id("server_rack"),
@@ -234,6 +239,10 @@ public final class DataCenters {
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, MyMod.id("world_controller"),
 			new BlockEntityType<>(WorldControllerBlockEntity::new, Set.of(WORLD_CONTROLLER)));
 
+	public static final BlockEntityType<TransmutationTableBlockEntity> TRANSMUTATION_TABLE_ENTITY = Registry.register(
+			BuiltInRegistries.BLOCK_ENTITY_TYPE, MyMod.id("transmutation_table"),
+			new BlockEntityType<>(TransmutationTableBlockEntity::new, Set.of(TRANSMUTATION_TABLE)));
+
 	// --- Menus -------------------------------------------------------------------------------------------------
 	public static final MenuType<ServerRackMenu> SERVER_RACK_MENU = Registry.register(
 			BuiltInRegistries.MENU, MyMod.id("server_rack"),
@@ -262,6 +271,10 @@ public final class DataCenters {
 	public static final MenuType<WorldControllerMenu> WORLD_CONTROLLER_MENU = Registry.register(
 			BuiltInRegistries.MENU, MyMod.id("world_controller"),
 			new MenuType<>(WorldControllerMenu::new, FeatureFlags.VANILLA_SET));
+
+	public static final MenuType<TransmutationTableMenu> TRANSMUTATION_TABLE_MENU = Registry.register(
+			BuiltInRegistries.MENU, MyMod.id("transmutation_table"),
+			new MenuType<>(TransmutationTableMenu::new, FeatureFlags.VANILLA_SET));
 
 	// --- Entities ----------------------------------------------------------------------------------------------
 	public static final EntityType<ComputeDroneEntity> COMPUTE_DRONE = entity("compute_drone",
@@ -308,6 +321,18 @@ public final class DataCenters {
 							.withStyle(ChatFormatting.GRAY));
 				}
 			}, new Item.Properties().stacksTo(16).rarity(Rarity.RARE));
+	public static final Item ALCHEMICAL_WEIGHTS_DRIVE = registerItem("alchemical_weights_drive",
+			p -> new Item(p) {
+				@Override
+				public void appendHoverText(ItemStack stack, TooltipContext context,
+						net.minecraft.world.item.component.TooltipDisplay display,
+						java.util.function.Consumer<Component> tooltip, net.minecraft.world.item.TooltipFlag flag) {
+					tooltip.accept(Component.translatable("tooltip.tomyen.alchemical_weights_drive.use")
+							.withStyle(ChatFormatting.GOLD));
+					tooltip.accept(Component.translatable("tooltip.tomyen.alchemical_weights_drive.detail")
+							.withStyle(ChatFormatting.AQUA));
+				}
+			}, new Item.Properties().stacksTo(16).rarity(Rarity.EPIC));
 	public static final Item DATA_LINKER = simpleItem("data_linker", 1, Rarity.UNCOMMON);
 	public static final Item LAYOFF_NOTICE = simpleItem("layoff_notice", 16, Rarity.COMMON);
 
@@ -398,6 +423,7 @@ public final class DataCenters {
 						out.accept(AUTO_FABRICATOR);
 						out.accept(ENCHANT_SYNTHESIZER);
 						out.accept(WORLD_CONTROLLER);
+						out.accept(TRANSMUTATION_TABLE);
 						out.accept(SILICON_WAFER);
 						out.accept(CPU_NODE);
 						out.accept(GPU_256KB);
@@ -411,6 +437,7 @@ public final class DataCenters {
 						out.accept(SAFETY_CHIP);
 						out.accept(SINGULARITY_SILICON);
 						out.accept(ENCRYPTED_DATA_DRIVE);
+						out.accept(ALCHEMICAL_WEIGHTS_DRIVE);
 						out.accept(FRIED_GPU);
 						out.accept(MAGIC_SMOKE);
 						out.accept(DATA_LINKER);

@@ -51,6 +51,40 @@ public final class DataCenterNetworking {
 		}
 	}
 
+	public record TransmutationSelectTarget(String itemId) implements CustomPacketPayload {
+		public static final Type<TransmutationSelectTarget> TYPE = new Type<>(MyMod.id("transmutation_select_target"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, TransmutationSelectTarget> CODEC =
+				ByteBufCodecs.STRING_UTF8.<RegistryFriendlyByteBuf>cast()
+						.map(TransmutationSelectTarget::new, TransmutationSelectTarget::itemId);
+
+		@Override
+		public Type<TransmutationSelectTarget> type() {
+			return TYPE;
+		}
+	}
+
+	public record TransmutationToggleRepeat() implements CustomPacketPayload {
+		public static final Type<TransmutationToggleRepeat> TYPE = new Type<>(MyMod.id("transmutation_toggle_repeat"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, TransmutationToggleRepeat> CODEC =
+				StreamCodec.unit(new TransmutationToggleRepeat());
+
+		@Override
+		public Type<TransmutationToggleRepeat> type() {
+			return TYPE;
+		}
+	}
+
+	public record TransmutationCancelJob() implements CustomPacketPayload {
+		public static final Type<TransmutationCancelJob> TYPE = new Type<>(MyMod.id("transmutation_cancel_job"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, TransmutationCancelJob> CODEC =
+				StreamCodec.unit(new TransmutationCancelJob());
+
+		@Override
+		public Type<TransmutationCancelJob> type() {
+			return TYPE;
+		}
+	}
+
 	public record ScanHit(BlockPos pos, String label, int color) {
 		public static final StreamCodec<RegistryFriendlyByteBuf, ScanHit> CODEC = StreamCodec.composite(
 				BlockPos.STREAM_CODEC, ScanHit::pos,
@@ -87,6 +121,9 @@ public final class DataCenterNetworking {
 		PayloadTypeRegistry.clientboundPlay().register(TechTreeSync.TYPE, TechTreeSync.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ScannerResults.TYPE, ScannerResults.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SelectResearch.TYPE, SelectResearch.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(TransmutationSelectTarget.TYPE, TransmutationSelectTarget.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(TransmutationToggleRepeat.TYPE, TransmutationToggleRepeat.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(TransmutationCancelJob.TYPE, TransmutationCancelJob.CODEC);
 
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
 				TechTreeState.get(server.overworld()).syncTo(handler.player));
@@ -103,9 +140,35 @@ public final class DataCenterNetworking {
 				return;
 			}
 			TechTree.Node node = TechTree.byIndex(payload.nodeIndex());
+			if (node != null && node.minAiTier() > state.highestAiTier()) {
+				player.sendOverlayMessage(Component.literal("Requires AI Model Tier " + node.minAiTier() + " (Hyperscale 405B+)!")
+						.withStyle(ChatFormatting.RED));
+				return;
+			}
 			if (state.selectResearch(player.level().getServer(), payload.nodeIndex()) && node != null) {
 				player.sendOverlayMessage(Component.literal("Researching: " + node.title() + " (" + node.cost() + " CP)")
 						.withStyle(ChatFormatting.AQUA));
+			}
+		});
+
+		ServerPlayNetworking.registerGlobalReceiver(TransmutationSelectTarget.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			if (player.containerMenu instanceof TransmutationTableMenu menu && menu.table() != null) {
+				menu.table().selectTarget(player, payload.itemId());
+			}
+		});
+
+		ServerPlayNetworking.registerGlobalReceiver(TransmutationToggleRepeat.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			if (player.containerMenu instanceof TransmutationTableMenu menu && menu.table() != null) {
+				menu.table().toggleAutoRepeat(player);
+			}
+		});
+
+		ServerPlayNetworking.registerGlobalReceiver(TransmutationCancelJob.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			if (player.containerMenu instanceof TransmutationTableMenu menu && menu.table() != null) {
+				menu.table().cancelJob(player);
 			}
 		});
 	}
