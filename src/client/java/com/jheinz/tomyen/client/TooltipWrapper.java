@@ -20,6 +20,7 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
+import com.jheinz.tomyen.GunItem;
 import com.jheinz.tomyen.MyMod;
 
 /**
@@ -70,6 +71,9 @@ public final class TooltipWrapper {
 
 		boolean tomyenItem = isTomyenItem(stack);
 		boolean shiftHeld = mc.hasShiftDown();
+		if (stack.getItem() instanceof GunItem && !shiftHeld) {
+			collapseGunControlHints(lines);
+		}
 		if (tomyenItem) {
 			String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
 			if (MATERIAL_HINTS.contains(path)) {
@@ -179,15 +183,60 @@ public final class TooltipWrapper {
 				.append(Component.literal(" " + String.join(", ", stations)).withStyle(listColor));
 	}
 
-	/** Finds where to insert discovery lines just before F3+H advanced tooltip lines (registry ID, components, durability). */
+	/**
+	 * Collapses verbose dark-gray firearm control tutorial lines into a single {@code Hold [Shift] for controls}
+	 * prompt when Shift is not held, keeping firearm hover cards sleek and scannable.
+	 */
+	private static void collapseGunControlHints(List<Component> lines) {
+		int firstRemoved = -1;
+		for (int i = lines.size() - 1; i >= 1; i--) {
+			if (isGunControlHint(lines.get(i))) {
+				lines.remove(i);
+				firstRemoved = i;
+			}
+		}
+		if (firstRemoved >= 1) {
+			lines.add(firstRemoved, Component.literal("Hold ").withStyle(ChatFormatting.DARK_GRAY)
+					.append(Component.literal("[Shift]").withStyle(ChatFormatting.GRAY))
+					.append(Component.literal(" for controls").withStyle(ChatFormatting.DARK_GRAY)));
+		}
+	}
+
+	private static boolean isGunControlHint(Component line) {
+		// Only collapse dark-gray control/tutorial hints (never gold/red warnings or gray status lines).
+		if (line.getStyle().getColor() == null
+				|| line.getStyle().getColor().getValue() != 0x555555) {
+			return false;
+		}
+		if (line.getContents() instanceof TranslatableContents tc) {
+			String key = tc.getKey();
+			return key.endsWith(".hint") || key.endsWith("_hint") || key.endsWith(".switch_fire_mode");
+		}
+		return false;
+	}
+
+	/** Finds where to insert discovery lines just before Skyblock rarity footers or F3+H advanced tooltip lines. */
 	private static int findInsertionIndex(List<Component> lines) {
 		for (int i = 1; i < lines.size(); i++) {
-			String raw = lines.get(i).getString();
+			Component c = lines.get(i);
+			String raw = c.getString();
 			if (isRegistryIdLine(raw) || (raw.contains(":") && !raw.contains(" ") && raw.indexOf(':') > 0)) {
 				return i;
 			}
+			if (c.getStyle().isBold() && isSkyblockFooter(raw)) {
+				// Also step back past the blank spacer line immediately preceding the footer if present.
+				return (i > 1 && lines.get(i - 1).getString().isBlank()) ? i - 1 : i;
+			}
 		}
 		return lines.size();
+	}
+
+	private static boolean isSkyblockFooter(String raw) {
+		String trimmed = raw.replace("✦", "").trim();
+		return trimmed.startsWith("COMMON ") || trimmed.startsWith("UNCOMMON ")
+				|| trimmed.startsWith("RARE ") || trimmed.startsWith("EPIC ")
+				|| trimmed.startsWith("LEGENDARY ") || trimmed.startsWith("MYTHIC ")
+				|| trimmed.startsWith("DIVINE ");
 	}
 
 	private static boolean isTomyenItem(ItemStack stack) {

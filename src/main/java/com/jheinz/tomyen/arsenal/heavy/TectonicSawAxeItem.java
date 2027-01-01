@@ -37,6 +37,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import com.jheinz.tomyen.drill.Drills;
+import com.jheinz.tomyen.util.SkyblockTooltip;
 
 /**
  * Tectonic Saw-Axe (Tungsten Carbide + Oil): heavy industrial chainsaw-greataxe.
@@ -47,7 +48,11 @@ import com.jheinz.tomyen.drill.Drills;
  * wood and stone blocks!
  * </ul>
  */
-public class TectonicSawAxeItem extends Item {
+public class TectonicSawAxeItem extends Item implements SkyblockTooltip.SkyblockItem {
+	@Override
+	public String skyblockCategory() {
+		return "GREATAXE";
+	}
 	public static final double SAW_REACH_MOBS = 3.2;
 	public static final double SAW_REACH_BLOCKS = 4.5;
 	public static final float SHRED_DAMAGE_PER_PULSE = 3.2f;
@@ -275,9 +280,8 @@ public class TectonicSawAxeItem extends Item {
 
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
-		HeavyWeapons.appendAbilityTooltip(tooltip, ChatFormatting.YELLOW,
-				"tooltip.tomyen.tectonic_saw_axe.left",
-				"tooltip.tomyen.tectonic_saw_axe.right",
-				"tooltip.tomyen.tectonic_saw_axe.extra");
+		SkyblockTooltip.ability(tooltip, "Carbide Ripper", "HOLD RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Rev the spinning sawblade to shred foes for ",
+				SkyblockTooltip.hl("3.2", ChatFormatting.RED), " dmg/pulse and chew straight through wood & stone.");
 	}
 }

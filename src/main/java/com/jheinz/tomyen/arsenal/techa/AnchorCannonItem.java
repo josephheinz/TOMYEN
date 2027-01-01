@@ -20,12 +20,18 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import com.jheinz.tomyen.util.SkyblockTooltip;
+
 /**
  * Anchor Cannon (Nautical Bronze / Iron): heavy portable ship-anchor harpoon launcher. Right-Click fires a massive
  * barbed iron anchor trailing chain particles that deals heavy impact damage and pins mobs/fliers/bosses to the ground
  * for 4 seconds.
  */
-public class AnchorCannonItem extends Item {
+public class AnchorCannonItem extends Item implements SkyblockTooltip.SkyblockItem {
+	@Override
+	public String skyblockCategory() {
+		return "CANNON";
+	}
 	private static final int COOLDOWN_TICKS = 34;
 	private static final double LAUNCH_SPEED = 2.05;
 
@@ -70,7 +76,9 @@ public class AnchorCannonItem extends Item {
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip,
 			TooltipFlag flag) {
-		tooltip.accept(Component.translatable("item.tomyen.anchor_cannon.desc").withStyle(ChatFormatting.GOLD));
-		tooltip.accept(Component.translatable("item.tomyen.anchor_cannon.pin").withStyle(ChatFormatting.GRAY));
+		SkyblockTooltip.ability(tooltip, "Barbed Anchor", "RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Launch a chained ship anchor that pins foes for ",
+				SkyblockTooltip.hl("4s", ChatFormatting.GREEN), " and drags fliers & bosses to the ground.");
+		SkyblockTooltip.cooldown(tooltip, "1.7s");
 	}
 }

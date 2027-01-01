@@ -28,6 +28,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import com.jheinz.tomyen.util.SkyblockTooltip;
+
 /**
  * Piston Pilebunker (Steel / Copper Pneumatic): arm-mounted industrial hydraulic spike ram.
  * <ul>
@@ -37,7 +39,11 @@ import net.minecraft.world.phys.Vec3;
  * cooldown.
  * </ul>
  */
-public class PistonPilebunkerItem extends Item {
+public class PistonPilebunkerItem extends Item implements SkyblockTooltip.SkyblockItem {
+	@Override
+	public String skyblockCategory() {
+		return "PILEBUNKER";
+	}
 	public static final double PUNCH_REACH = 4.2;
 	public static final float PHYSICAL_BURST_DAMAGE = 12.0f;
 	public static final float ARMOR_PIERCE_DAMAGE = 6.5f;
@@ -187,9 +193,10 @@ public class PistonPilebunkerItem extends Item {
 
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
-		HeavyWeapons.appendAbilityTooltip(tooltip, ChatFormatting.GRAY,
-				"tooltip.tomyen.piston_pilebunker.left",
-				"tooltip.tomyen.piston_pilebunker.right",
-				"tooltip.tomyen.piston_pilebunker.extra");
+		SkyblockTooltip.ability(tooltip, "Hydraulic Punch", "RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Explosive blast dealing ",
+				SkyblockTooltip.hl("12", ChatFormatting.RED), " physical + ",
+				SkyblockTooltip.hl("6.5", ChatFormatting.GOLD), " armor-pierce dmg, breaking shields.");
+		SkyblockTooltip.cooldown(tooltip, "1.8s");
 	}
 }

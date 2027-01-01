@@ -33,6 +33,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import com.jheinz.tomyen.soul.SoulVacuumItem;
+import com.jheinz.tomyen.util.SkyblockTooltip;
 
 /**
  * Siphon Beam (Soul Vacuum Upgrade):
@@ -43,7 +44,11 @@ import com.jheinz.tomyen.soul.SoulVacuumItem;
  *       you and allies) and Spectral Soul Burst (damages &amp; pushes nearby hostiles)!</li>
  * </ul>
  */
-public class SiphonBeamItem extends Item {
+public class SiphonBeamItem extends Item implements SkyblockTooltip.SkyblockItem {
+	@Override
+	public String skyblockCategory() {
+		return "GADGET";
+	}
 	public static final int MAX_RESERVOIR = 40;
 	private static final int MIN_RELEASE = 4;
 	private static final double BEAM_RANGE = 14.0;
@@ -258,9 +263,15 @@ public class SiphonBeamItem extends Item {
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
 			Consumer<Component> tooltip, TooltipFlag flag) {
 		int stored = reservoir(stack);
-		tooltip.accept(Component.translatable("tooltip.tomyen.siphon_beam.reservoir", stored, MAX_RESERVOIR)
-				.withStyle(ChatFormatting.AQUA));
-		tooltip.accept(Component.translatable("tooltip.tomyen.siphon_beam.drain").withStyle(ChatFormatting.GRAY));
-		tooltip.accept(Component.translatable("tooltip.tomyen.siphon_beam.unleash").withStyle(ChatFormatting.DARK_GRAY));
+		SkyblockTooltip.status(tooltip, "Soul Reservoir", stored + " / " + MAX_RESERVOIR, ChatFormatting.AQUA);
+		tooltip.accept(Component.empty());
+		SkyblockTooltip.ability(tooltip, "Soul Drain", "HOLD RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Drain enemy HP up to ", SkyblockTooltip.hl("14m", ChatFormatting.GREEN),
+				" away to fill the reservoir.");
+		tooltip.accept(Component.empty());
+		SkyblockTooltip.ability(tooltip, "Spectral Release", "SHIFT + RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Unleash ", SkyblockTooltip.hl("healing mist", ChatFormatting.GREEN),
+				" for allies & a spectral burst on nearby foes.");
+		SkyblockTooltip.cooldown(tooltip, "1.3s");
 	}
 }

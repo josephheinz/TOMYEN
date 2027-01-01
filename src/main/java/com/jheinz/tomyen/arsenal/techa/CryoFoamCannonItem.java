@@ -23,12 +23,18 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import com.jheinz.tomyen.util.SkyblockTooltip;
+
 /**
  * Cryo-Foam Cannon (Froststeel / Industry): pressurized twin-tank freeze-foam launcher. Click or hold Right-Click to
  * spray glowing icy-cyan cryo-foam globs that freeze targets solid ({@link TechWeaponsA#CRYO_FROZEN}); follow-up
  * attacks shatter the ice for 2.5× burst damage and an ice-shard AoE.
  */
-public class CryoFoamCannonItem extends Item {
+public class CryoFoamCannonItem extends Item implements SkyblockTooltip.SkyblockItem {
+	@Override
+	public String skyblockCategory() {
+		return "CANNON";
+	}
 	private static final int SPRAY_INTERVAL = 3;
 	private static final double SPEED = 1.45;
 	private static final DustParticleOptions MUZZLE_FROST = new DustParticleOptions(0xA6F8FF, 0.9f);
@@ -99,7 +105,9 @@ public class CryoFoamCannonItem extends Item {
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip,
 			TooltipFlag flag) {
-		tooltip.accept(Component.translatable("item.tomyen.cryo_foam_cannon.desc").withStyle(ChatFormatting.AQUA));
-		tooltip.accept(Component.translatable("item.tomyen.cryo_foam_cannon.shatter").withStyle(ChatFormatting.GRAY));
+		SkyblockTooltip.ability(tooltip, "Cryo Spray", "HOLD RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Spray cryo-foam globs that ", SkyblockTooltip.hl("freeze", ChatFormatting.AQUA),
+				" foes solid. Striking frozen foes shatters for ",
+				SkyblockTooltip.hl("2.5x", ChatFormatting.GOLD), " dmg + ice-shard AoE!");
 	}
 }

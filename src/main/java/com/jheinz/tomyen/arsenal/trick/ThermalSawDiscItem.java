@@ -20,6 +20,8 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
+import com.jheinz.tomyen.util.SkyblockTooltip;
+
 /**
  * Thermal Saw-Disc (Duralumin Boomerang Sawblade):
  * <ul>
@@ -27,7 +29,11 @@ import net.minecraft.world.level.Level;
  *   <li><b>Catching on return</b>: Superheats the disc up to <b>Tier 3</b> (lasting 12s), boosting damage (+3 per tier) and igniting every mob sliced!</li>
  * </ul>
  */
-public class ThermalSawDiscItem extends Item {
+public class ThermalSawDiscItem extends Item implements SkyblockTooltip.SkyblockItem {
+	@Override
+	public String skyblockCategory() {
+		return "BOOMERANG";
+	}
 	public static final int MAX_HEAT = 3;
 	private static final long HEAT_DURATION_TICKS = 240L; // 12 seconds
 
@@ -114,10 +120,14 @@ public class ThermalSawDiscItem extends Item {
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
 		int heat = stack.getOrDefault(TrickWeapons.THERMAL_HEAT, 0);
 		if (heat > 0) {
-			tooltip.accept(Component.translatable("tooltip.tomyen.thermal_saw_disc.heat", heat, MAX_HEAT)
-					.withStyle(heat >= 3 ? ChatFormatting.RED : ChatFormatting.GOLD, ChatFormatting.BOLD));
+			SkyblockTooltip.status(tooltip, "Superheat", "Tier " + heat + " / " + MAX_HEAT,
+					heat >= 3 ? ChatFormatting.RED : ChatFormatting.GOLD);
+			tooltip.accept(Component.empty());
 		}
-		tooltip.accept(Component.translatable("tooltip.tomyen.thermal_saw_disc.throw").withStyle(ChatFormatting.GOLD));
-		tooltip.accept(Component.translatable("tooltip.tomyen.thermal_saw_disc.catch").withStyle(ChatFormatting.GRAY));
+		SkyblockTooltip.ability(tooltip, "Boomerang Saw", "RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Hurl a piercing sawblade that curves back. Catch to stack ",
+				SkyblockTooltip.hl("Superheat", ChatFormatting.GOLD), " up to Tier 3 (",
+				SkyblockTooltip.hl("+3", ChatFormatting.RED), " dmg/tier & ignite).");
+		SkyblockTooltip.cooldown(tooltip, "1.3s (Resets on catch)");
 	}
 }

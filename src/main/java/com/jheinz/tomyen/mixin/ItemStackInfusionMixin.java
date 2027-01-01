@@ -1,6 +1,8 @@
 package com.jheinz.tomyen.mixin;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -11,9 +13,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.jheinz.tomyen.datacenter.GearReforge;
 import com.jheinz.tomyen.datacenter.RolledStats;
 import com.jheinz.tomyen.starforge.Infusion;
+import com.jheinz.tomyen.util.SkyblockTooltip;
 
 /**
- * Applies Skyblock-style colored Reforge prefixes (e.g. "Ballistic M249 SAW"), Star Forge infusion
+ * Applies Skyblock-style colored Reforge prefixes (coloring the entire item name cleanly, e.g.
+ * "Tactical M249 SAW"), Skyblock rarity-matched names on active-ability items, Star Forge infusion
  * name colors, and Mythic rolled-gear gold names wherever an item's hover name is displayed.
  */
 @Mixin(ItemStack.class)
@@ -24,9 +28,11 @@ public abstract class ItemStackInfusionMixin {
 		GearReforge reforge = GearReforge.of(self);
 		if (reforge != null) {
 			Component base = cir.getReturnValue();
-			Component prefixed = Component.literal(reforge.type().displayName() + " ")
-					.append(base.copy())
+			MutableComponent prefixed = Component.literal(reforge.type().displayName() + " " + base.getString())
 					.withStyle(reforge.rarity().color());
+			if (base.getStyle().isItalic()) {
+				prefixed = prefixed.withStyle(ChatFormatting.ITALIC);
+			}
 			cir.setReturnValue(prefixed);
 			return;
 		}
@@ -38,6 +44,16 @@ public abstract class ItemStackInfusionMixin {
 		RolledStats rolled = RolledStats.of(self);
 		if (rolled != null && rolled.tier() == RolledStats.RarityTier.MYTHIC) {
 			cir.setReturnValue(cir.getReturnValue().copy().withStyle(rolled.tier().color()));
+			return;
+		}
+		if (self.getItem() instanceof SkyblockTooltip.SkyblockItem) {
+			Component base = cir.getReturnValue();
+			GearReforge.ReforgeRarity rarity = GearReforge.ReforgeRarity.baseFor(self);
+			MutableComponent styled = Component.literal(base.getString()).withStyle(rarity.color());
+			if (base.getStyle().isItalic()) {
+				styled = styled.withStyle(ChatFormatting.ITALIC);
+			}
+			cir.setReturnValue(styled);
 		}
 	}
 }

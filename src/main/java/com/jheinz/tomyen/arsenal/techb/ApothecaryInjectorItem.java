@@ -32,6 +32,7 @@ import net.minecraft.world.phys.Vec3;
 
 import com.jheinz.tomyen.hag.BogHags;
 import com.jheinz.tomyen.herbalism.Herbalism;
+import com.jheinz.tomyen.util.SkyblockTooltip;
 
 /**
  * Apothecary Injector (Herbalism): brass-and-oak pressurized tonic dart rifle.
@@ -42,7 +43,11 @@ import com.jheinz.tomyen.herbalism.Herbalism;
  *       (players, villagers, tamed mobs) or damages &amp; debuffs hostiles. Even empty, fires default herbal darts!</li>
  * </ul>
  */
-public class ApothecaryInjectorItem extends Item {
+public class ApothecaryInjectorItem extends Item implements SkyblockTooltip.SkyblockItem {
+	@Override
+	public String skyblockCategory() {
+		return "GADGET";
+	}
 	public static final int MAX_CHARGES = 12;
 	public static final int LOAD_PER_BOTTLE = 8;
 	private static final int FIRE_COOLDOWN = 10;
@@ -241,13 +246,18 @@ public class ApothecaryInjectorItem extends Item {
 			Consumer<Component> tooltip, TooltipFlag flag) {
 		InjectorLoad load = getLoad(stack);
 		if (load.charges() > 0) {
-			tooltip.accept(Component.translatable("tooltip.tomyen.apothecary_injector.chamber",
-					load.displayLabel(), load.charges(), MAX_CHARGES).withStyle(ChatFormatting.GREEN));
+			SkyblockTooltip.status(tooltip, "Chamber", load.displayLabel() + " (" + load.charges() + "/" + MAX_CHARGES + ")", ChatFormatting.GREEN);
 		} else {
-			tooltip.accept(Component.translatable("tooltip.tomyen.apothecary_injector.default")
-					.withStyle(ChatFormatting.DARK_GREEN));
+			SkyblockTooltip.status(tooltip, "Chamber", "Standard Herbal Darts", ChatFormatting.DARK_GREEN);
 		}
-		tooltip.accept(Component.translatable("tooltip.tomyen.apothecary_injector.fire").withStyle(ChatFormatting.GRAY));
-		tooltip.accept(Component.translatable("tooltip.tomyen.apothecary_injector.load").withStyle(ChatFormatting.DARK_GRAY));
+		tooltip.accept(Component.empty());
+		SkyblockTooltip.ability(tooltip, "Bio-Dart", "RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Fire a pressurized dart that ", SkyblockTooltip.hl("heals & buffs", ChatFormatting.GREEN),
+				" allies or poisons & weakens foes.");
+		SkyblockTooltip.cooldown(tooltip, "0.5s");
+		tooltip.accept(Component.empty());
+		SkyblockTooltip.ability(tooltip, "Load Chamber", "SHIFT + RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Load Kettle tea, poultice, or Potion from inventory (",
+				SkyblockTooltip.hl(LOAD_PER_BOTTLE + " darts", ChatFormatting.AQUA), "/bottle).");
 	}
 }

@@ -23,6 +23,8 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
+import com.jheinz.tomyen.util.SkyblockTooltip;
+
 /**
  * Dual-Mode Hook Shooter (Industrial Chain-Hook Launcher):
  * <ul>
@@ -35,7 +37,11 @@ import net.minecraft.world.level.Level;
  *   </li>
  * </ul>
  */
-public class DualModeHookShooterItem extends Item {
+public class DualModeHookShooterItem extends Item implements SkyblockTooltip.SkyblockItem {
+	@Override
+	public String skyblockCategory() {
+		return "HOOKSHOT";
+	}
 	private static final Map<UUID, HookShotEntity> ACTIVE_HOOKS = new HashMap<>();
 
 	public DualModeHookShooterItem(Properties properties) {
@@ -114,11 +120,16 @@ public class DualModeHookShooterItem extends Item {
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
 		boolean grapple = isGrappleMode(stack);
-		tooltip.accept(Component.translatable(
-				grapple ? "tooltip.tomyen.dual_mode_hook_shooter.mode_grapple" : "tooltip.tomyen.dual_mode_hook_shooter.mode_yank")
-				.withStyle(grapple ? ChatFormatting.AQUA : ChatFormatting.RED, ChatFormatting.BOLD));
-		tooltip.accept(Component.translatable("tooltip.tomyen.dual_mode_hook_shooter.toggle").withStyle(ChatFormatting.YELLOW));
-		tooltip.accept(Component.translatable("tooltip.tomyen.dual_mode_hook_shooter.fire").withStyle(ChatFormatting.GRAY));
-		tooltip.accept(Component.translatable("tooltip.tomyen.dual_mode_hook_shooter.modes").withStyle(ChatFormatting.DARK_GRAY));
+		SkyblockTooltip.status(tooltip, "Hook Mode", grapple ? "GRAPPLE (Reel-In)" : "YANK (Pull Foes)",
+				grapple ? ChatFormatting.AQUA : ChatFormatting.RED);
+		tooltip.accept(Component.empty());
+		SkyblockTooltip.ability(tooltip, "Chain-Hook", "LEFT CLICK");
+		SkyblockTooltip.line(tooltip, SkyblockTooltip.hl("Yank", ChatFormatting.RED),
+				" stuns & pulls foes in; ", SkyblockTooltip.hl("Grapple", ChatFormatting.AQUA),
+				" reels you in for a momentum slam.");
+		SkyblockTooltip.cooldown(tooltip, "0.7s");
+		tooltip.accept(Component.empty());
+		SkyblockTooltip.ability(tooltip, "Swap Mode", "RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Toggle instantly between Yank and Grapple modes.");
 	}
 }

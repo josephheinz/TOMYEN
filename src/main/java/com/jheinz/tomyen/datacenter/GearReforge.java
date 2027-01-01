@@ -49,6 +49,7 @@ import com.jheinz.tomyen.equipment.AccessoryItem;
 import com.jheinz.tomyen.exoskeleton.ExoSockets;
 import com.jheinz.tomyen.exoskeleton.ExoskeletonItem;
 import com.jheinz.tomyen.powerarmor.PowerArmorPieceItem;
+import com.jheinz.tomyen.util.SkyblockTooltip;
 
 /**
  * Hypixel Skyblock-inspired Compute Reforge data component: named prefix, 7-tier Reforge Rarity
@@ -423,6 +424,9 @@ public record GearReforge(ReforgeType type, ReforgeRarity rarity, int quality, b
 
 	/** Skyblock-style uppercase item type label for the bold rarity footer (e.g. "SWORD", "FIREARM", "CHESTPLATE"). */
 	public static String categoryLabel(ItemStack stack) {
+		if (stack.getItem() instanceof SkyblockTooltip.SkyblockItem sb) {
+			return sb.skyblockCategory();
+		}
 		GearCategory cat = categoryOf(stack);
 		if (cat == null) return "ITEM";
 		if (cat == GearCategory.FIREARM) return "FIREARM";
@@ -448,10 +452,13 @@ public record GearReforge(ReforgeType type, ReforgeRarity rarity, int quality, b
 			if (path.contains("auger")) return "AUGER";
 			return "TOOL";
 		}
-		if (path.contains("sword") || path.contains("blade") || path.contains("katana") || path.contains("claymore")) return "SWORD";
+		if (path.contains("sword") || path.contains("blade") || path.contains("katana") || path.contains("claymore") || path.contains("cleaver")) return "SWORD";
 		if (path.contains("axe")) return "AXE";
 		if (path.contains("bow")) return "BOW";
-		if (path.contains("hammer")) return "HAMMER";
+		if (path.contains("hammer") || path.contains("maul")) return "HAMMER";
+		if (path.contains("scythe")) return "SCYTHE";
+		if (path.contains("flail")) return "FLAIL";
+		if (path.contains("glaive")) return "GLAIVE";
 		if (path.contains("lance") || path.contains("pike") || path.contains("spear")) return "POLEARM";
 		return "WEAPON";
 	}
@@ -648,17 +655,20 @@ public record GearReforge(ReforgeType type, ReforgeRarity rarity, int quality, b
 	}
 
 	/**
-	 * Hypixel Skyblock-style hover tooltip: clean color-coded stat lines with sky-blue {@code (+X)} reforge
-	 * bonuses, golden {@code <Name> Bonus} passive description, calibration score, and bold uppercase
-	 * {@code RARITY CATEGORY} footer (with {@code ✦} flanks when Compute-Ascended!).
+	 * Hypixel Skyblock-style hover tooltip: clean color-coded stat lines without redundant vanilla duplicates,
+	 * golden {@code <Name> Bonus} passive description, and calibration score.
 	 */
 	public static TooltipProvider tooltip(GearReforge reforge) {
 		return new TooltipProvider() {
 			@Override
 			public void addToTooltip(Item.TooltipContext context, Consumer<Component> out, TooltipFlag flag, DataComponentGetter components) {
 				boolean isGun = reforge.type.bulletDmgPct > 0 || reforge.type.recoilRedPct > 0 || reforge.type.spreadRedPct > 0;
+				ItemAttributeModifiers attrs = components.get(DataComponents.ATTRIBUTE_MODIFIERS);
+				boolean vanillaShowsMove = hasReforgeModifier(attrs, ".move");
 
-				// Stat lines in classic Skyblock color hierarchy: Gray Label + Colored Value + Blue (+Reforge)
+				out.accept(Component.empty());
+
+				// Clean Skyblock color hierarchy: Gray Label + Colored Value (no duplicate (+X) suffix)
 				if (reforge.bulletDamagePct() > 0) {
 					statPct(out, "Bullet Damage", reforge.bulletDamagePct(), ChatFormatting.RED);
 				}
@@ -695,7 +705,7 @@ public record GearReforge(ReforgeType type, ReforgeRarity rarity, int quality, b
 				if (reforge.toughnessFlat() > 0) {
 					statFlat(out, "Toughness", reforge.toughnessFlat(), "", ChatFormatting.GREEN);
 				}
-				if (reforge.moveSpeedPct() > 0) {
+				if (reforge.moveSpeedPct() > 0 && !vanillaShowsMove) {
 					statPct(out, "Speed", reforge.moveSpeedPct(), ChatFormatting.WHITE);
 				}
 				if (reforge.knockbackResist() > 0) {
@@ -727,11 +737,23 @@ public record GearReforge(ReforgeType type, ReforgeRarity rarity, int quality, b
 				}
 			}
 
+			private static boolean hasReforgeModifier(@Nullable ItemAttributeModifiers attrs, String suffix) {
+				if (attrs == null) return false;
+				for (ItemAttributeModifiers.Entry e : attrs.modifiers()) {
+					Identifier id = e.modifier().id();
+					if (MyMod.MOD_ID.equals(id.getNamespace())
+							&& id.getPath().startsWith(MODIFIER_PREFIX)
+							&& id.getPath().endsWith(suffix)) {
+						return true;
+					}
+				}
+				return false;
+			}
+
 			private static void statPct(Consumer<Component> out, String label, double val, ChatFormatting valColor) {
 				String s = "+" + Math.round(val * 100.0) + "%";
 				out.accept(Component.literal(label + ": ").withStyle(ChatFormatting.GRAY)
-						.append(Component.literal(s).withStyle(valColor))
-						.append(Component.literal(" (" + s + ")").withStyle(ChatFormatting.BLUE)));
+						.append(Component.literal(s).withStyle(valColor)));
 			}
 
 			private static void statFlat(Consumer<Component> out, String label, double val, String unit, ChatFormatting valColor) {
@@ -739,8 +761,7 @@ public record GearReforge(ReforgeType type, ReforgeRarity rarity, int quality, b
 						? "+" + (int) val
 						: String.format(Locale.ROOT, "+%.1f", val);
 				out.accept(Component.literal(label + ": ").withStyle(ChatFormatting.GRAY)
-						.append(Component.literal(num + unit).withStyle(valColor))
-						.append(Component.literal(" (" + num + ")").withStyle(ChatFormatting.BLUE)));
+						.append(Component.literal(num + unit).withStyle(valColor)));
 			}
 		};
 	}

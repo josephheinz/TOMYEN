@@ -38,13 +38,19 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import com.jheinz.tomyen.util.SkyblockTooltip;
+
 /**
  * Tesla Arc Welder (Copper Coil / Industry): industrial 3-ring copper lightning gun. Hold Right-Click to fire a
  * continuous crackling electric arc beam that rapidly zaps the aimed target and chains lightning to up to
  * {@value #MAX_CHAINS} nearby targets (+50% damage and extended chain range vs wet mobs, in rain, or metal/machine
  * mobs).
  */
-public class TeslaArcWelderItem extends Item {
+public class TeslaArcWelderItem extends Item implements SkyblockTooltip.SkyblockItem {
+	@Override
+	public String skyblockCategory() {
+		return "ARC WELDER";
+	}
 	private static final int PULSE_INTERVAL = 4;
 	private static final double RANGE = 18.0;
 	private static final float BASE_TICK_DAMAGE = 3.5f;
@@ -267,7 +273,10 @@ public class TeslaArcWelderItem extends Item {
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip,
 			TooltipFlag flag) {
-		tooltip.accept(Component.translatable("item.tomyen.tesla_arc_welder.desc", MAX_CHAINS).withStyle(ChatFormatting.AQUA));
-		tooltip.accept(Component.translatable("item.tomyen.tesla_arc_welder.bonus").withStyle(ChatFormatting.GRAY));
+		SkyblockTooltip.ability(tooltip, "Chain Lightning", "HOLD RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Channel an arc chaining to ",
+				SkyblockTooltip.hl(String.valueOf(MAX_CHAINS), ChatFormatting.AQUA), " nearby foes (",
+				SkyblockTooltip.hl("+50%", ChatFormatting.GOLD), " dmg & ",
+				SkyblockTooltip.hl("9.5m", ChatFormatting.GREEN), " chain vs wet or metal targets).");
 	}
 }

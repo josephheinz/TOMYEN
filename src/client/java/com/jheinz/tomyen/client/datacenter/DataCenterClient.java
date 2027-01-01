@@ -18,6 +18,7 @@ import com.jheinz.tomyen.datacenter.DataCenters;
 import com.jheinz.tomyen.datacenter.GearReforge;
 import com.jheinz.tomyen.datacenter.ServerRackBlockEntity;
 import com.jheinz.tomyen.datacenter.TechTree;
+import com.jheinz.tomyen.util.SkyblockTooltip;
 
 /** Registers all Data Center & AI screens, HUDs, custom 3D entity models, renderers, networking, and tooltips. */
 public final class DataCenterClient {
@@ -221,10 +222,29 @@ public final class DataCenterClient {
 				String footer = reforge.ascended()
 						? "✦ " + reforge.rarity().label() + " " + catLabel + " ✦"
 						: reforge.rarity().label() + " " + catLabel;
-				lines.add(Component.empty());
-				lines.add(Component.literal(footer).withStyle(reforge.rarity().color(), ChatFormatting.BOLD));
+				insertBeforeAdvanced(lines, Component.empty(),
+						Component.literal(footer).withStyle(reforge.rarity().color(), ChatFormatting.BOLD));
+			} else if (item instanceof SkyblockTooltip.SkyblockItem sb) {
+				GearReforge.ReforgeRarity baseRarity = GearReforge.ReforgeRarity.baseFor(stack);
+				insertBeforeAdvanced(lines, Component.empty(),
+						Component.literal(baseRarity.label() + " " + sb.skyblockCategory())
+								.withStyle(baseRarity.color(), ChatFormatting.BOLD));
 			}
 		});
+	}
+
+	/** Inserts Skyblock rarity footers above F3+H advanced lines (registry ID, component count) so they stay framed cleanly. */
+	private static void insertBeforeAdvanced(java.util.List<Component> lines, Component spacer, Component footer) {
+		int idx = lines.size();
+		for (int i = 1; i < lines.size(); i++) {
+			String raw = lines.get(i).getString();
+			if (raw.contains(":") && !raw.contains(" ") && raw.indexOf(':') > 0) {
+				idx = i;
+				break;
+			}
+		}
+		lines.add(idx, spacer);
+		lines.add(idx + 1, footer);
 	}
 
 	private static int baseFlopsFor(Item item) {

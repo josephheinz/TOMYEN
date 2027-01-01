@@ -28,6 +28,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import com.jheinz.tomyen.util.SkyblockTooltip;
+
 /**
  * Pogo-Lance (Industrial Pneumatic Blast-Hammer):
  * <ul>
@@ -35,7 +37,11 @@ import net.minecraft.world.phys.Vec3;
  *   <li><b>Grounded Right-Click</b>: Fires the pneumatic recoil spring for an instant launch hop into the air.</li>
  * </ul>
  */
-public class PogoLanceItem extends Item {
+public class PogoLanceItem extends Item implements SkyblockTooltip.SkyblockItem {
+	@Override
+	public String skyblockCategory() {
+		return "POLEARM";
+	}
 	private static final double INSTANT_SLAM_HEIGHT = 4.2;
 	private static final double SHOCKWAVE_RADIUS = 4.6;
 
@@ -213,8 +219,10 @@ public class PogoLanceItem extends Item {
 
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
-		tooltip.accept(Component.translatable("tooltip.tomyen.pogo_lance.air").withStyle(ChatFormatting.YELLOW));
-		tooltip.accept(Component.translatable("tooltip.tomyen.pogo_lance.ground").withStyle(ChatFormatting.GRAY));
-		tooltip.accept(Component.translatable("tooltip.tomyen.pogo_lance.chain").withStyle(ChatFormatting.GOLD));
+		SkyblockTooltip.ability(tooltip, "Blast Pogo", "RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Spring-hop from ground, or blast-slam mid-air to bounce sky-high, reset fall dmg, and unleash a ",
+				SkyblockTooltip.hl("4.6m", ChatFormatting.GREEN), " shockwave.");
+		SkyblockTooltip.line(tooltip, "Chain aerial bounces for ", SkyblockTooltip.hl("escalating", ChatFormatting.GOLD), " AoE damage!");
+		SkyblockTooltip.cooldown(tooltip, "0.5s");
 	}
 }

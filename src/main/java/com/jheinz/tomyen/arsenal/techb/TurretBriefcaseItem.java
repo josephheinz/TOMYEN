@@ -16,11 +16,17 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
+import com.jheinz.tomyen.util.SkyblockTooltip;
+
 /**
  * Deployable Turret Briefcase: throw onto the ground to unfold an autonomous twin-barrel {@link DeployedTurretBlock}
  * sentry that tracks &amp; shoots hostile mobs within 14 blocks for 30 seconds (or 40 shots) before self-destructing!
  */
-public class TurretBriefcaseItem extends Item {
+public class TurretBriefcaseItem extends Item implements SkyblockTooltip.SkyblockItem {
+	@Override
+	public String skyblockCategory() {
+		return "GADGET";
+	}
 	private static final int COOLDOWN_TICKS = 30;
 
 	public TurretBriefcaseItem(Properties properties) {
@@ -47,7 +53,10 @@ public class TurretBriefcaseItem extends Item {
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
 			Consumer<Component> tooltip, TooltipFlag flag) {
-		tooltip.accept(Component.translatable("tooltip.tomyen.turret_briefcase.1").withStyle(ChatFormatting.GOLD));
-		tooltip.accept(Component.translatable("tooltip.tomyen.turret_briefcase.2").withStyle(ChatFormatting.GRAY));
+		SkyblockTooltip.ability(tooltip, "Deploy Mini-Turret", "RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Throw to unfold a twin-barrel sentry tracking hostiles within ",
+				SkyblockTooltip.hl("14m", ChatFormatting.GREEN), " for ",
+				SkyblockTooltip.hl("30s", ChatFormatting.GOLD), " (40 shots).");
+		SkyblockTooltip.cooldown(tooltip, "1.5s");
 	}
 }

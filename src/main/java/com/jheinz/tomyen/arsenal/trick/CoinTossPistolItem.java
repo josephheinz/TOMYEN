@@ -35,6 +35,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import com.jheinz.tomyen.casino.CasinoChipItem;
+import com.jheinz.tomyen.util.SkyblockTooltip;
 
 /**
  * Coin-Toss Marksman Pistol (Casino Trick Weapon):
@@ -43,7 +44,11 @@ import com.jheinz.tomyen.casino.CasinoChipItem;
  *   <li><b>Right-Click</b>: Fires a crisp hitscan marksman shot. Passing near any mid-air tossed coin auto-ricochets a high-damage golden crit beam into the nearest enemy (chaining through extra airborne coins!).</li>
  * </ul>
  */
-public class CoinTossPistolItem extends Item {
+public class CoinTossPistolItem extends Item implements SkyblockTooltip.SkyblockItem {
+	@Override
+	public String skyblockCategory() {
+		return "PISTOL";
+	}
 	private static final double RANGE = 48.0;
 	private static final float BASE_DAMAGE = 9.0f;
 	private static final double COIN_MAGNET_RADIUS = 1.25;
@@ -266,8 +271,14 @@ public class CoinTossPistolItem extends Item {
 
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
-		tooltip.accept(Component.translatable("tooltip.tomyen.coin_toss_pistol.toss").withStyle(ChatFormatting.GOLD));
-		tooltip.accept(Component.translatable("tooltip.tomyen.coin_toss_pistol.shoot").withStyle(ChatFormatting.GRAY));
-		tooltip.accept(Component.translatable("tooltip.tomyen.coin_toss_pistol.chips").withStyle(ChatFormatting.YELLOW));
+		SkyblockTooltip.ability(tooltip, "Trick Flip", "SHIFT + RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Flip a spinning Casino Chip into the air (free ",
+				SkyblockTooltip.hl("$1", ChatFormatting.GOLD), " house coin if empty).");
+		tooltip.accept(Component.empty());
+		SkyblockTooltip.ability(tooltip, "Ricochet Shot", "RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Fire a ", SkyblockTooltip.hl("9", ChatFormatting.RED),
+				" dmg hitscan shot. Grazing a mid-air coin auto-ricochets a ",
+				SkyblockTooltip.hl("1.5x–4x", ChatFormatting.GOLD), " crit beam!");
+		SkyblockTooltip.cooldown(tooltip, "0.3s");
 	}
 }

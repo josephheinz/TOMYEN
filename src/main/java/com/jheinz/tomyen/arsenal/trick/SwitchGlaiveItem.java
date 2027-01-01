@@ -28,6 +28,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import com.jheinz.tomyen.MyMod;
+import com.jheinz.tomyen.util.SkyblockTooltip;
 
 /**
  * Switch-Glaive (Fae Silver / Steel Dual-Form Transforming Weapon):
@@ -37,7 +38,11 @@ import com.jheinz.tomyen.MyMod;
  *   <li><b>Right-Click</b>: Snap-transforms between Sabre &harr; Glaive with a metallic fae chime AND performs an immediate <b>Transform Flourish</b> (spinning AoE cleave + dash step)!</li>
  * </ul>
  */
-public class SwitchGlaiveItem extends Item {
+public class SwitchGlaiveItem extends Item implements SkyblockTooltip.SkyblockItem {
+	@Override
+	public String skyblockCategory() {
+		return "GLAIVE";
+	}
 	public SwitchGlaiveItem(Properties properties) {
 		super(properties);
 	}
@@ -149,10 +154,13 @@ public class SwitchGlaiveItem extends Item {
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
 		boolean glaive = isGlaiveMode(stack);
-		tooltip.accept(Component.translatable(
-				glaive ? "tooltip.tomyen.switch_glaive.mode_glaive" : "tooltip.tomyen.switch_glaive.mode_sabre")
-				.withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
-		tooltip.accept(Component.translatable("tooltip.tomyen.switch_glaive.transform").withStyle(ChatFormatting.GRAY));
-		tooltip.accept(Component.translatable("tooltip.tomyen.switch_glaive.forms").withStyle(ChatFormatting.DARK_AQUA));
+		SkyblockTooltip.status(tooltip, "Active Form", glaive ? "Glaive (Long Reach)" : "Sabre (Rapid Slash)", ChatFormatting.AQUA);
+		tooltip.accept(Component.empty());
+		SkyblockTooltip.ability(tooltip, "Transform Flourish", "RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Snap-shift between Sabre (",
+				SkyblockTooltip.hl("8", ChatFormatting.RED), " dmg, fast) & Glaive (",
+				SkyblockTooltip.hl("11.5", ChatFormatting.RED), " dmg, ",
+				SkyblockTooltip.hl("+2.25m", ChatFormatting.GREEN), " reach) with an AoE dash.");
+		SkyblockTooltip.cooldown(tooltip, "0.6s");
 	}
 }

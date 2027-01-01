@@ -23,6 +23,8 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
+import com.jheinz.tomyen.util.SkyblockTooltip;
+
 /**
  * Gravity Well Flail (Voidsteel):
  * <ul>
@@ -31,7 +33,11 @@ import net.minecraft.world.level.Level;
  *   <li><b>Shift+Right-Click (orb active)</b>: Detonates an inward Gravity Implosion pulling all nearby enemies together &amp; dealing void damage!</li>
  * </ul>
  */
-public class GravityWellFlailItem extends Item {
+public class GravityWellFlailItem extends Item implements SkyblockTooltip.SkyblockItem {
+	@Override
+	public String skyblockCategory() {
+		return "FLAIL";
+	}
 	private static final Map<UUID, GravityOrbEntity> ACTIVE_ORBS = new HashMap<>();
 
 	public GravityWellFlailItem(Properties properties) {
@@ -88,8 +94,13 @@ public class GravityWellFlailItem extends Item {
 
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
-		tooltip.accept(Component.translatable("tooltip.tomyen.gravity_well_flail.launch").withStyle(ChatFormatting.LIGHT_PURPLE));
-		tooltip.accept(Component.translatable("tooltip.tomyen.gravity_well_flail.yank").withStyle(ChatFormatting.GRAY));
-		tooltip.accept(Component.translatable("tooltip.tomyen.gravity_well_flail.implode").withStyle(ChatFormatting.DARK_PURPLE));
+		SkyblockTooltip.ability(tooltip, "Void Anchor", "RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Launch a tethered ", SkyblockTooltip.hl("Void Orb", ChatFormatting.LIGHT_PURPLE),
+				" mid-air. Click again to yank yourself to it.");
+		SkyblockTooltip.cooldown(tooltip, "0.8s");
+		tooltip.accept(Component.empty());
+		SkyblockTooltip.ability(tooltip, "Singularity Implosion", "SHIFT + RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Detonate the anchored orb to pull and crush nearby foes inward.");
+		SkyblockTooltip.cooldown(tooltip, "1.2s");
 	}
 }

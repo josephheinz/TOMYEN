@@ -19,11 +19,17 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import com.jheinz.tomyen.util.SkyblockTooltip;
+
 /**
  * Cave Flare Launcher: safety-orange flare gun firing glowing amber flares ({@link CaveFlareEntity}) that stick to
  * cave walls, ceilings, or floors as light-level-15 {@link StickyFlareBlock} beacons for 3 minutes!
  */
-public class CaveFlareLauncherItem extends Item {
+public class CaveFlareLauncherItem extends Item implements SkyblockTooltip.SkyblockItem {
+	@Override
+	public String skyblockCategory() {
+		return "GADGET";
+	}
 	private static final int COOLDOWN_TICKS = 12;
 
 	public CaveFlareLauncherItem(Properties properties) {
@@ -57,7 +63,9 @@ public class CaveFlareLauncherItem extends Item {
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
 			Consumer<Component> tooltip, TooltipFlag flag) {
-		tooltip.accept(Component.translatable("tooltip.tomyen.cave_flare_launcher.1").withStyle(ChatFormatting.GOLD));
-		tooltip.accept(Component.translatable("tooltip.tomyen.cave_flare_launcher.2").withStyle(ChatFormatting.GRAY));
+		SkyblockTooltip.ability(tooltip, "Sticky Flare", "RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Fire a glowing amber flare (", SkyblockTooltip.hl("Light 15", ChatFormatting.GOLD),
+				") onto walls or ceilings for ", SkyblockTooltip.hl("3m", ChatFormatting.GREEN), ".");
+		SkyblockTooltip.cooldown(tooltip, "0.6s");
 	}
 }

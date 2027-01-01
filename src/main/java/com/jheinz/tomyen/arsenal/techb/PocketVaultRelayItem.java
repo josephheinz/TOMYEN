@@ -29,6 +29,7 @@ import com.jheinz.tomyen.datacenter.ClusterPos;
 import com.jheinz.tomyen.datacenter.DataCenters;
 import com.jheinz.tomyen.datacenter.StorageCoreBlockEntity;
 import com.jheinz.tomyen.datacenter.StorageCoreMenu;
+import com.jheinz.tomyen.util.SkyblockTooltip;
 
 /**
  * Pocket Vault Relay: handheld slate-and-brass Data Center transceiver with a floating emerald hologram.
@@ -39,7 +40,11 @@ import com.jheinz.tomyen.datacenter.StorageCoreMenu;
  *   <li><b>Shift+Right-Click in air</b>: always opens your personal Bank Vault directly even while linked to a Storage Core.</li>
  * </ul>
  */
-public class PocketVaultRelayItem extends Item {
+public class PocketVaultRelayItem extends Item implements SkyblockTooltip.SkyblockItem {
+	@Override
+	public String skyblockCategory() {
+		return "GADGET";
+	}
 	private static final Component VAULT_TITLE = Component.translatable("container.tomyen.bank_vault");
 	private static final int COOLDOWN_TICKS = 20;
 	private static final DustParticleOptions HOLO_CYAN = new DustParticleOptions(0x36F0A8, 1.0f);
@@ -106,13 +111,14 @@ public class PocketVaultRelayItem extends Item {
 			Consumer<Component> tooltip, TooltipFlag flag) {
 		ClusterPos linked = stack.get(DataCenters.LINKED_STORAGE);
 		if (linked != null) {
-			tooltip.accept(Component.translatable("tooltip.tomyen.pocket_vault_relay.linked",
-					linked.pos().toShortString()).withStyle(ChatFormatting.AQUA));
+			SkyblockTooltip.status(tooltip, "Linked Core", linked.pos().toShortString(), ChatFormatting.AQUA);
 		} else {
-			tooltip.accept(Component.translatable("tooltip.tomyen.pocket_vault_relay.bank_mode")
-					.withStyle(ChatFormatting.GREEN));
+			SkyblockTooltip.status(tooltip, "Mode", "Remote Bank Vault", ChatFormatting.GREEN);
 		}
-		tooltip.accept(Component.translatable("tooltip.tomyen.pocket_vault_relay.use").withStyle(ChatFormatting.GRAY));
-		tooltip.accept(Component.translatable("tooltip.tomyen.pocket_vault_relay.link_hint").withStyle(ChatFormatting.DARK_GRAY));
+		tooltip.accept(Component.empty());
+		SkyblockTooltip.ability(tooltip, "Remote Vault", "RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Open your linked ", SkyblockTooltip.hl("Storage Core", ChatFormatting.AQUA),
+				" or Bank Vault from anywhere. Shift+Click a Core to link.");
+		SkyblockTooltip.cooldown(tooltip, "1s");
 	}
 }

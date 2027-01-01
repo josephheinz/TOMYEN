@@ -37,13 +37,19 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import com.jheinz.tomyen.util.SkyblockTooltip;
+
 /**
  * Smart-Lock Swarm Pod (Data Centers / Launchers): high-tech multi-cell micro-missile box launcher. Hold Right-Click
  * while aiming to scan and lock onto up to {@value #MAX_LOCKS} targets (with glowing highlight, crisp ascending radar
  * beep per lock, and live actionbar lock counter); release Right-Click to unleash a curving salvo of homing
  * micro-missiles ({@link SwarmMissileEntity}).
  */
-public class SmartLockSwarmPodItem extends Item {
+public class SmartLockSwarmPodItem extends Item implements SkyblockTooltip.SkyblockItem {
+	@Override
+	public String skyblockCategory() {
+		return "LAUNCHER";
+	}
 	public static final int MAX_LOCKS = 6;
 	private static final int SCAN_INTERVAL = 5;
 	private static final double LOCK_RANGE = 44.0;
@@ -234,7 +240,10 @@ public class SmartLockSwarmPodItem extends Item {
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip,
 			TooltipFlag flag) {
-		tooltip.accept(Component.translatable("item.tomyen.smart_lock_swarm_pod.desc", MAX_LOCKS).withStyle(ChatFormatting.AQUA));
-		tooltip.accept(Component.translatable("item.tomyen.smart_lock_swarm_pod.salvo").withStyle(ChatFormatting.GRAY));
+		SkyblockTooltip.ability(tooltip, "Swarm Salvo", "HOLD RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Radar-lock up to ", SkyblockTooltip.hl(String.valueOf(MAX_LOCKS), ChatFormatting.AQUA),
+				" targets within ", SkyblockTooltip.hl("44m", ChatFormatting.GREEN),
+				", then release to fire homing micro-missiles.");
+		SkyblockTooltip.cooldown(tooltip, "1.1s–2.1s");
 	}
 }

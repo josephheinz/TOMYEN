@@ -30,6 +30,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import com.jheinz.tomyen.util.SkyblockTooltip;
+
 /**
  * Slag-Breaker Maul (Magmasteel): oversized molten-core furnace warhammer.
  * <ul>
@@ -39,7 +41,11 @@ import net.minecraft.world.phys.Vec3;
  * bonus damage scaling by charge stage (1 / 2 / 3).
  * </ul>
  */
-public class SlagBreakerMaulItem extends Item {
+public class SlagBreakerMaulItem extends Item implements SkyblockTooltip.SkyblockItem {
+	@Override
+	public String skyblockCategory() {
+		return "HAMMER";
+	}
 	public static final int STAGE_1_TICKS = 12;
 	public static final int STAGE_2_TICKS = 28;
 	public static final int STAGE_3_TICKS = 46;
@@ -253,9 +259,9 @@ public class SlagBreakerMaulItem extends Item {
 
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
-		HeavyWeapons.appendAbilityTooltip(tooltip, ChatFormatting.GOLD,
-				"tooltip.tomyen.slag_breaker_maul.left",
-				"tooltip.tomyen.slag_breaker_maul.right",
-				"tooltip.tomyen.slag_breaker_maul.extra");
+		SkyblockTooltip.ability(tooltip, "Molten Slam", "HOLD RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Charge up to ", SkyblockTooltip.hl("Stage 3", ChatFormatting.GOLD),
+				", then release for a fiery ground slam shockwave.");
+		SkyblockTooltip.cooldown(tooltip, "2.3s–3.8s");
 	}
 }

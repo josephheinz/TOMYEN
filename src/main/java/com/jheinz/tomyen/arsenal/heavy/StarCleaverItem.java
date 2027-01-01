@@ -33,6 +33,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import com.jheinz.tomyen.meteorite.StarSteel;
+import com.jheinz.tomyen.util.SkyblockTooltip;
 
 /**
  * Star-Cleaver (Star Steel): enormous cosmic split-blade greatsword with a glowing violet-gold gravity core.
@@ -43,7 +44,11 @@ import com.jheinz.tomyen.meteorite.StarSteel;
  * pulls nearby mobs inward into a gravity well, and slams down with a starlight AoE scaling strongly with charge!
  * </ul>
  */
-public class StarCleaverItem extends Item {
+public class StarCleaverItem extends Item implements SkyblockTooltip.SkyblockItem {
+	@Override
+	public String skyblockCategory() {
+		return "GREATSWORD";
+	}
 	public static final int MAX_GRAVITY_CHARGE = 5;
 	public static final float NIGHT_BONUS_DAMAGE = 2.0f;
 	public static final int CLEAVE_COOLDOWN = 46;
@@ -257,11 +262,13 @@ public class StarCleaverItem extends Item {
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
 		int charge = getCharge(stack);
 		String pips = "\u25C6".repeat(charge) + "\u25C7".repeat(MAX_GRAVITY_CHARGE - charge);
-		tooltip.accept(Component.translatable("tooltip.tomyen.star_cleaver.gravity_charge", pips, charge, MAX_GRAVITY_CHARGE)
-				.withStyle(charge >= MAX_GRAVITY_CHARGE ? ChatFormatting.GOLD : ChatFormatting.LIGHT_PURPLE));
-		HeavyWeapons.appendAbilityTooltip(tooltip, ChatFormatting.LIGHT_PURPLE,
-				"tooltip.tomyen.star_cleaver.left",
-				"tooltip.tomyen.star_cleaver.right",
-				"tooltip.tomyen.star_cleaver.extra");
+		SkyblockTooltip.status(tooltip, "Gravity Charge", pips + " (" + charge + "/" + MAX_GRAVITY_CHARGE + ")",
+				charge >= MAX_GRAVITY_CHARGE ? ChatFormatting.GOLD : ChatFormatting.LIGHT_PURPLE);
+		tooltip.accept(Component.empty());
+		SkyblockTooltip.ability(tooltip, "Gravity Cleave", "RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Vault forward, pull foes inward, and slam for cosmic AoE scaling with ",
+				SkyblockTooltip.hl("Charge", ChatFormatting.LIGHT_PURPLE), ". Strikes build Charge (",
+				SkyblockTooltip.hl("+2", ChatFormatting.RED), " dmg at night).");
+		SkyblockTooltip.cooldown(tooltip, "2.3s");
 	}
 }

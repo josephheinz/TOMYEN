@@ -22,6 +22,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import com.jheinz.tomyen.util.SkyblockTooltip;
+
 /**
  * Grave-Harvester Scythe (Soul Steel War Scythe):
  * <ul>
@@ -30,7 +32,11 @@ import net.minecraft.world.phys.Vec3;
  *   <li><b>Shift+Right-Click</b> (3 Souls): Burns 3 souls for a wide 360&deg; spectral harvesting cleave that heals you!</li>
  * </ul>
  */
-public class GraveHarvesterScytheItem extends Item {
+public class GraveHarvesterScytheItem extends Item implements SkyblockTooltip.SkyblockItem {
+	@Override
+	public String skyblockCategory() {
+		return "SCYTHE";
+	}
 	public static final int MAX_SOULS = 10;
 	private static final int CLEAVE_COST = 3;
 
@@ -166,9 +172,15 @@ public class GraveHarvesterScytheItem extends Item {
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
 		int cur = souls(stack);
-		tooltip.accept(Component.translatable("tooltip.tomyen.grave_harvester_scythe.souls", cur, MAX_SOULS)
-				.withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
-		tooltip.accept(Component.translatable("tooltip.tomyen.grave_harvester_scythe.wisp").withStyle(ChatFormatting.GRAY));
-		tooltip.accept(Component.translatable("tooltip.tomyen.grave_harvester_scythe.cleave").withStyle(ChatFormatting.DARK_AQUA));
+		SkyblockTooltip.status(tooltip, "Trapped Souls", cur + " / " + MAX_SOULS, ChatFormatting.AQUA);
+		tooltip.accept(Component.empty());
+		SkyblockTooltip.ability(tooltip, "Soul Wisps", "RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Unleash homing spectral wisps at nearby foes. Kills trap Souls.");
+		SkyblockTooltip.cost(tooltip, "Soul Cost", "1 Soul", ChatFormatting.AQUA);
+		tooltip.accept(Component.empty());
+		SkyblockTooltip.ability(tooltip, "Harvesting Cleave", "SHIFT + RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "360° spectral scythe cleave that ",
+				SkyblockTooltip.hl("heals", ChatFormatting.GREEN), " you on hit.");
+		SkyblockTooltip.cost(tooltip, "Soul Cost", CLEAVE_COST + " Souls", ChatFormatting.AQUA);
 	}
 }

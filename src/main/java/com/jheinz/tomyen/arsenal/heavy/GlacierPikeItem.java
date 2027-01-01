@@ -37,6 +37,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import com.jheinz.tomyen.util.SkyblockTooltip;
+
 /**
  * Glacier Pike (Froststeel): oversized crystalline halberd with twin brass cryo-thrusters.
  * <ul>
@@ -46,7 +48,11 @@ import net.minecraft.world.phys.Vec3;
  * into a solid wall!
  * </ul>
  */
-public class GlacierPikeItem extends Item {
+public class GlacierPikeItem extends Item implements SkyblockTooltip.SkyblockItem {
+	@Override
+	public String skyblockCategory() {
+		return "POLEARM";
+	}
 	public static final int MAX_CHARGE_TICKS = 32;
 	public static final double THRUST_SPEED = 0.86;
 	public static final float IMPALE_DAMAGE = 10.0f;
@@ -319,9 +325,11 @@ public class GlacierPikeItem extends Item {
 
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
-		HeavyWeapons.appendAbilityTooltip(tooltip, ChatFormatting.AQUA,
-				"tooltip.tomyen.glacier_pike.left",
-				"tooltip.tomyen.glacier_pike.right",
-				"tooltip.tomyen.glacier_pike.extra");
+		SkyblockTooltip.ability(tooltip, "Cryo-Rail Charge", "HOLD RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Rocket-charge on an ice rail, impaling foes for ",
+				SkyblockTooltip.hl("10", ChatFormatting.RED), " dmg. Wall-slams trigger ",
+				SkyblockTooltip.hl("2x", ChatFormatting.GOLD), " shatter + ",
+				SkyblockTooltip.hl("8", ChatFormatting.AQUA), " ice AoE.");
+		SkyblockTooltip.cooldown(tooltip, "1.8s–2.6s");
 	}
 }

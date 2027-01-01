@@ -19,11 +19,17 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import com.jheinz.tomyen.util.SkyblockTooltip;
+
 /**
  * Platform Foam Gun (Rubber / Tar): sprays pressurized amber-gold foam globs ({@link FoamGlobEntity}) that expand
  * on any cave wall, floor, or ceiling into temporary 3x3 bouncy &amp; climbable {@link FoamPlatformBlock} ledges!
  */
-public class PlatformFoamGunItem extends Item {
+public class PlatformFoamGunItem extends Item implements SkyblockTooltip.SkyblockItem {
+	@Override
+	public String skyblockCategory() {
+		return "GADGET";
+	}
 	private static final int COOLDOWN_TICKS = 10;
 
 	public PlatformFoamGunItem(Properties properties) {
@@ -59,7 +65,9 @@ public class PlatformFoamGunItem extends Item {
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
 			Consumer<Component> tooltip, TooltipFlag flag) {
-		tooltip.accept(Component.translatable("tooltip.tomyen.platform_foam_gun.1").withStyle(ChatFormatting.GOLD));
-		tooltip.accept(Component.translatable("tooltip.tomyen.platform_foam_gun.2").withStyle(ChatFormatting.GRAY));
+		SkyblockTooltip.ability(tooltip, "Amber Ledge", "RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Spray foam that expands into a ", SkyblockTooltip.hl("3x3", ChatFormatting.GOLD),
+				" bouncy, climbable ledge for ", SkyblockTooltip.hl("45s", ChatFormatting.GREEN), ".");
+		SkyblockTooltip.cooldown(tooltip, "0.5s");
 	}
 }

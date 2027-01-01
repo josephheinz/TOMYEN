@@ -31,13 +31,18 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import com.jheinz.tomyen.trombone.Trombones;
+import com.jheinz.tomyen.util.SkyblockTooltip;
 
 /**
  * Bass Cannon (Upgraded Brass Trombone): oversized gleaming brass resonance horn. Right-Click unleashes a booming
  * concussive sonic shockwave cone that reflects incoming arrows, fireballs, and projectiles back at their attackers,
  * blasts enemies flying backward, and deals resonant AoE damage.
  */
-public class BassCannonItem extends Item {
+public class BassCannonItem extends Item implements SkyblockTooltip.SkyblockItem {
+	@Override
+	public String skyblockCategory() {
+		return "CANNON";
+	}
 	private static final int COOLDOWN_TICKS = 26;
 	private static final double CONE_RANGE = 14.0;
 	private static final double CONE_COS = Math.cos(Math.toRadians(38.0));
@@ -172,7 +177,10 @@ public class BassCannonItem extends Item {
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip,
 			TooltipFlag flag) {
-		tooltip.accept(Component.translatable("item.tomyen.bass_cannon.desc").withStyle(ChatFormatting.GOLD));
-		tooltip.accept(Component.translatable("item.tomyen.bass_cannon.reflect").withStyle(ChatFormatting.AQUA));
+		SkyblockTooltip.ability(tooltip, "Sonic Blast", "RIGHT CLICK");
+		SkyblockTooltip.line(tooltip, "Unleash a ", SkyblockTooltip.hl("14m", ChatFormatting.GREEN),
+				" shockwave cone (up to ", SkyblockTooltip.hl("9.5", ChatFormatting.RED),
+				" dmg) that blasts foes back and ", SkyblockTooltip.hl("reflects projectiles", ChatFormatting.AQUA), "!");
+		SkyblockTooltip.cooldown(tooltip, "1.3s");
 	}
 }
