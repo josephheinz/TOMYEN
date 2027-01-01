@@ -26,6 +26,8 @@ import net.minecraft.world.phys.Vec3;
 import com.jheinz.tomyen.MyMod;
 import com.jheinz.tomyen.exoskeleton.ExoSockets;
 import com.jheinz.tomyen.exoskeleton.ExoskeletonItem;
+import com.jheinz.tomyen.wyvern.WyvernArmorEffects;
+import com.jheinz.tomyen.wyvern.Wyverns;
 
 /**
  * What the dragonscale pieces do when worn, in an armor slot or socketed in a worn exoskeleton (the two count
@@ -134,9 +136,16 @@ public final class DragonscaleArmor {
 		return pieces(entity) == ExoSockets.ARMOR_SLOTS.size();
 	}
 
+	/** Whether the wearer has a full set of original Dragonscale or any Elemental Wyvern Dragonscale armor. */
+	public static boolean canFlap(LivingEntity entity) {
+		return hasFullSet(entity) || Wyverns.wornFullElement(entity) != null;
+	}
+
 	/** Protection points the pieces add against a hit: only fire. */
 	public static float fireProtection(LivingEntity entity, DamageSource source) {
-		return source.is(DamageTypeTags.IS_FIRE) ? pieces(entity) * FIRE_PROTECTION_PER_PIECE : 0.0f;
+		return source.is(DamageTypeTags.IS_FIRE)
+				? pieces(entity) * FIRE_PROTECTION_PER_PIECE + WyvernArmorEffects.extraFireProtection(entity, source)
+				: 0.0f;
 	}
 
 	/**
@@ -144,25 +153,30 @@ public final class DragonscaleArmor {
 	 * sends it back to the player and those watching, as a mace's impulse is.
 	 */
 	public static void flap(ServerPlayer player) {
-		if (!player.isFallFlying() || !hasFullSet(player)) {
+		if (!player.isFallFlying() || !canFlap(player)) {
 			return;
 		}
 		ServerLevel level = player.level();
+		int maxFlaps = WyvernArmorEffects.maxFlaps(player);
 		long[] state = FLAPPING.computeIfAbsent(player, p -> new long[] {0, Long.MIN_VALUE / 2});
 		long now = level.getGameTime();
-		if (state[0] >= FLAPS || now - state[1] < FLAP_COOLDOWN) {
+		if (state[0] >= maxFlaps || now - state[1] < FLAP_COOLDOWN) {
 			return;
 		}
 		state[0]++;
 		state[1] = now;
 		Vec3 look = player.getLookAngle();
 		Vec3 motion = player.getDeltaMovement();
-		double climb = Math.min(Math.max(motion.y, 0.0) + FLAP_LIFT, FLAP_MAX_CLIMB);
+		boolean thermal = WyvernArmorEffects.hasThermalUpdraft(player);
+		double lift = thermal ? FLAP_LIFT + 0.32 : FLAP_LIFT;
+		double maxClimb = thermal ? FLAP_MAX_CLIMB + 0.35 : FLAP_MAX_CLIMB;
+		double climb = Math.min(Math.max(motion.y, 0.0) + lift, maxClimb);
 		player.setDeltaMovement(motion.x + look.x * FLAP_PUSH, climb, motion.z + look.z * FLAP_PUSH);
 		player.syncVelocity = true;
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), Dragonscales.WING_FLAP, SoundSource.PLAYERS, 1.0f,
 				0.9f + player.getRandom().nextFloat() * 0.2f);
-		level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.8, player.getZ(), 8, 0.6, 0.1, 0.6, 0.02);
-		player.sendOverlayMessage(Component.translatable("message.tomyen.dragonscale.flaps", FLAPS - state[0], FLAPS));
+		level.sendParticles(thermal ? ParticleTypes.FLAME : ParticleTypes.CLOUD,
+				player.getX(), player.getY() + 0.8, player.getZ(), thermal ? 14 : 8, 0.6, 0.1, 0.6, 0.03);
+		player.sendOverlayMessage(Component.translatable("message.tomyen.dragonscale.flaps", maxFlaps - state[0], maxFlaps));
 	}
 }

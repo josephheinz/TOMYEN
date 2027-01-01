@@ -24,6 +24,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import com.jheinz.tomyen.MyMod;
 import com.jheinz.tomyen.dragonscale.Dragonscales;
 import com.jheinz.tomyen.exoskeleton.ExoSockets;
+import com.jheinz.tomyen.wyvern.WyvernElement;
+import com.jheinz.tomyen.wyvern.Wyverns;
 
 /**
  * The dragonscale helmet's horns, which the flat armor texture can't give it: two ridged horns rising from the top
@@ -32,8 +34,16 @@ import com.jheinz.tomyen.exoskeleton.ExoSockets;
  */
 public class DragonHornsLayer<S extends HumanoidRenderState, M extends HumanoidModel<S>> extends RenderLayer<S, M> {
 	public static final ModelLayerLocation LAYER = new ModelLayerLocation(MyMod.id("dragonscale_horns"), "main");
-	private static final Identifier TEXTURE = MyMod.id("textures/entity/equipment/dragonscale_horns.png");
-	private static final RenderType RENDER_TYPE = RenderTypes.armorCutoutNoCull(TEXTURE);
+	private static final RenderType BASE_RENDER_TYPE = RenderTypes.armorCutoutNoCull(
+			MyMod.id("textures/entity/equipment/dragonscale_horns.png"));
+	private static final RenderType QUAKE_RENDER_TYPE = RenderTypes.armorCutoutNoCull(
+			MyMod.id("textures/entity/equipment/quakescale_horns.png"));
+	private static final RenderType EMBER_RENDER_TYPE = RenderTypes.armorCutoutNoCull(
+			MyMod.id("textures/entity/equipment/emberscale_horns.png"));
+	private static final RenderType GLACIER_RENDER_TYPE = RenderTypes.armorCutoutNoCull(
+			MyMod.id("textures/entity/equipment/glacierscale_horns.png"));
+	private static final RenderType STORM_RENDER_TYPE = RenderTypes.armorCutoutNoCull(
+			MyMod.id("textures/entity/equipment/stormscale_horns.png"));
 
 	private final ModelPart horns;
 
@@ -61,16 +71,42 @@ public class DragonHornsLayer<S extends HumanoidRenderState, M extends HumanoidM
 
 	@Override
 	public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, S state, float yRot, float xRot) {
-		if (state.isBaby || !getParentModel().head.visible || !wearsHelmet(state)) {
+		if (state.isBaby || !getParentModel().head.visible) {
+			return;
+		}
+		RenderType type = hornRenderType(state);
+		if (type == null) {
 			return;
 		}
 		poseStack.pushPose();
 		getParentModel().head.translateAndRotate(poseStack);
-		collector.submitModelPart(horns, poseStack, RENDER_TYPE, light, OverlayTexture.NO_OVERLAY, null, -1, state.outlineColor);
+		collector.submitModelPart(horns, poseStack, type, light, OverlayTexture.NO_OVERLAY, null, -1, state.outlineColor);
 		poseStack.popPose();
 	}
 
-	private static boolean wearsHelmet(HumanoidRenderState state) {
-		return state.headEquipment.is(Dragonscales.HELMET) || ExoSockets.armor(state.chestEquipment, EquipmentSlot.HEAD).is(Dragonscales.HELMET);
+	private static RenderType hornRenderType(HumanoidRenderState state) {
+		var head = state.headEquipment.isEmpty()
+				? ExoSockets.armor(state.chestEquipment, EquipmentSlot.HEAD)
+				: state.headEquipment;
+		if (head.is(Dragonscales.HELMET)) {
+			return BASE_RENDER_TYPE;
+		}
+		WyvernElement element = Wyverns.helmetElement(head);
+		if (element == null) {
+			head = ExoSockets.armor(state.chestEquipment, EquipmentSlot.HEAD);
+			if (head.is(Dragonscales.HELMET)) {
+				return BASE_RENDER_TYPE;
+			}
+			element = Wyverns.helmetElement(head);
+		}
+		if (element == null) {
+			return null;
+		}
+		return switch (element) {
+			case EARTH -> QUAKE_RENDER_TYPE;
+			case FIRE -> EMBER_RENDER_TYPE;
+			case ICE -> GLACIER_RENDER_TYPE;
+			case LIGHTNING -> STORM_RENDER_TYPE;
+		};
 	}
 }
