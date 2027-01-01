@@ -25,6 +25,7 @@ public final class NeuralClient {
 	public static long overheatMillis;
 	public static long blinkMillis;
 	public static long empMillis;
+	public static long stimMillis;
 	/** When the last hit marker came in, and whether it was a kill. */
 	public static long hitMillis;
 	public static boolean hitKill;
@@ -55,6 +56,7 @@ public final class NeuralClient {
 				case NeuralNetworking.Flash.BLINK -> blinkMillis = now;
 				case NeuralNetworking.Flash.EMP -> empMillis = now;
 				case NeuralNetworking.Flash.OVERHEAT -> overheatMillis = now;
+				case NeuralNetworking.Flash.STIM -> stimMillis = now;
 				default -> {
 				}
 			}
@@ -77,12 +79,13 @@ public final class NeuralClient {
 			deathPoint = payload.death();
 			respawnPoint = payload.respawn();
 		});
+		ClientPlayNetworking.registerGlobalReceiver(NeuralNetworking.SonarPing.TYPE, (payload, context) -> SonarVision.apply(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> reset());
 	}
 
 	private static void reset() {
 		status = null;
-		overheatMillis = blinkMillis = empMillis = hitMillis = 0;
+		overheatMillis = blinkMillis = empMillis = hitMillis = stimMillis = 0;
 		thoughts = Map.of();
 		threats = List.of();
 		mates = List.of();
@@ -90,6 +93,7 @@ public final class NeuralClient {
 		deathPoint = Optional.empty();
 		respawnPoint = Optional.empty();
 		LASERING.clear();
+		SonarVision.clear();
 	}
 
 	public static float heat() {

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "tomyen:computer_chip",
+    "tomyen:fiber_cable",
+    "minecraft:glass_pane",
+    "minecraft:lightning_rod"
+  ],
+  "result": {
+    "id": "tomyen:cloud_exec_module"
+  }
+}

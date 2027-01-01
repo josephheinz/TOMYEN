@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "tomyen:computer_chip",
+    "minecraft:glass_pane",
+    "minecraft:compass",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "tomyen:sonar_pulse_module"
+  }
+}

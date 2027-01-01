@@ -6,6 +6,7 @@ import java.util.Optional;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -85,6 +86,7 @@ public final class NeuralNetworking {
 		/** Their Neuralink was knocked out by someone else's EMP. */
 		public static final int EMP = 1;
 		public static final int OVERHEAT = 2;
+		public static final int STIM = 3;
 		public static final Type<Flash> TYPE = new Type<>(MyMod.id("neural_flash"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Flash> CODEC = ByteBufCodecs.VAR_INT.<RegistryFriendlyByteBuf>cast()
 				.map(Flash::new, Flash::kind);
@@ -188,6 +190,32 @@ public final class NeuralNetworking {
 		}
 	}
 
+	/** Subterranean Sonar: one detected loot container / spawner / vault. {@code kind}: 0 container, 1 spawner, 2 vault. */
+	public record SonarBlock(BlockPos pos, int kind) {
+		public static final int CONTAINER = 0;
+		public static final int SPAWNER = 1;
+		public static final int VAULT = 2;
+		public static final StreamCodec<RegistryFriendlyByteBuf, SonarBlock> CODEC = StreamCodec.composite(
+				BlockPos.STREAM_CODEC, SonarBlock::pos,
+				ByteBufCodecs.VAR_INT, SonarBlock::kind,
+				SonarBlock::new);
+	}
+
+	/** Subterranean Sonar: containers and elite/boss entities detected by a pulse. */
+	public record SonarPing(Vec3 origin, List<SonarBlock> blocks, List<Integer> entityIds) implements CustomPacketPayload {
+		public static final Type<SonarPing> TYPE = new Type<>(MyMod.id("neural_sonar_ping"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, SonarPing> CODEC = StreamCodec.composite(
+				Vec3.STREAM_CODEC, SonarPing::origin,
+				SonarBlock.CODEC.apply(ByteBufCodecs.list(256)), SonarPing::blocks,
+				ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(64)), SonarPing::entityIds,
+				SonarPing::new);
+
+		@Override
+		public Type<SonarPing> type() {
+			return TYPE;
+		}
+	}
+
 	public static void initialize() {
 		PayloadTypeRegistry.serverboundPlay().register(Trigger.TYPE, Trigger.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Status.TYPE, Status.CODEC);
@@ -198,6 +226,7 @@ public final class NeuralNetworking {
 		PayloadTypeRegistry.clientboundPlay().register(Threats.TYPE, Threats.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Hive.TYPE, Hive.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Recall.TYPE, Recall.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(SonarPing.TYPE, SonarPing.CODEC);
 
 		ServerPlayNetworking.registerGlobalReceiver(Trigger.TYPE, (payload, context) -> {
 			NeuralinkModule[] modules = NeuralinkModule.values();
