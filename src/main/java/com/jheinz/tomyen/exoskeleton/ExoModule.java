@@ -37,10 +37,32 @@ public enum ExoModule {
 	/** Ability conduit: channels active and special abilities from socketed armor, wings, boots, and gear. */
 	ABILITY_CONDUIT("ability_conduit", 0xA84BFF),
 	/** Nutrient injector: continuously replenishes hunger and saturation while the suit is worn. */
-	NUTRIENT_INJECTOR("nutrient_injector", 0xF7C42E);
+	NUTRIENT_INJECTOR("nutrient_injector", 0xF7C42E),
+	/** Gyro-Stabilizer Harness: -40% gun recoil & bloom, negates heavy gun slow, knockback immunity while holding a gun; -10% melee speed. */
+	GYRO_STABILIZER("gyro_stabilizer", 0xEB7B1E,
+			new Bonus(Attributes.ATTACK_SPEED, -0.10, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)),
+	/** Pneumatic Pile-Drivers: +35% mining speed, +1.5 block reach, 1x2 sneak-mine shaft with pickaxes, 30% drill fuel save. */
+	PNEUMATIC_PILEDRIVER("pneumatic_piledriver", 0xF0A629,
+			new Bonus(Attributes.BLOCK_BREAK_SPEED, 0.35, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
+			new Bonus(Attributes.BLOCK_INTERACTION_RANGE, 1.5, AttributeModifier.Operation.ADD_VALUE)),
+	/** Cryo-Loop Radiator: -50% fire/lava/freeze damage, blocks Radiation Sickness buildup, cools Neuralink heat. */
+	CRYO_LOOP("cryo_loop", 0x5CE4FF),
+	/** Kinetic Slam Pistons: charges from sprinting, falling, and hits; discharges a 4m pneumatic shockwave on hard landings or sprint jump-crits. */
+	KINETIC_SLAM("kinetic_slam", 0xA2F035),
+	/** Deep-Sea Scrubber & Ballast: infinite underwater air, full submerged mining speed, cleanses toxins/blindness every 4s, sneak to sink; slower surface swim. */
+	DEEP_SEA_SCRUBBER("deep_sea_scrubber", 0x22A6BD,
+			new Bonus(Attributes.SUBMERGED_MINING_SPEED, 4.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
+			new Bonus(Attributes.WATER_MOVEMENT_EFFICIENCY, -0.15, AttributeModifier.Operation.ADD_VALUE)),
+	/** Field Auto-Tinker Unit: out of combat, repairs damaged socketed armor and held tools/guns using XP or scrap buffer. */
+	AUTO_TINKER("auto_tinker", 0xF7A859),
+	/** Alien Capacitor Bus: amplifies other installed module bonuses by +25% and grants a 120s Hard-Light Fail-Safe against lethal hits; drains suit durability in combat. */
+	ALIEN_CAPACITOR("alien_capacitor", 0x49F588);
 
-	/** A flat amount added to one of the wearer's attributes. */
-	public record Bonus(Holder<Attribute> attribute, double amount) {
+	/** A modifier added to one of the wearer's attributes. */
+	public record Bonus(Holder<Attribute> attribute, double amount, AttributeModifier.Operation operation) {
+		public Bonus(Holder<Attribute> attribute, double amount) {
+			this(attribute, amount, AttributeModifier.Operation.ADD_VALUE);
+		}
 	}
 
 	private final String id;
@@ -70,7 +92,13 @@ public enum ExoModule {
 
 	/** The module's attribute modifiers, one per bonus; they share an id, each on its own attribute. */
 	public AttributeModifier modifier(Bonus bonus) {
-		return new AttributeModifier(modifierId, bonus.amount(), AttributeModifier.Operation.ADD_VALUE);
+		return modifier(bonus, 1.0);
+	}
+
+	/** The module's attribute modifier with positive bonuses scaled (e.g. +25% from Alien Capacitor Bus). */
+	public AttributeModifier modifier(Bonus bonus, double positiveScale) {
+		double value = bonus.amount() > 0.0 ? bonus.amount() * positiveScale : bonus.amount();
+		return new AttributeModifier(modifierId, value, bonus.operation());
 	}
 
 	public Identifier modifierId() {

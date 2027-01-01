@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "tomyen:alien_alloy",
+    "R": "tomyen:alien_reactor",
+    "C": "tomyen:computer_chip",
+    "M": "tomyen:ram_module"
+  },
+  "pattern": [
+    "AMA",
+    "CRC",
+    "AMA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:alien_capacitor_module"
+  }
+}

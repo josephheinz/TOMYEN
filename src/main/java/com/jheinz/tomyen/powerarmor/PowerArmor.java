@@ -414,11 +414,12 @@ public final class PowerArmor {
 		return STATES.get(player.getUUID());
 	}
 
-	/** Takes charge from the core, scaled by the torso's efficiency. */
+	/** Takes charge from the core, scaled by the torso's efficiency (and +15% efficiency on an Exoskeleton Mk II frame). */
 	static void drain(ServerPlayer player, State state, float amount) {
 		PowerArmorSuit suit = worn(player);
 		float efficiency = suit == null ? 1.0f : suit.stats().fuelEfficiency();
-		state.fuel = Math.max(0.0f, state.fuel - amount * efficiency);
+		float frameFactor = ExoskeletonItem.isWearingMk2(player) ? 0.85f : 1.0f;
+		state.fuel = Math.max(0.0f, state.fuel - amount * efficiency * frameFactor);
 	}
 
 	static boolean hasFuel(State state) {

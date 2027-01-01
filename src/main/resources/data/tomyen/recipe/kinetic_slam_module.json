@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "minecraft:piston",
+    "R": "tomyen:spring",
+    "S": "tomyen:steel_ingot",
+    "C": "tomyen:computer_chip"
+  },
+  "pattern": [
+    "SRS",
+    "PCP",
+    "SRS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:kinetic_slam_module"
+  }
+}

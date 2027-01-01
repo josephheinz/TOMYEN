@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "N": "minecraft:nautilus_shell",
+    "P": "minecraft:prismarine_crystals",
+    "D": "tomyen:duralumin_ingot",
+    "C": "tomyen:computer_chip"
+  },
+  "pattern": [
+    "DPD",
+    "NCN",
+    "DPD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:deep_sea_scrubber_module"
+  }
+}

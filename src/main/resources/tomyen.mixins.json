@@ -56,7 +56,8 @@
 		"LivingEntityAiCopilotMixin",
 		"ItemEntityShaleCauldronMixin",
 		"InventoryMenuEquipmentMixin",
-		"ServerGamePacketListenerEquipmentMixin"
+		"ServerGamePacketListenerEquipmentMixin",
+		"AnvilMenuExoExpanderMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

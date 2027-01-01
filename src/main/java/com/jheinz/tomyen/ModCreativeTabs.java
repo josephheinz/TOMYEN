@@ -80,7 +80,8 @@ public final class ModCreativeTabs {
 			"fossilized_dragon_bone");
 
 	private static final Set<String> CYBERNETICS_ITEMS = Set.of(
-			"neuralink", "neuralink_mk2", "exoskeleton", "servo_arm", "servo_arm_backpack",
+			"neuralink", "neuralink_mk2", "exoskeleton", "exoskeleton_mk2", "exo_socket_expander",
+			"servo_arm", "servo_arm_backpack",
 			"servo_drone", "grapple_claw", "rocket_boots", "soda_jetpack", "fizz_charge",
 			"murder_wings", "stormcrow_rig", "plate_carrier", "armor_plate_level_1",
 			"armor_plate_level_2", "armor_plate_level_3", "fusion_core", "mk2_plating_kit",
@@ -361,7 +362,8 @@ public final class ModCreativeTabs {
 	}
 
 	private static int cyberneticsOrder(Item item, String path) {
-		if (path.equals("exoskeleton") || isExoModule(path) || path.startsWith("servo_")) return 2;
+		if (path.equals("exoskeleton") || path.equals("exoskeleton_mk2") || path.equals("exo_socket_expander")
+				|| isExoModule(path) || path.startsWith("servo_")) return 2;
 		if (path.startsWith("neuralink")) return 0;
 		if (path.endsWith("_module")) return 1;
 		if (path.equals("power_armor_station") || path.equals("fusion_core")
@@ -378,7 +380,14 @@ public final class ModCreativeTabs {
 				|| path.equals("neuralink_interface_module")
 				|| path.equals("set_synergy_module")
 				|| path.equals("ability_conduit_module")
-				|| path.equals("nutrient_injector_module");
+				|| path.equals("nutrient_injector_module")
+				|| path.equals("gyro_stabilizer_module")
+				|| path.equals("pneumatic_piledriver_module")
+				|| path.equals("cryo_loop_module")
+				|| path.equals("kinetic_slam_module")
+				|| path.equals("deep_sea_scrubber_module")
+				|| path.equals("auto_tinker_module")
+				|| path.equals("alien_capacitor_module");
 	}
 
 	private static int vehiclesOrder(Item item, String path) {

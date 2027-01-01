@@ -53,6 +53,10 @@ public final class ModComponents {
 	public static final DataComponentType<ItemContainerContents> EXOSKELETON_MODULES =
 			register("exoskeleton_modules", ItemContainerContents.CODEC, ItemContainerContents.STREAM_CODEC);
 
+	/** On an exoskeleton: bonus sockets added by Aux Socket Rails (0..2). */
+	public static final DataComponentType<Integer> EXO_BONUS_SOCKETS =
+			register("exo_bonus_sockets", Codec.INT, ByteBufCodecs.VAR_INT);
+
 	/** On a silver weapon or round: how much harder it hits the evil (see EvilBane). */
 	public static final DataComponentType<EvilBane> EVIL_BANE = register("evil_bane", EvilBane.CODEC, EvilBane.STREAM_CODEC);
 

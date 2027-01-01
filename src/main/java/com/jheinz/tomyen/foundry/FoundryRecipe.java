@@ -1,6 +1,7 @@
 package com.jheinz.tomyen.foundry;
 
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 import org.jspecify.annotations.Nullable;
@@ -19,15 +20,20 @@ import net.minecraft.world.item.ItemStack;
  * one has to cool down to it before it starts.
  */
 public record FoundryRecipe(Item resultItem, int resultCount, int cookTicks, List<Cost> costs, @Nullable Item upgrades, int minTemperature,
-		int maxTemperature, @Nullable UnaryOperator<ItemStack> finish) {
+		int maxTemperature, @Nullable UnaryOperator<ItemStack> finish, @Nullable Predicate<Container> condition) {
 	/** A recipe's {@code maxTemperature} when it has none. */
 	public static final int NO_MAXIMUM = 0;
 
 	public record Cost(Item item, int count) {
 	}
 
+	public FoundryRecipe(Item resultItem, int resultCount, int cookTicks, List<Cost> costs, @Nullable Item upgrades, int minTemperature,
+			int maxTemperature, @Nullable UnaryOperator<ItemStack> finish) {
+		this(resultItem, resultCount, cookTicks, costs, upgrades, minTemperature, maxTemperature, finish, null);
+	}
+
 	public FoundryRecipe(Item resultItem, int resultCount, int cookTicks, List<Cost> costs, @Nullable Item upgrades) {
-		this(resultItem, resultCount, cookTicks, costs, upgrades, 0, NO_MAXIMUM, null);
+		this(resultItem, resultCount, cookTicks, costs, upgrades, 0, NO_MAXIMUM, null, null);
 	}
 
 	public FoundryRecipe(Item resultItem, int resultCount, int cookTicks, List<Cost> costs) {
@@ -36,12 +42,12 @@ public record FoundryRecipe(Item resultItem, int resultCount, int cookTicks, Lis
 
 	/** This recipe, needing the Foundry at least this hot. */
 	public FoundryRecipe withMinTemperature(int temperature) {
-		return new FoundryRecipe(resultItem, resultCount, cookTicks, costs, upgrades, temperature, maxTemperature, finish);
+		return new FoundryRecipe(resultItem, resultCount, cookTicks, costs, upgrades, temperature, maxTemperature, finish, condition);
 	}
 
 	/** This recipe, needing the Foundry no hotter than this. */
 	public FoundryRecipe withMaxTemperature(int temperature) {
-		return new FoundryRecipe(resultItem, resultCount, cookTicks, costs, upgrades, minTemperature, temperature, finish);
+		return new FoundryRecipe(resultItem, resultCount, cookTicks, costs, upgrades, minTemperature, temperature, finish, condition);
 	}
 
 	public boolean hasMaxTemperature() {
@@ -50,7 +56,12 @@ public record FoundryRecipe(Item resultItem, int resultCount, int cookTicks, Lis
 
 	/** This recipe, with a step that works on each result (a copy of the upgraded item, for an upgrade recipe). */
 	public FoundryRecipe withFinish(UnaryOperator<ItemStack> step) {
-		return new FoundryRecipe(resultItem, resultCount, cookTicks, costs, upgrades, minTemperature, maxTemperature, step);
+		return new FoundryRecipe(resultItem, resultCount, cookTicks, costs, upgrades, minTemperature, maxTemperature, step, condition);
+	}
+
+	/** This recipe, with an extra predicate checked against the input container before matching. */
+	public FoundryRecipe withCondition(Predicate<Container> check) {
+		return new FoundryRecipe(resultItem, resultCount, cookTicks, costs, upgrades, minTemperature, maxTemperature, finish, check);
 	}
 
 	/** What smelting these inputs gives. */
@@ -91,7 +102,9 @@ public record FoundryRecipe(Item resultItem, int resultCount, int cookTicks, Lis
 				return false;
 			}
 		}
-		return anyInput && costs.stream().allMatch(cost -> count(container, cost.item()) >= cost.count());
+		return anyInput
+				&& costs.stream().allMatch(cost -> count(container, cost.item()) >= cost.count())
+				&& (condition == null || condition.test(container));
 	}
 
 	/** Takes one smelt's worth of each ingredient from the inputs; callers check {@link #matches} first. */

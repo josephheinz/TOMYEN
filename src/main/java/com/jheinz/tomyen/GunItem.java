@@ -42,6 +42,8 @@ import com.jheinz.tomyen.attachment.AttachmentItem;
 import com.jheinz.tomyen.attachment.Attachments;
 import com.jheinz.tomyen.datacenter.ReforgeEffects;
 import com.jheinz.tomyen.energy.EnergyWeapons;
+import com.jheinz.tomyen.exoskeleton.ExoModule;
+import com.jheinz.tomyen.exoskeleton.ExoskeletonItem;
 import com.jheinz.tomyen.gunsmith.GunsmithAttachments;
 import com.jheinz.tomyen.herbalism.HerbalCoating;
 import com.jheinz.tomyen.neuralink.NeuralinkItem;
@@ -113,6 +115,10 @@ public class GunItem extends Item {
 		fitted = GunsmithAttachments.braced(gun, holder, fitted);
 		if (NeuralinkItem.isActive(holder, NeuralinkModule.SMART_LINK)) {
 			fitted = fitted.withSpread(fitted.spreadDegrees() * SMART_LINK_SPREAD, fitted.bloomPerShot() * SMART_LINK_BLOOM);
+		}
+		if (ExoskeletonItem.activeModules(holder).contains(ExoModule.GYRO_STABILIZER)) {
+			fitted = fitted.withRecoil(fitted.recoilDegrees() * 0.60f)
+					.withSpread(fitted.spreadDegrees() * 0.60f, fitted.bloomPerShot() * 0.60f);
 		}
 		fitted = ReforgeEffects.applyGunStats(gun, fitted);
 		return fitted;

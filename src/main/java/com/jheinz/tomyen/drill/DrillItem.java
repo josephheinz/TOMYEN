@@ -38,6 +38,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import com.jheinz.tomyen.MyMod;
+import com.jheinz.tomyen.exoskeleton.ExoModule;
+import com.jheinz.tomyen.exoskeleton.ExoskeletonItem;
 import com.jheinz.tomyen.herbalism.HerbalCoating;
 import com.jheinz.tomyen.industry.Industry;
 import com.jheinz.tomyen.uranium.Uranium;
@@ -190,7 +192,11 @@ public class DrillItem extends Item {
 		boolean mined = super.mineBlock(stack, level, state, pos, owner);
 		if (level instanceof ServerLevel serverLevel && !stack.isEmpty() && state.getDestroySpeed(level, pos) != 0.0f) {
 			if (hasTank() && state.is(BlockTags.MINEABLE_WITH_PICKAXE) && !(owner instanceof Player player && player.hasInfiniteMaterials())) {
-				setFuel(stack, fuel(stack) - 1);
+				boolean saveFuel = ExoskeletonItem.activeModules(owner).contains(ExoModule.PNEUMATIC_PILEDRIVER)
+						&& serverLevel.getRandom().nextFloat() < 0.30f;
+				if (!saveFuel) {
+					setFuel(stack, fuel(stack) - 1);
+				}
 			}
 			HerbalCoating.onDrillMineBlock(stack, serverLevel, owner);
 		}

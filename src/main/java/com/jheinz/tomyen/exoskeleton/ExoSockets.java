@@ -62,8 +62,10 @@ import com.jheinz.tomyen.powerarmor.PowerArmorPieceItem;
  * in slots), the carved pumpkin's view overlay, the creaking's stare check, and break particles.
  */
 public final class ExoSockets {
-	/** Four armor slots and both modules fit at once. */
+	/** Default Mk I socket count (preserved for backward compatibility). */
 	public static final int COUNT = 6;
+	/** Maximum possible sockets on an expanded Exoskeleton Mk II (8 base + 2 Aux Socket Rails). */
+	public static final int MAX_COUNT = 10;
 	public static final List<EquipmentSlot> ARMOR_SLOTS = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
 			EquipmentSlot.FEET);
 	/** Wearables that socket as gear, not armor: they don't take up their armor slot. */
@@ -118,7 +120,7 @@ public final class ExoSockets {
 	 * of each module, one of each gear item, and at most one Neuralink when a Neuralink Bridge module is installed.
 	 */
 	public static boolean mayPlace(List<ItemStack> sockets, int socket, ItemStack stack) {
-		if (!fits(stack)) {
+		if (socket < 0 || socket >= sockets.size() || !fits(stack)) {
 			return false;
 		}
 		if (stack.getItem() instanceof NeuralinkItem) {
@@ -158,9 +160,10 @@ public final class ExoSockets {
 		return true;
 	}
 
-	/** Copies of what's in a suit's sockets, in order. */
+	/** Copies of what's in a suit's sockets, in order, sized to the suit's dynamic socket count. */
 	public static NonNullList<ItemStack> contents(ItemStack suit) {
-		NonNullList<ItemStack> sockets = NonNullList.withSize(COUNT, ItemStack.EMPTY);
+		int count = ExoskeletonItem.socketCount(suit);
+		NonNullList<ItemStack> sockets = NonNullList.withSize(count, ItemStack.EMPTY);
 		suit.getOrDefault(ModComponents.EXOSKELETON_MODULES, ItemContainerContents.EMPTY).copyInto(sockets);
 		return sockets;
 	}
@@ -328,7 +331,7 @@ public final class ExoSockets {
 				edit.accept(slot, stack);
 			}
 		}
-		for (int i = 0; i < COUNT; i++) {
+		for (int i = 0; i < sockets.size(); i++) {
 			if (!ItemStack.matches(before.get(i), sockets.get(i))) {
 				suit.set(ModComponents.EXOSKELETON_MODULES, ItemContainerContents.fromItems(sockets));
 				return;

@@ -12,6 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 import com.jheinz.tomyen.ModEffects;
+import com.jheinz.tomyen.exoskeleton.ExoskeletonItem;
 import com.jheinz.tomyen.herbalism.HerbalCoating;
 import com.jheinz.tomyen.herbalism.HerbalRemedies;
 import com.jheinz.tomyen.powerarmor.PowerArmor;
@@ -64,9 +65,10 @@ public final class Radiation {
 		return dose >= LEVEL_IV ? 3 : dose >= LEVEL_III ? 2 : dose >= LEVEL_II ? 1 : 0;
 	}
 
-	/** Whether the player is shut off from radiation: by game mode, a full Hazmat Suit or complete power armor. */
+	/** Whether the player is shut off from radiation: by game mode, a full Hazmat Suit, Cryo-Loop Radiator, or complete power armor. */
 	public static boolean isShielded(Player player) {
-		if (player.isCreative() || player.isSpectator() || Uranium.wearsHazmatSuit(player)) {
+		if (player.isCreative() || player.isSpectator() || Uranium.wearsHazmatSuit(player)
+				|| ExoskeletonItem.hasCryoLoop(player)) {
 			return true;
 		}
 		PowerArmorSuit suit = PowerArmor.worn(player);

@@ -84,7 +84,7 @@ public final class ExoskeletonRenderer {
 			slimArmorArms = ArmorArms.bake(context, ModelLayers.PLAYER_SLIM_ARMOR.chest());
 			return (poseStack, collector, stack, state, slot, light, wearerModel) ->
 					submit(poseStack, collector, state, slot, light, wearerModel, isSlim(state) ? slim : wide);
-		}, ModItems.EXOSKELETON);
+		}, ModItems.EXOSKELETON, ModItems.EXOSKELETON_MK2);
 	}
 
 	private static void submit(PoseStack poseStack, SubmitNodeCollector collector, HumanoidRenderState state, EquipmentSlot slot,

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "minecraft:anvil",
+    "S": "tomyen:servo_arm",
+    "C": "tomyen:computer_chip",
+    "T": "tomyen:tech_scrap"
+  },
+  "pattern": [
+    "TST",
+    "CAC",
+    "TST"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:auto_tinker_module"
+  }
+}

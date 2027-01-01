@@ -351,6 +351,24 @@ public final class ModItems {
 	public static final Item RECALL_MODULE = module("recall_module", NeuralinkModule.RECALL);
 	/** A full-body frame worn in the chest slot that fills every armor slot; armor and an elytra go in its sockets. */
 	public static final Item EXOSKELETON = register("exoskeleton", ExoskeletonItem::new, ExoskeletonItem.properties());
+	/** Alloyed Mk II chassis: 8 base sockets (up to 10 with Aux Socket Rails), higher toughness, no speed penalty, +15% Power Armor core efficiency. */
+	public static final Item EXOSKELETON_MK2 = register("exoskeleton_mk2",
+			properties -> new ExoskeletonItem(properties, ExoskeletonItem.BASE_SOCKETS_MK2, true),
+			ExoskeletonItem.mk2Properties());
+	/** Aux Socket Rail: installs +1 bonus socket onto an Exoskeleton Mk I or Mk II in the Foundry or Anvil (up to +2 bonus sockets). */
+	public static final Item EXO_SOCKET_EXPANDER = register("exo_socket_expander",
+			properties -> new Item(properties) {
+				@Override
+				public void appendHoverText(ItemStack stack, TooltipContext context,
+						net.minecraft.world.item.component.TooltipDisplay display,
+						java.util.function.Consumer<net.minecraft.network.chat.Component> tooltip,
+						net.minecraft.world.item.TooltipFlag flag) {
+					tooltip.accept(net.minecraft.network.chat.Component.translatable("item.tomyen.exo_socket_expander.desc")
+							.withStyle(net.minecraft.ChatFormatting.GRAY));
+					tooltip.accept(net.minecraft.network.chat.Component.translatable("item.tomyen.exo_socket_expander.usage")
+							.withStyle(net.minecraft.ChatFormatting.GOLD));
+				}
+			}, new Item.Properties().stacksTo(16).rarity(Rarity.RARE));
 	public static final Item REINFORCED_PLATING_MODULE = register("reinforced_plating_module",
 			properties -> new ExoModuleItem(properties, ExoModule.REINFORCED_PLATING), new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
 	public static final Item SERVO_LEGS_MODULE = register("servo_legs_module",
@@ -363,6 +381,20 @@ public final class ModItems {
 			properties -> new ExoModuleItem(properties, ExoModule.ABILITY_CONDUIT), new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
 	public static final Item NUTRIENT_INJECTOR_MODULE = register("nutrient_injector_module",
 			properties -> new ExoModuleItem(properties, ExoModule.NUTRIENT_INJECTOR), new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+	public static final Item GYRO_STABILIZER_MODULE = register("gyro_stabilizer_module",
+			properties -> new ExoModuleItem(properties, ExoModule.GYRO_STABILIZER), new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+	public static final Item PNEUMATIC_PILEDRIVER_MODULE = register("pneumatic_piledriver_module",
+			properties -> new ExoModuleItem(properties, ExoModule.PNEUMATIC_PILEDRIVER), new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+	public static final Item CRYO_LOOP_MODULE = register("cryo_loop_module",
+			properties -> new ExoModuleItem(properties, ExoModule.CRYO_LOOP), new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+	public static final Item KINETIC_SLAM_MODULE = register("kinetic_slam_module",
+			properties -> new ExoModuleItem(properties, ExoModule.KINETIC_SLAM), new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+	public static final Item DEEP_SEA_SCRUBBER_MODULE = register("deep_sea_scrubber_module",
+			properties -> new ExoModuleItem(properties, ExoModule.DEEP_SEA_SCRUBBER), new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+	public static final Item AUTO_TINKER_MODULE = register("auto_tinker_module",
+			properties -> new ExoModuleItem(properties, ExoModule.AUTO_TINKER), new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+	public static final Item ALIEN_CAPACITOR_MODULE = register("alien_capacitor_module",
+			properties -> new ExoModuleItem(properties, ExoModule.ALIEN_CAPACITOR), new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
 	public static final Item CRUCIFIX = register("crucifix", CrucifixItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
 
 	// Long swords: three swords of one material on the diagonal of a crafting table. Two-handed, slower and harder
@@ -466,8 +498,11 @@ public final class ModItems {
 							XRAY_MODULE, OPTIC_LASERS_MODULE, TELEKINESIS_MODULE, BLINK_MODULE, NEURAL_HIJACK_MODULE,
 							EMP_PULSE_MODULE, OVERCLOCK_MODULE, SMART_LINK_MODULE, MIND_READER_MODULE, BIO_MONITOR_MODULE,
 							HIVE_MIND_MODULE, RECALL_MODULE);
-					output.insertAfter(RECALL_MODULE, EXOSKELETON, REINFORCED_PLATING_MODULE, SERVO_LEGS_MODULE,
-							NEURALINK_INTERFACE_MODULE, SET_SYNERGY_MODULE, ABILITY_CONDUIT_MODULE, NUTRIENT_INJECTOR_MODULE);
+					output.insertAfter(RECALL_MODULE, EXOSKELETON, EXOSKELETON_MK2, EXO_SOCKET_EXPANDER,
+							REINFORCED_PLATING_MODULE, SERVO_LEGS_MODULE,
+							NEURALINK_INTERFACE_MODULE, SET_SYNERGY_MODULE, ABILITY_CONDUIT_MODULE, NUTRIENT_INJECTOR_MODULE,
+							GYRO_STABILIZER_MODULE, PNEUMATIC_PILEDRIVER_MODULE, CRYO_LOOP_MODULE,
+							KINETIC_SLAM_MODULE, DEEP_SEA_SCRUBBER_MODULE, AUTO_TINKER_MODULE, ALIEN_CAPACITOR_MODULE);
 					output.insertAfter(Items.NETHERITE_BOOTS, PLATE_CARRIER, ARMOR_PLATE_LEVEL_1, ARMOR_PLATE_LEVEL_2,
 							ARMOR_PLATE_LEVEL_3);
 					output.insertAfter(Items.CROSSBOW, M4, M4_UPPER_RECEIVER, M4_LOWER_RECEIVER, AKM, AK_RECEIVER,

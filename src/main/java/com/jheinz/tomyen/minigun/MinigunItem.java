@@ -34,6 +34,8 @@ import com.jheinz.tomyen.GunSpread;
 import com.jheinz.tomyen.GunStats;
 import com.jheinz.tomyen.ModEffects;
 import com.jheinz.tomyen.ModItems;
+import com.jheinz.tomyen.exoskeleton.ExoModule;
+import com.jheinz.tomyen.exoskeleton.ExoskeletonItem;
 import com.jheinz.tomyen.powerarmor.PowerArmor;
 import com.jheinz.tomyen.powerarmor.PowerArmorSuit;
 
@@ -141,8 +143,11 @@ public class MinigunItem extends GunItem {
 		}
 	}
 
-	/** Out of power armor it's a dead weight: heavy Slowness while it's held, and a reminder now and then. */
+	/** Out of power armor it's a dead weight: heavy Slowness while it's held (negated by Gyro-Stabilizer Harness). */
 	private static void tooHeavy(Player player) {
+		if (ExoskeletonItem.activeModules(player).contains(ExoModule.GYRO_STABILIZER)) {
+			return;
+		}
 		if (player.tickCount % 5 == 0) {
 			player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 12, TOO_HEAVY_SLOWNESS, false, false, true));
 		}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "D": "tomyen:duralumin_ingot",
+    "C": "tomyen:computer_chip",
+    "S": "tomyen:servo_arm",
+    "G": "minecraft:compass"
+  },
+  "pattern": [
+    "DGD",
+    "SCS",
+    "D D"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:gyro_stabilizer_module"
+  }
+}

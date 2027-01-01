@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "minecraft:piston",
+    "T": "tomyen:tungsten_carbide",
+    "C": "tomyen:computer_chip",
+    "S": "tomyen:tech_scrap"
+  },
+  "pattern": [
+    "TPT",
+    "SCS",
+    "TPT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:pneumatic_piledriver_module"
+  }
+}

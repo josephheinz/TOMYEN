@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": "minecraft:blue_ice",
+    "D": "tomyen:duralumin_ingot",
+    "C": "tomyen:computer_chip",
+    "K": "tomyen:copper_coil"
+  },
+  "pattern": [
+    "DKD",
+    "ICI",
+    "DKD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:cryo_loop_module"
+  }
+}

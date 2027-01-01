@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "tomyen:alien_alloy",
+    "R": "tomyen:ram_module",
+    "S": "tomyen:servo_arm",
+    "F": "tomyen:fiber_cable"
+  },
+  "pattern": [
+    "AFA",
+    "SRS",
+    "AFA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:exo_socket_expander"
+  }
+}

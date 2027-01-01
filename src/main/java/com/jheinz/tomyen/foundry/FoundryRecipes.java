@@ -10,6 +10,7 @@ import net.minecraft.world.item.Items;
 
 import com.jheinz.tomyen.ModItems;
 import com.jheinz.tomyen.bloomery.BloomSteelRecipes;
+import com.jheinz.tomyen.exoskeleton.ExoskeletonItem;
 import com.jheinz.tomyen.foundry.FoundryRecipe.Cost;
 import com.jheinz.tomyen.froststeel.Froststeel;
 import com.jheinz.tomyen.industry.IndustryRecipes;
@@ -18,6 +19,7 @@ import com.jheinz.tomyen.mech.MechRecipes;
 import com.jheinz.tomyen.meteorite.MeteoriteRecipes;
 import com.jheinz.tomyen.powerarmor.PowerArmorRecipes;
 import com.jheinz.tomyen.soul.SoulSteel;
+import com.jheinz.tomyen.tungsten.Tungsten;
 import com.jheinz.tomyen.tungsten.TungstenRecipes;
 import com.jheinz.tomyen.voidsteel.Voidsteel;
 
@@ -27,6 +29,8 @@ public final class FoundryRecipes {
 	public static final int CRUDE_SILICON_TEMPERATURE = 900;
 	/** Temperature to refine Crude Silicon with Quartz into high-purity Silicon at double yield. */
 	public static final int REFINE_SILICON_TEMPERATURE = 1000;
+	/** Temperature to reinforce an Exoskeleton Mk I into an Exoskeleton Mk II with Tungsten Carbide. */
+	public static final int EXOSKELETON_MK2_TEMPERATURE = 1200;
 
 	public static final List<FoundryRecipe> ALL = Stream.of(
 			List.of(
@@ -42,7 +46,22 @@ public final class FoundryRecipes {
 					recipe(ModItems.SILICON, 1, 200, cost(Items.QUARTZ, 1), cost(Items.SAND, 1)),
 					// A Neuralink fused with a bank of extra chips: five sockets, and its modules stay installed.
 					new FoundryRecipe(ModItems.NEURALINK_MK2, 1, 400, List.of(cost(ModItems.NEURALINK, 1), cost(ModItems.COMPUTER_CHIP, 6)),
-							ModItems.NEURALINK)),
+							ModItems.NEURALINK),
+					// Exoskeleton Mk I reforged with Tungsten Carbide into an 8-socket Mk II chassis (preserves all sockets, rails & enchants).
+					new FoundryRecipe(ModItems.EXOSKELETON_MK2, 1, 600,
+							List.of(cost(ModItems.EXOSKELETON, 1), cost(Tungsten.TUNGSTEN_CARBIDE, 4)),
+							ModItems.EXOSKELETON).withMinTemperature(EXOSKELETON_MK2_TEMPERATURE),
+					// Weld an Aux Socket Rail onto an Exoskeleton Mk I or Mk II (+1 socket, up to +2 bonus sockets).
+					new FoundryRecipe(ModItems.EXOSKELETON, 1, 300,
+							List.of(cost(ModItems.EXOSKELETON, 1), cost(ModItems.EXO_SOCKET_EXPANDER, 1)),
+							ModItems.EXOSKELETON)
+							.withCondition(inputs -> canExpandExoskeleton(inputs, ModItems.EXOSKELETON))
+							.withFinish(ExoskeletonItem::addBonusSocket),
+					new FoundryRecipe(ModItems.EXOSKELETON_MK2, 1, 300,
+							List.of(cost(ModItems.EXOSKELETON_MK2, 1), cost(ModItems.EXO_SOCKET_EXPANDER, 1)),
+							ModItems.EXOSKELETON_MK2)
+							.withCondition(inputs -> canExpandExoskeleton(inputs, ModItems.EXOSKELETON_MK2))
+							.withFinish(ExoskeletonItem::addBonusSocket)),
 			// Power armor upgrades and fusion core recharging.
 			PowerArmorRecipes.foundry(),
 			// Steel, aluminium, duralumin and shale oil for the oil industry.
@@ -86,5 +105,15 @@ public final class FoundryRecipes {
 
 	private static Cost cost(Item item, int count) {
 		return new Cost(item, count);
+	}
+
+	private static boolean canExpandExoskeleton(Container inputs, Item exoItem) {
+		for (int slot = 0; slot < FoundryBlockEntity.INPUT_COUNT; slot++) {
+			ItemStack stack = inputs.getItem(slot);
+			if (stack.is(exoItem)) {
+				return ExoskeletonItem.bonusSockets(stack) < ExoskeletonItem.MAX_BONUS_SOCKETS;
+			}
+		}
+		return false;
 	}
 }
