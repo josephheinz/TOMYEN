@@ -218,7 +218,7 @@ public final class ModItems {
 	// at once from a loaded speedloader.
 	public static final Item REVOLVER_357 = gun("revolver_357", 900,
 			new GunStats(ModSounds.MAGNUM_SHOT, 4.0f, 64, 40, List.of(FireMode.SEMI)).withCycleTicks(5)
-					.withSingleRoundLoading().withSpread(0.6f, 2.0f),
+					.withSingleRoundLoading().withSpread(0.45f, 1.1f),
 			List.of(SPEEDLOADER_357), AMMO_357);
 	// A round every other tick in full-auto: 600 rpm.
 	public static final Item MP5 = gun("mp5", 1000,
@@ -300,10 +300,11 @@ public final class ModItems {
 	public static final Item KOBRA_SIGHT = attachment("kobra_sight", AttachmentSlot.OPTIC,
 			List.of(M4, GLOCK, AKM, GALIL, REVOLVER_357, MP5, MAC10, M1911, M249, REMINGTON_870, SPAS12),
 			stats -> stats.withScope(KOBRA_ZOOM));
-	/** Converts the Glock to full-auto: a round every tick (1200 rpm), and harder to keep on target. */
+	/** Converts the Glock to full-auto: a round every tick (1200 rpm), punchy and unruly without snapping to the sky. */
 	public static final Item GLOCK_SWITCH = attachment("glock_switch", AttachmentSlot.FIRE_CONTROL, List.of(GLOCK),
 			stats -> stats.withFireModes(withAuto(stats.fireModes())).withAutoTicks(1)
-					.withSpread(stats.spreadDegrees(), stats.bloomPerShot() * 1.3f));
+					.withRecoil(stats.recoilDegrees() * 0.55f)
+					.withSpread(stats.spreadDegrees() * 1.15f, stats.bloomPerShot() * 0.45f));
 
 	/** Foregrips: a second hand on the gun steadies it. They go on the rail behind any laser, so both fit. */
 	private static final List<Item> GRIP_GUNS = List.of(M4, AKM, AWP, GALIL, MP5, MAC10, M249);

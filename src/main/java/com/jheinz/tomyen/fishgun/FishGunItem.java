@@ -50,6 +50,11 @@ public class FishGunItem extends GunItem {
 		return loaded == null ? 0 : loaded.count();
 	}
 
+	@Override
+	public boolean canAim(ItemStack gun) {
+		return false;
+	}
+
 	/** Kick grows with the loaded fish's weight. */
 	@Override
 	public GunStats stats(ItemStack gun, LivingEntity holder) {

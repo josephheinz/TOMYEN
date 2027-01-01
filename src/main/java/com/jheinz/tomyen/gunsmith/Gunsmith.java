@@ -140,7 +140,7 @@ public final class Gunsmith {
 			new Item.Properties().durability(250).repairable(Items.COPPER_INGOT));
 	public static final Item SNUB_REVOLVER = register("snub_revolver",
 			properties -> new GunsmithGunItem(properties,
-					new GunStats(SNUB_REVOLVER_SHOT, 3.4f, 40, 9, List.of(FireMode.SEMI)).withSingleRoundLoading().withSpread(1.0f, 2.2f),
+					new GunStats(SNUB_REVOLVER_SHOT, 3.4f, 40, 9, List.of(FireMode.SEMI)).withSingleRoundLoading().withSpread(0.85f, 1.4f),
 					ROUNDS_38_SNUB, 5, Map.of(FireMode.SEMI, new Handling(1.0f, 1.0f, 1.0f, 5)),
 					new GunsmithGunItem.Traits(9, 8, true, true, true, 1.0f)),
 			new Item.Properties().durability(600).repairable(Items.IRON_INGOT));

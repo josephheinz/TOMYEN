@@ -2,6 +2,7 @@ package com.jheinz.tomyen;
 
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 
 /**
  * Client-side recoil: each shot kicks the view up (rotation set on the client reaches the server with the
@@ -20,6 +21,7 @@ public final class GunRecoil {
 
 	private static int pendingKicks;
 	private static GunStats pendingStats;
+	private static Item pendingGun;
 	private static float kickAtLastShot;
 	private static long lastShotMillis;
 	private static float roll;
@@ -33,13 +35,22 @@ public final class GunRecoil {
 		kick(player, stats);
 		pendingKicks = shots - 1;
 		pendingStats = stats;
+		pendingGun = shots > 1 && player != null ? player.getMainHandItem().getItem() : null;
 	}
 
 	/** Called every client tick. */
 	public static void tick(Player player) {
-		if (pendingKicks > 0 && player != null) {
+		if (pendingKicks > 0) {
+			if (player == null || (pendingGun != null && player.getMainHandItem().getItem() != pendingGun)) {
+				pendingKicks = 0;
+				pendingGun = null;
+				return;
+			}
 			kick(player, pendingStats);
 			pendingKicks--;
+			if (pendingKicks <= 0) {
+				pendingGun = null;
+			}
 		}
 	}
 

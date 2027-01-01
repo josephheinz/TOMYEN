@@ -50,7 +50,9 @@ public abstract class FirstPersonGunArmsMixin {
 	@Inject(method = "submitHandsWithItems", at = @At("HEAD"), cancellable = true)
 	private void tomyen$hideWhileScoped(float frameTime, PoseStack poseStack, SubmitNodeCollector collector,
 			PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, CallbackInfo ci) {
-		if (Minecraft.getInstance().player != null && GunScope.throughScope(Minecraft.getInstance().player)) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player != null && GunScope.throughScope(mc.player)) {
+			GunAim.update(mc.player);
 			ci.cancel();
 		}
 	}

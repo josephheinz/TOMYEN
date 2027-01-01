@@ -269,7 +269,7 @@ public class ShotgunItem extends GunItem {
 		}
 		Handling handled = handling(gun);
 		float aim = player instanceof ServerPlayer serverPlayer ? GunSpread.serverShot(serverPlayer, stats(gun, player)) : 0.0f;
-		float[] centre = scatter(player, player.getXRot(), player.getYRot(), aim);
+		Vec3 centre = GunSpread.strayDirection(player.getViewVector(1.0f), aim, player.getRandom());
 		Vec3 eye = player.getEyePosition();
 		Vec3 muzzle = eye.add(player.getViewVector(1.0f).scale(1.3)).add(0, -0.15, 0);
 		DamageSource source = new DamageSource(
@@ -278,10 +278,9 @@ public class ShotgunItem extends GunItem {
 		// Every pellet that finds a target adds to one blow, so they aren't lost to the target's hurt cooldown.
 		Map<Entity, Float> blows = new LinkedHashMap<>();
 		Map<Entity, Vec3> hitAt = new LinkedHashMap<>();
+		float pelletSpread = shell.spreadDegrees() * handled.pelletSpread() * GunsmithAttachments.pelletSpread(gun);
 		for (int i = 0; i < shell.pellets(); i++) {
-			float[] dir = scatter(player, centre[0], centre[1],
-					shell.spreadDegrees() * handled.pelletSpread() * GunsmithAttachments.pelletSpread(gun));
-			Vec3 look = Vec3.directionFromRotation(dir[0], dir[1]);
+			Vec3 look = GunSpread.strayDirection(centre, pelletSpread, player.getRandom());
 			Vec3 end = eye.add(look.scale(shell.range()));
 			BlockHitResult blockHit = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
 			if (blockHit.getType() != HitResult.Type.MISS) {

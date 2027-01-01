@@ -40,6 +40,7 @@ import net.minecraft.world.phys.Vec3;
 
 import com.jheinz.tomyen.attachment.AttachmentItem;
 import com.jheinz.tomyen.attachment.Attachments;
+import com.jheinz.tomyen.energy.EnergyWeapons;
 import com.jheinz.tomyen.gunsmith.GunsmithAttachments;
 import com.jheinz.tomyen.herbalism.HerbalCoating;
 import com.jheinz.tomyen.neuralink.NeuralinkItem;
@@ -128,6 +129,17 @@ public class GunItem extends Item {
 	/** Small enough to shoot well one-handed. */
 	public boolean isHandgun() {
 		return this == ModItems.GLOCK || this == ModItems.M1911 || this == ModItems.REVOLVER_357 || this == ModItems.MAC10;
+	}
+
+	/** Whether this weapon can be aimed/braced with right-click (false for hip-only rotary/utility tools). */
+	public boolean canAim(ItemStack gun) {
+		return true;
+	}
+
+	/** Whether this gun has a usable built-in iron-sight line without fitting an optic attachment. */
+	public boolean hasIronSights() {
+		return this == ModItems.M249 || this == ModItems.REMINGTON_870 || this == ModItems.SPAS12
+				|| this == EnergyWeapons.LASER_RIFLE || this == EnergyWeapons.RAILGUN;
 	}
 
 	public List<MagazineItem> magazines() {
@@ -411,14 +423,7 @@ public class GunItem extends Item {
 	 */
 	private void fire(ServerLevel level, Player shooter, ItemStack gun, Ammo round, float spread, boolean noSmoke, boolean suppressed) {
 		Vec3 eye = shooter.getEyePosition();
-		Vec3 look = shooter.getViewVector(1.0f);
-		if (spread > 0.0f) {
-			// Uniform over the cone's disc, so shots cluster no more at the edge than the middle.
-			float radius = spread * (float) Math.sqrt(shooter.getRandom().nextFloat());
-			float angle = shooter.getRandom().nextFloat() * (float) (Math.PI * 2.0);
-			look = Vec3.directionFromRotation(shooter.getXRot() + radius * (float) Math.sin(angle),
-					shooter.getYRot() + radius * (float) Math.cos(angle));
-		}
+		Vec3 look = GunSpread.strayDirection(shooter.getViewVector(1.0f), spread, shooter.getRandom());
 		Vec3 end = eye.add(look.scale(stats.range()));
 
 		BlockHitResult blockHit = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter));

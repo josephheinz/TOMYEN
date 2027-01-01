@@ -125,12 +125,8 @@ public abstract class EnergyWeaponItem extends GunItem {
 
 	/** An aim along the given rotation (degrees), strayed within a cone {@code spread} degrees across. */
 	public static Vec3 aim(LivingEntity shooter, float spread, float xRot, float yRot) {
-		if (spread <= 0.0f) {
-			return Vec3.directionFromRotation(xRot, yRot);
-		}
-		float radius = spread * (float) Math.sqrt(shooter.getRandom().nextFloat());
-		float angle = shooter.getRandom().nextFloat() * Mth.TWO_PI;
-		return Vec3.directionFromRotation(xRot + radius * Mth.sin(angle), yRot + radius * Mth.cos(angle));
+		Vec3 base = Vec3.directionFromRotation(xRot, yRot);
+		return GunSpread.strayDirection(base, spread, shooter.getRandom());
 	}
 
 	/** The spread for a shot this player fires now, with its bloom (see {@link GunSpread}). */

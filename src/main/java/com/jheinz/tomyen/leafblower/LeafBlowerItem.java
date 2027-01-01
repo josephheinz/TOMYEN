@@ -85,6 +85,11 @@ public class LeafBlowerItem extends GunItem {
 		return TANK;
 	}
 
+	@Override
+	public boolean canAim(ItemStack gun) {
+		return false;
+	}
+
 	public static int fuel(ItemStack blower) {
 		MagazineContents tank = blower.get(ModComponents.LOADED_MAGAZINE);
 		return tank == null ? 0 : tank.rounds();

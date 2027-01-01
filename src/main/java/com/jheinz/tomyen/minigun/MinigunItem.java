@@ -76,6 +76,11 @@ public class MinigunItem extends GunItem {
 	}
 
 	@Override
+	public boolean canAim(ItemStack gun) {
+		return false;
+	}
+
+	@Override
 	public int getUseDuration(ItemStack stack, LivingEntity user) {
 		return 72000;
 	}

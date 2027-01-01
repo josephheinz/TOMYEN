@@ -13,6 +13,7 @@ import net.minecraft.util.Util;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
+import com.jheinz.tomyen.GunItem;
 import com.jheinz.tomyen.GunRecoil;
 import com.jheinz.tomyen.ModItems;
 import com.jheinz.tomyen.energy.EnergyWeapons;
@@ -165,11 +166,23 @@ public final class GunAim {
 	public static float update(LocalPlayer player) {
 		long now = Util.getMillis();
 		Item held = player == null ? null : player.getMainHandItem().getItem();
+		if (player == null || !(held instanceof GunItem)) {
+			lastMillis = now;
+			progress = 0.0f;
+			GunRecoil.setAiming(0.0f);
+			return 0.0f;
+		}
+		if (GunScope.throughScope(player)) {
+			lastMillis = now;
+			progress = 0.0f;
+			GunRecoil.setAiming(1.0f);
+			return 0.0f;
+		}
 		long raise = held == ModItems.M249 ? M249_RAISE_MILLIS
 				: held == ModItems.REMINGTON_870 || held == ModItems.SPAS12 ? SHOTGUN_RAISE_MILLIS : RAISE_MILLIS;
 		float step = Math.min(now - lastMillis, 100L) / (float) raise;
 		lastMillis = now;
-		progress = Mth.clamp(progress + (player != null && wantsToAim(player) ? step : -step), 0.0f, 1.0f);
+		progress = Mth.clamp(progress + (wantsToAim(player) ? step : -step), 0.0f, 1.0f);
 		GunRecoil.setAiming(progress);
 		return progress;
 	}

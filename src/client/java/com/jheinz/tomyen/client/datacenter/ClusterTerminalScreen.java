@@ -2,6 +2,8 @@ package com.jheinz.tomyen.client.datacenter;
 
 import java.util.Locale;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -137,7 +139,7 @@ public class ClusterTerminalScreen extends AbstractContainerScreen<ClusterTermin
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (activeTab == 1 && event.button() == 0) {
+		if (activeTab == 1 && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
 			int mask = TechTreeClientCache.unlockedMask();
 			int aiTier = Math.max(menu.modelTier(), TechTreeClientCache.highestAiTier());
 			for (TechTree.Node node : TechTree.NODES) {

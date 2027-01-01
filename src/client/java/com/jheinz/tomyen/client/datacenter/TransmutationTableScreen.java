@@ -89,6 +89,7 @@ public class TransmutationTableScreen extends AbstractContainerScreen<Transmutat
 		clearSearchBtn = addRenderableWidget(Button.builder(Component.literal("x"), b -> {
 			searchBox.setValue("");
 			searchBox.setFocused(false);
+			setFocused(null);
 		}).bounds(leftPos + 154, topPos + 23, 14, 14).build());
 
 		repeatBtn = addRenderableWidget(Button.builder(Component.literal("Repeat: ON"),
@@ -158,6 +159,7 @@ public class TransmutationTableScreen extends AbstractContainerScreen<Transmutat
 		if (searchBox != null && searchBox.isFocused()) {
 			if (event.key() == InputConstants.KEY_ESCAPE) {
 				searchBox.setFocused(false);
+				setFocused(null);
 				return true;
 			}
 			if (searchBox.keyPressed(event)) {
@@ -179,9 +181,12 @@ public class TransmutationTableScreen extends AbstractContainerScreen<Transmutat
 				&& !(mx >= searchBox.getX() && mx < searchBox.getX() + searchBox.getWidth()
 				&& my >= searchBox.getY() && my < searchBox.getY() + searchBox.getHeight())) {
 			searchBox.setFocused(false);
+			if (getFocused() == searchBox) {
+				setFocused(null);
+			}
 		}
 
-		if (event.button() == 0) {
+		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
 			// Scrollbar click
 			int sx = leftPos + SCROLL_X;
 			int sy = topPos + SCROLL_Y;
