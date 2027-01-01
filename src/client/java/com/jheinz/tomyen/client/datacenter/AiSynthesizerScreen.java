@@ -46,9 +46,9 @@ public class AiSynthesizerScreen extends AbstractContainerScreen<AiSynthesizerMe
 
 		graphics.text(font, title, x + 8, y + 5, 0xFFDAB8FF, true);
 		String mode = menu.modelTier() == 0 ? "CLUSTER OFFLINE"
-				: hallucinating ? "MODE: HALLUCINATING (Scuffed Gear)" : "MODE: AI-ENGINEERED (Tier " + menu.modelTier() + ")";
+				: hallucinating ? "HALLUCINATING (Scuffed)" : "AI-ENGINEERED (Tier " + menu.modelTier() + ")";
 		int color = menu.modelTier() == 0 ? 0xFF999999 : hallucinating ? 0xFFFF66AA : 0xFF55FFAA;
-		graphics.text(font, Component.literal(mode), x + 10, y + 64, color, false);
+		graphics.text(font, Component.literal(font.plainSubstrByWidth(mode, imageWidth - 16)), x + 8, y + 64, color, false);
 	}
 
 	private static void drawSlot(GuiGraphicsExtractor g, int sx, int sy, int border) {

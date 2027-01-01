@@ -10,6 +10,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 import com.jheinz.tomyen.datacenter.EnchantSynthesizerBlockEntity;
 import com.jheinz.tomyen.datacenter.EnchantSynthesizerMenu;
+import com.jheinz.tomyen.datacenter.TransmutationCosts;
 
 /** Arcane-AI purple/gold UI for deterministic max-level enchanting, cap-free fusion, and curse purging. */
 public class EnchantSynthesizerScreen extends AbstractContainerScreen<EnchantSynthesizerMenu> {
@@ -76,9 +77,10 @@ public class EnchantSynthesizerScreen extends AbstractContainerScreen<EnchantSyn
 		String shortLabel = opt.label().length() > 13 ? opt.label().substring(0, 12) + "." : opt.label();
 		graphics.text(font, Component.literal(shortLabel), x + 105, y + 28, canImprint ? 0xFFE8FFEA : 0xFFFFAAAA, false);
 
-		String info = String.format(Locale.ROOT, "Tier %d | %,d FLOPS | Cost: %d LVL (Req T%d / %,d)",
-				menu.aiTier(), menu.flops(), xpCost, opt.minTier(), opt.minFlops());
-		graphics.text(font, Component.literal(info), x + 8, y + 86, canImprint ? 0xFF66EEFF : 0xFFFFB020, false);
+		String info = String.format(Locale.ROOT, "T%d | %s | %d LVL (Req T%d)",
+				menu.aiTier(), TransmutationCosts.formatFlops(menu.flops()), xpCost, opt.minTier());
+		graphics.text(font, Component.literal(font.plainSubstrByWidth(info, imageWidth - 16)), x + 8, y + 86,
+				canImprint ? 0xFF66EEFF : 0xFFFFB020, false);
 	}
 
 	private static void drawSlot(GuiGraphicsExtractor g, int sx, int sy, int border) {

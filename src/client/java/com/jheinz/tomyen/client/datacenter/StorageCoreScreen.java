@@ -20,10 +20,10 @@ public class StorageCoreScreen extends AbstractContainerScreen<StorageCoreMenu> 
 		int y = topPos + 75;
 		addRenderableWidget(Button.builder(Component.literal("<"),
 						b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, StorageCoreMenu.BTN_PREV))
-				.bounds(leftPos + 8, y, 22, 16).build());
+				.bounds(leftPos + 8, y, 20, 16).build());
 		addRenderableWidget(Button.builder(Component.literal(">"),
 						b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, StorageCoreMenu.BTN_NEXT))
-				.bounds(leftPos + 34, y, 22, 16).build());
+				.bounds(leftPos + 30, y, 20, 16).build());
 		addRenderableWidget(Button.builder(Component.translatable("container.tomyen.storage_core.sort"),
 						b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, StorageCoreMenu.BTN_SORT_IN))
 				.bounds(leftPos + 96, y, 72, 16).build());
@@ -53,8 +53,11 @@ public class StorageCoreScreen extends AbstractContainerScreen<StorageCoreMenu> 
 		}
 
 		graphics.text(font, title, x + 8, y + 5, 0xFF66CCFF, true);
-		String pageText = "P" + (menu.page() + 1) + "/" + menu.totalPages() + " (" + menu.totalStacks() + ")";
-		graphics.text(font, Component.literal(pageText), x + 60, y + 79, 0xFFB8D8F0, false);
+		String stacksTxt = menu.totalStacks() + " stacks";
+		graphics.text(font, Component.literal(stacksTxt), x + imageWidth - font.width(stacksTxt) - 8, y + 5, 0xFF8FB8D8, false);
+		String pageText = "P" + (menu.page() + 1) + "/" + menu.totalPages();
+		int gapCenter = x + 50 + (96 - 50) / 2;
+		graphics.text(font, Component.literal(pageText), gapCenter - font.width(pageText) / 2, y + 79, 0xFFB8D8F0, false);
 	}
 
 	private static void drawSlot(GuiGraphicsExtractor g, int sx, int sy, int border) {

@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 import com.jheinz.tomyen.datacenter.AutoFabricatorMenu;
+import com.jheinz.tomyen.datacenter.TransmutationCosts;
 
 /** Dark-slate factory console for the AI Auto-Fabricator. */
 public class AutoFabricatorScreen extends AbstractContainerScreen<AutoFabricatorMenu> {
@@ -80,11 +81,11 @@ public class AutoFabricatorScreen extends AbstractContainerScreen<AutoFabricator
 
 		graphics.text(font, title, x + 8, y + 5, 0xFF38E8FF, true);
 		String statusTxt = switch (menu.status()) {
-			case 0 -> "OFFLINE (Need Cluster + AI Tier 1)";
-			case 1 -> "Put 3x3 Recipe Pattern in Grid";
-			case 2 -> "STOCKED (" + menu.currentStock() + " in storage)";
-			case 3 -> "WAITING FOR MATERIALS (" + menu.currentStock() + ")";
-			case 4 -> String.format(Locale.ROOT, "CRAFTING! %,d FLOPS | Stock: %d", menu.flops(), menu.currentStock());
+			case 0 -> "OFFLINE (Need Cluster + T1)";
+			case 1 -> "Put 3x3 Recipe in Grid";
+			case 2 -> "STOCKED (" + menu.currentStock() + " stored)";
+			case 3 -> "WAITING FOR MATS (" + menu.currentStock() + ")";
+			case 4 -> "CRAFTING " + TransmutationCosts.formatFlops(menu.flops()) + " | " + menu.currentStock();
 			case 5 -> "LOCKED IN TECH TREE";
 			default -> "IDLE";
 		};
@@ -95,7 +96,7 @@ public class AutoFabricatorScreen extends AbstractContainerScreen<AutoFabricator
 			case 5, 0 -> 0xFFFF5555;
 			default -> 0xFF8AA0AE;
 		};
-		graphics.text(font, Component.literal(statusTxt), x + 8, y + 83, statusCol, false);
+		graphics.text(font, Component.literal(font.plainSubstrByWidth(statusTxt, imageWidth - 16)), x + 8, y + 83, statusCol, false);
 	}
 
 	private static void drawSlot(GuiGraphicsExtractor g, int sx, int sy, int border) {

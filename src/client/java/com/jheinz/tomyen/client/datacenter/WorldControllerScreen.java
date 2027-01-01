@@ -8,6 +8,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
+import com.jheinz.tomyen.datacenter.TransmutationCosts;
 import com.jheinz.tomyen.datacenter.WorldControllerBlockEntity;
 import com.jheinz.tomyen.datacenter.WorldControllerMenu;
 
@@ -96,9 +97,9 @@ public class WorldControllerScreen extends AbstractContainerScreen<WorldControll
 		graphics.text(font, Component.literal(status), x + imageWidth - font.width(status) - 8, y + 6,
 				online ? 0xFF4CFF88 : 0xFFFF5555, true);
 
-		String stats = String.format(Locale.ROOT, "Cluster Power: %,d FLOPS   |   AI Model: Tier %d",
-				menu.flops(), menu.aiTier());
-		graphics.text(font, Component.literal(stats), x + 12, y + 26, 0xFFD0E8F2, false);
+		String stats = String.format(Locale.ROOT, "Cluster: %s  |  AI Model: Tier %d",
+				TransmutationCosts.formatFlops(menu.flops()), menu.aiTier());
+		graphics.text(font, Component.literal(font.plainSubstrByWidth(stats, imageWidth - 24)), x + 12, y + 26, 0xFFD0E8F2, false);
 	}
 
 	@Override
