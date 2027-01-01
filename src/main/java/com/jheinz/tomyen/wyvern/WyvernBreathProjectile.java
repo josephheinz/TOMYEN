@@ -56,7 +56,7 @@ public class WyvernBreathProjectile extends ThrowableItemProjectile {
 	}
 
 	public boolean isIce() {
-		return entityData.get(DATA_IS_ICE);
+		return entityData != null && entityData.get(DATA_IS_ICE);
 	}
 
 	@Override
