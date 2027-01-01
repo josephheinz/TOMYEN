@@ -1,23 +1,6 @@
 {
   "model": {
-    "type": "minecraft:select",
-    "property": "minecraft:display_context",
-    "cases": [
-      {
-        "when": [
-          "gui",
-          "ground",
-          "fixed"
-        ],
-        "model": {
-          "type": "minecraft:model",
-          "model": "tomyen:item/pocket_vault_relay_gui"
-        }
-      }
-    ],
-    "fallback": {
-      "type": "minecraft:model",
-      "model": "tomyen:item/pocket_vault_relay"
-    }
+    "type": "minecraft:model",
+    "model": "tomyen:item/pocket_vault_relay"
   }
 }

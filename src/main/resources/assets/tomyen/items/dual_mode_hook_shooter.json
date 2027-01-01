@@ -4,46 +4,12 @@
     "property": "minecraft:has_component",
     "component": "tomyen:hook_grapple_mode",
     "on_true": {
-      "type": "minecraft:select",
-      "property": "minecraft:display_context",
-      "cases": [
-        {
-          "when": [
-            "gui",
-            "ground",
-            "fixed"
-          ],
-          "model": {
-            "type": "minecraft:model",
-            "model": "tomyen:item/dual_mode_hook_shooter_grapple_gui"
-          }
-        }
-      ],
-      "fallback": {
-        "type": "minecraft:model",
-        "model": "tomyen:item/dual_mode_hook_shooter_grapple"
-      }
+      "type": "minecraft:model",
+      "model": "tomyen:item/dual_mode_hook_shooter_grapple"
     },
     "on_false": {
-      "type": "minecraft:select",
-      "property": "minecraft:display_context",
-      "cases": [
-        {
-          "when": [
-            "gui",
-            "ground",
-            "fixed"
-          ],
-          "model": {
-            "type": "minecraft:model",
-            "model": "tomyen:item/dual_mode_hook_shooter_yank_gui"
-          }
-        }
-      ],
-      "fallback": {
-        "type": "minecraft:model",
-        "model": "tomyen:item/dual_mode_hook_shooter_yank"
-      }
+      "type": "minecraft:model",
+      "model": "tomyen:item/dual_mode_hook_shooter_yank"
     }
   }
 }

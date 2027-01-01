@@ -1,23 +1,6 @@
 {
   "model": {
-    "type": "minecraft:select",
-    "property": "minecraft:display_context",
-    "cases": [
-      {
-        "when": [
-          "gui",
-          "ground",
-          "fixed"
-        ],
-        "model": {
-          "type": "minecraft:model",
-          "model": "tomyen:item/cryo_foam_cannon_gui"
-        }
-      }
-    ],
-    "fallback": {
-      "type": "minecraft:model",
-      "model": "tomyen:item/cryo_foam_cannon"
-    }
+    "type": "minecraft:model",
+    "model": "tomyen:item/cryo_foam_cannon"
   }
 }

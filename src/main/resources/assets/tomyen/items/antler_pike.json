@@ -1,24 +1,7 @@
 {
   "model": {
-    "type": "minecraft:select",
-    "property": "minecraft:display_context",
-    "cases": [
-      {
-        "when": [
-          "gui",
-          "ground",
-          "fixed"
-        ],
-        "model": {
-          "type": "minecraft:model",
-          "model": "tomyen:item/antler_pike_gui"
-        }
-      }
-    ],
-    "fallback": {
-      "type": "minecraft:model",
-      "model": "tomyen:item/antler_pike"
-    }
+    "type": "minecraft:model",
+    "model": "tomyen:item/antler_pike"
   },
   "swap_animation_scale": 1.95
 }

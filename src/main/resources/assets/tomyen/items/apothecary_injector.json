@@ -1,23 +1,6 @@
 {
   "model": {
-    "type": "minecraft:select",
-    "property": "minecraft:display_context",
-    "cases": [
-      {
-        "when": [
-          "gui",
-          "ground",
-          "fixed"
-        ],
-        "model": {
-          "type": "minecraft:model",
-          "model": "tomyen:item/apothecary_injector_gui"
-        }
-      }
-    ],
-    "fallback": {
-      "type": "minecraft:model",
-      "model": "tomyen:item/apothecary_injector"
-    }
+    "type": "minecraft:model",
+    "model": "tomyen:item/apothecary_injector"
   }
 }
