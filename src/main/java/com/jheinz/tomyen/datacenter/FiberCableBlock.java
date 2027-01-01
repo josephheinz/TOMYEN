@@ -80,7 +80,8 @@ public class FiberCableBlock extends Block {
 				|| state.is(DataCenters.ENCHANT_SYNTHESIZER)
 				|| state.is(DataCenters.WORLD_CONTROLLER)
 				|| state.is(DataCenters.TRANSMUTATION_TABLE)
-				|| state.is(DataCenters.FIBER_POWER_GENERATOR);
+				|| state.is(DataCenters.FIBER_POWER_GENERATOR)
+				|| state.is(DataCenters.REFORGE_ANVIL);
 	}
 
 	@Override

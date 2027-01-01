@@ -11,17 +11,20 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
+import com.jheinz.tomyen.datacenter.ReforgeEffects;
 import com.jheinz.tomyen.starforge.InfusionEffects;
 
 /**
- * Star Forge infusions in the damage path: an infused weapon's bonus (Starlit, Consecrated) on the way in,
- * Voidtouched's armor-piercing share, and infused armor's resistances after armor.
+ * Star Forge infusions & Compute Reforge bonuses in the damage path: weapon/gun multipliers, Fabled/Shaded/Quantum
+ * crit spikes, Ancient AI-Tier scaling, Voidtouched's armor-piercing share, and infused armor's resistances.
  */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityInfusionMixin {
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float tomyen$infusedWeapon(float damage, ServerLevel level, DamageSource source) {
-		return InfusionEffects.outgoing((LivingEntity) (Object) this, source, damage);
+		LivingEntity victim = (LivingEntity) (Object) this;
+		float afterInfusion = InfusionEffects.outgoing(victim, source, damage);
+		return ReforgeEffects.outgoingDamage(victim, source, afterInfusion);
 	}
 
 	@WrapOperation(method = "getDamageAfterArmorAbsorb", at = @At(value = "INVOKE",

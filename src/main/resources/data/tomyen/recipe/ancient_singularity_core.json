@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "tomyen:singularity_silicon",
+    "W": "tomyen:silicon_wafer",
+    "G": "minecraft:gold_block"
+  },
+  "pattern": [
+    "WGW",
+    "GSG",
+    "WGW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:ancient_singularity_core"
+  }
+}

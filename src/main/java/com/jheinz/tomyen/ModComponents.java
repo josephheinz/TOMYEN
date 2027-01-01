@@ -12,6 +12,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.ItemContainerContents;
 
+import com.jheinz.tomyen.datacenter.GearReforge;
 import com.jheinz.tomyen.datacenter.RolledStats;
 import com.jheinz.tomyen.herbalism.HerbalCoating;
 import com.jheinz.tomyen.silver.EvilBane;
@@ -62,6 +63,10 @@ public final class ModComponents {
 	/** On decrypted gear: Wynncraft-style rarity tier and rolled attribute bonuses. */
 	public static final DataComponentType<RolledStats> ROLLED_STATS =
 			register("rolled_stats", RolledStats.CODEC, RolledStats.STREAM_CODEC);
+
+	/** On reforged gear: Hypixel Skyblock-style named reforge, ascended rarity, and calibration quality. */
+	public static final DataComponentType<GearReforge> REFORGE =
+			register("reforge", GearReforge.CODEC, GearReforge.STREAM_CODEC);
 
 	private ModComponents() {
 	}

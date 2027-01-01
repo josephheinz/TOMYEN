@@ -191,6 +191,11 @@ public final class DataCenters {
 					.requiresCorrectToolForDrops().noOcclusion()
 					.lightLevel(s -> s.getValue(FiberPowerGeneratorBlock.ACTIVE) ? 12 : 2));
 
+	public static final Block REFORGE_ANVIL = block("reforge_anvil", ReforgeAnvilBlock::new,
+			BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0f, 12.0f).sound(SoundType.ANVIL)
+					.requiresCorrectToolForDrops().noOcclusion()
+					.lightLevel(s -> s.getValue(ReforgeAnvilBlock.ACTIVE) ? 13 : 4));
+
 	// --- Block Entities ----------------------------------------------------------------------------------------
 	public static final BlockEntityType<ServerRackBlockEntity> SERVER_RACK_ENTITY = Registry.register(
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, MyMod.id("server_rack"),
@@ -252,6 +257,10 @@ public final class DataCenters {
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, MyMod.id("fiber_power_generator"),
 			new BlockEntityType<>(FiberPowerGeneratorBlockEntity::new, Set.of(FIBER_POWER_GENERATOR)));
 
+	public static final BlockEntityType<ReforgeAnvilBlockEntity> REFORGE_ANVIL_ENTITY = Registry.register(
+			BuiltInRegistries.BLOCK_ENTITY_TYPE, MyMod.id("reforge_anvil"),
+			new BlockEntityType<>(ReforgeAnvilBlockEntity::new, Set.of(REFORGE_ANVIL)));
+
 	// --- Menus -------------------------------------------------------------------------------------------------
 	public static final MenuType<ServerRackMenu> SERVER_RACK_MENU = Registry.register(
 			BuiltInRegistries.MENU, MyMod.id("server_rack"),
@@ -289,6 +298,10 @@ public final class DataCenters {
 			BuiltInRegistries.MENU, MyMod.id("fiber_power_generator"),
 			new MenuType<>(FiberPowerGeneratorMenu::new, FeatureFlags.VANILLA_SET));
 
+	public static final MenuType<ReforgeAnvilMenu> REFORGE_ANVIL_MENU = Registry.register(
+			BuiltInRegistries.MENU, MyMod.id("reforge_anvil"),
+			new MenuType<>(ReforgeAnvilMenu::new, FeatureFlags.VANILLA_SET));
+
 	// --- Entities ----------------------------------------------------------------------------------------------
 	public static final EntityType<ComputeDroneEntity> COMPUTE_DRONE = entity("compute_drone",
 			EntityType.Builder.of(ComputeDroneEntity::new, MobCategory.MISC)
@@ -322,6 +335,16 @@ public final class DataCenters {
 	public static final Item SAFETY_CHIP = simpleItem("safety_chip", 16, Rarity.UNCOMMON);
 	public static final Item FRIED_GPU = simpleItem("fried_gpu", 16, Rarity.COMMON);
 	public static final Item SINGULARITY_SILICON = simpleItem("singularity_silicon", 64, Rarity.EPIC);
+
+	// --- Reforge Stones (Hypixel Skyblock-style targeted Compute Reforges!) ---
+	public static final Item FABLED_DRAGON_CLAW = simpleItem("fabled_dragon_claw", 16, Rarity.EPIC);
+	public static final Item ANCIENT_SINGULARITY_CORE = simpleItem("ancient_singularity_core", 16, Rarity.EPIC);
+	public static final Item OVERCLOCKED_BALLISTICS_CHIP = simpleItem("overclocked_ballistics_chip", 16, Rarity.RARE);
+	public static final Item WITHERED_SOUL_RELIC = simpleItem("withered_soul_relic", 16, Rarity.EPIC);
+	public static final Item AUSPICIOUS_STAR_GEODE = simpleItem("auspicious_star_geode", 16, Rarity.RARE);
+	public static final Item GIANTS_TITANIUM_PLATE = simpleItem("giants_titanium_plate", 16, Rarity.RARE);
+	public static final Item SHADED_VOID_PRISM = simpleItem("shaded_void_prism", 16, Rarity.RARE);
+	public static final Item QUANTUM_APEX_MATRIX = simpleItem("quantum_apex_matrix", 16, Rarity.EPIC);
 	public static final Item ENCRYPTED_DATA_DRIVE = registerItem("encrypted_data_drive",
 			p -> new Item(p) {
 				@Override
@@ -438,6 +461,15 @@ public final class DataCenters {
 						out.accept(WORLD_CONTROLLER);
 						out.accept(TRANSMUTATION_TABLE);
 						out.accept(FIBER_POWER_GENERATOR);
+						out.accept(REFORGE_ANVIL);
+						out.accept(FABLED_DRAGON_CLAW);
+						out.accept(ANCIENT_SINGULARITY_CORE);
+						out.accept(OVERCLOCKED_BALLISTICS_CHIP);
+						out.accept(WITHERED_SOUL_RELIC);
+						out.accept(AUSPICIOUS_STAR_GEODE);
+						out.accept(GIANTS_TITANIUM_PLATE);
+						out.accept(SHADED_VOID_PRISM);
+						out.accept(QUANTUM_APEX_MATRIX);
 						out.accept(SILICON_WAFER);
 						out.accept(CPU_NODE);
 						out.accept(GPU_256KB);
@@ -513,6 +545,7 @@ public final class DataCenters {
 	public static void initialize() {
 		DataCenterNetworking.initialize();
 		EncryptedDriveLoot.initialize();
+		ReforgeEffects.initialize();
 		FabricDefaultAttributeRegistry.register(COMPUTE_DRONE, ComputeDroneEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(VC_INVESTOR, VcInvestorEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(ROGUE_MAINFRAME, RogueMainframeEntity.createAttributes());

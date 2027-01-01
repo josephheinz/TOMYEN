@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "A": "minecraft:anvil",
+    "S": "tomyen:steel_ingot",
+    "F": "tomyen:fiber_cable",
+    "C": "tomyen:computer_chip"
+  },
+  "pattern": [
+    "GAG",
+    "SCS",
+    "SFS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:reforge_anvil"
+  }
+}

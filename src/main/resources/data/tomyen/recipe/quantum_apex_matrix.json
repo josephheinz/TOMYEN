@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "tomyen:singularity_silicon",
+    "N": "minecraft:nether_star",
+    "D": "minecraft:diamond_block",
+    "G": "minecraft:gold_block"
+  },
+  "pattern": [
+    "GSG",
+    "DND",
+    "GSG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:quantum_apex_matrix"
+  }
+}

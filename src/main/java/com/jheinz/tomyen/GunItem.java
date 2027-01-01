@@ -40,6 +40,7 @@ import net.minecraft.world.phys.Vec3;
 
 import com.jheinz.tomyen.attachment.AttachmentItem;
 import com.jheinz.tomyen.attachment.Attachments;
+import com.jheinz.tomyen.datacenter.ReforgeEffects;
 import com.jheinz.tomyen.energy.EnergyWeapons;
 import com.jheinz.tomyen.gunsmith.GunsmithAttachments;
 import com.jheinz.tomyen.herbalism.HerbalCoating;
@@ -113,12 +114,15 @@ public class GunItem extends Item {
 		if (NeuralinkItem.isActive(holder, NeuralinkModule.SMART_LINK)) {
 			fitted = fitted.withSpread(fitted.spreadDegrees() * SMART_LINK_SPREAD, fitted.bloomPerShot() * SMART_LINK_BLOOM);
 		}
+		fitted = ReforgeEffects.applyGunStats(gun, fitted);
 		return fitted;
 	}
 
-	/** How long a reload takes for this holder relative to normal: half while overclocked, less with a Featherweight gun. */
+	/** How long a reload takes for this holder relative to normal: half while overclocked, less with Featherweight or firearm reforges. */
 	public static float reloadFactor(LivingEntity holder) {
-		return (holder.hasEffect(ModEffects.OVERCLOCKED) ? OVERCLOCK_RELOAD_FACTOR : 1.0f) * InfusionEffects.reloadFactor(holder);
+		return (holder.hasEffect(ModEffects.OVERCLOCKED) ? OVERCLOCK_RELOAD_FACTOR : 1.0f)
+				* InfusionEffects.reloadFactor(holder)
+				* ReforgeEffects.reloadFactor(holder);
 	}
 
 	/** Holding a gun with something in the off hand, so the gun is held in one hand. */

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "V": "tomyen:voidsteel_ingot",
+    "A": "minecraft:amethyst_shard",
+    "E": "minecraft:ender_pearl"
+  },
+  "pattern": [
+    "AEA",
+    "EVE",
+    "AEA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:shaded_void_prism"
+  }
+}

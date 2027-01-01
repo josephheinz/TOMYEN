@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "tomyen:star_crystal_shard",
+    "G": "minecraft:gold_block",
+    "D": "minecraft:diamond"
+  },
+  "pattern": [
+    "DCD",
+    "CGC",
+    "DCD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:auspicious_star_geode"
+  }
+}

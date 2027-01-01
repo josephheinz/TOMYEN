@@ -15,6 +15,7 @@ import net.minecraft.world.item.Item;
 
 import com.jheinz.tomyen.datacenter.DataCenterNetworking;
 import com.jheinz.tomyen.datacenter.DataCenters;
+import com.jheinz.tomyen.datacenter.GearReforge;
 import com.jheinz.tomyen.datacenter.ServerRackBlockEntity;
 import com.jheinz.tomyen.datacenter.TechTree;
 
@@ -33,8 +34,10 @@ public final class DataCenterClient {
 		MenuScreens.register(DataCenters.WORLD_CONTROLLER_MENU, WorldControllerScreen::new);
 		MenuScreens.register(DataCenters.TRANSMUTATION_TABLE_MENU, TransmutationTableScreen::new);
 		MenuScreens.register(DataCenters.FIBER_POWER_GENERATOR_MENU, FiberPowerGeneratorScreen::new);
+		MenuScreens.register(DataCenters.REFORGE_ANVIL_MENU, ReforgeAnvilScreen::new);
 
 		BlockEntityRendererRegistry.register(DataCenters.TRANSMUTATION_TABLE_ENTITY, TransmutationTableRenderer::new);
+		BlockEntityRendererRegistry.register(DataCenters.REFORGE_ANVIL_ENTITY, ReforgeAnvilRenderer::new);
 
 		ScannerHud.initialize();
 		LevelRenderEvents.COLLECT_SUBMITS.register(ScannerVision::submit);
@@ -149,6 +152,23 @@ public final class DataCenterClient {
 						.withStyle(ChatFormatting.GOLD));
 				lines.add(Component.literal("• Core Slot: Alien Reactor (+2kW) / Fusion (+10kW)")
 						.withStyle(ChatFormatting.LIGHT_PURPLE));
+			} else if (item == DataCenters.REFORGE_ANVIL.asItem()) {
+				lines.add(Component.literal("• Compute-powered Skyblock Reforging")
+						.withStyle(ChatFormatting.GOLD));
+				lines.add(Component.literal("• Roll reforges, apply Stones & Calibrate to 100%")
+						.withStyle(ChatFormatting.AQUA));
+				lines.add(Component.literal("• Ascend gear rarity up to DIVINE via FLOPS")
+						.withStyle(ChatFormatting.LIGHT_PURPLE));
+			} else if (GearReforge.ReforgeType.forStone(stack) != null) {
+				GearReforge.ReforgeType stoneRef = GearReforge.ReforgeType.forStone(stack);
+				lines.add(Component.literal("Reforge Stone").withStyle(ChatFormatting.DARK_GRAY));
+				lines.add(Component.literal("Applies: ").withStyle(ChatFormatting.GRAY)
+						.append(Component.literal(stoneRef.displayName()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
+				if (stoneRef.bonusTitle() != null && stoneRef.bonusDesc() != null) {
+					lines.add(Component.literal(stoneRef.bonusTitle()).withStyle(ChatFormatting.GOLD));
+					lines.add(Component.literal(stoneRef.bonusDesc()).withStyle(ChatFormatting.GRAY));
+				}
+				lines.add(Component.literal("Use in a Neural Reforge Anvil").withStyle(ChatFormatting.AQUA));
 			} else if (item == DataCenters.ORBITAL_SCANNER) {
 				lines.add(Component.literal("• Right-Click: 3D X-Ray & ESP Pulse")
 						.withStyle(ChatFormatting.AQUA));
@@ -194,6 +214,15 @@ public final class DataCenterClient {
 			if (linkedTerm != null && item != DataCenters.DEEPFAKE_MASK) {
 				lines.add(Component.literal("• Cluster: " + linkedTerm.pos().toShortString())
 						.withStyle(ChatFormatting.AQUA));
+			}
+			GearReforge reforge = GearReforge.of(stack);
+			if (reforge != null) {
+				String catLabel = GearReforge.categoryLabel(stack);
+				String footer = reforge.ascended()
+						? "✦ " + reforge.rarity().label() + " " + catLabel + " ✦"
+						: reforge.rarity().label() + " " + catLabel;
+				lines.add(Component.empty());
+				lines.add(Component.literal(footer).withStyle(reforge.rarity().color(), ChatFormatting.BOLD));
 			}
 		});
 	}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": "tomyen:tungsten_ingot",
+    "S": "tomyen:steel_block",
+    "G": "minecraft:gold_ingot"
+  },
+  "pattern": [
+    "GTG",
+    "TST",
+    "GTG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:giants_titanium_plate"
+  }
+}
