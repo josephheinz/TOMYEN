@@ -19,7 +19,9 @@ public final class GunSpread {
 	/** Bloom falls to about a third this many ticks after the last shot. */
 	private static final float RECOVERY_TICKS = 6.0f;
 	private static final float MAX_BLOOM = 7.0f;
-	private static final float SNEAK_FACTOR = 0.6f;
+	private static final float SNEAK_FACTOR = 0.65f;
+	/** Aiming down sights (optic OR iron sights) tightens both resting spread and rapid-fire bloom. */
+	private static final float ADS_FACTOR = 0.40f;
 	private static final float AIRBORNE_PENALTY = 2.0f;
 
 	private record Bloom(float amount, float time) {
@@ -42,9 +44,16 @@ public final class GunSpread {
 	/** Cone radius in degrees for a shot with the given bloom. */
 	private static float spread(GunStats stats, Player player, float bloom) {
 		boolean aiming = GunAimState.isAiming(player);
-		boolean steady = aiming || player.isShiftKeyDown();
-		float total = (stats.scoped() && aiming ? 0.0f : stats.spreadDegrees()) + bloom;
-		if (steady) {
+		boolean crouching = player.isShiftKeyDown();
+		// Aiming down a scope, optic, OR iron sights eliminates resting hipfire inaccuracy (iron sights leave a tiny fraction).
+		float base = aiming ? (stats.scoped() ? 0.0f : stats.spreadDegrees() * 0.15f) : stats.spreadDegrees();
+		float total = base + bloom;
+		if (aiming) {
+			total *= ADS_FACTOR;
+			if (crouching) {
+				total *= 0.8f;
+			}
+		} else if (crouching) {
 			total *= SNEAK_FACTOR;
 		}
 		if (!player.onGround()) {

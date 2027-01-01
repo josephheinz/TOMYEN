@@ -77,8 +77,8 @@ public abstract class FirstPersonGunArmsMixin {
 		float aim = GunAim.update(Minecraft.getInstance().player);
 		GunAim.apply(poseStack, tomyen$viewPose, stack, mirrored, aim);
 		GunHands.applyIdleSway(poseStack, 1.0f - 0.85f * aim);
-		// A shouldered gun kicks less, so the sight stays usable between shots.
-		GunHands.applyRecoil(poseStack, anchors, (1.0f - 0.8f * aim) * LauncherAnimation.recoilScale(stack));
+		// A shouldered gun kicks far less visually so iron sights & red dots stay true to the actual line of fire.
+		GunHands.applyRecoil(poseStack, anchors, (1.0f - 0.92f * aim) * LauncherAnimation.recoilScale(stack));
 		GunAnimation.applyGunPose(poseStack, stack, anchors, mirrored);
 		LauncherAnimation.applyFirstPerson(poseStack, stack, anchors, mirrored);
 		LaserBeams.recordFirstPerson(poseStack.last().pose(), tomyen$viewPose, stack, mirrored);

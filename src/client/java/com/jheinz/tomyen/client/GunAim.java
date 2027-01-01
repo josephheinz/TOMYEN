@@ -35,7 +35,7 @@ import com.jheinz.tomyen.client.gunsmith.GunsmithClient;
 public final class GunAim {
 	private static final long RAISE_MILLIS = 160;
 	/** The M249 is heavy to bring up; the shotguns a little slower than a rifle. */
-	private static final long M249_RAISE_MILLIS = 450;
+	private static final long M249_RAISE_MILLIS = 260;
 	private static final long SHOTGUN_RAISE_MILLIS = 220;
 	/** Field-of-view multiplier aiming down iron sights (only guns that define a sight line below can). */
 	public static final float IRON_SIGHT_ZOOM = 0.9f;

@@ -30,8 +30,8 @@ public final class GunCrosshair {
 				|| !(minecraft.player.getMainHandItem().getItem() instanceof GunItem gun)) {
 			return false;
 		}
-		if (GunScope.zoom(minecraft.player) > 0.0f) {
-			// Aiming: the scope's or optic's own reticle is the crosshair.
+		if (GunScope.throughScope(minecraft.player) || (GunScope.zoom(minecraft.player) > 0.0f && GunAim.progress() >= 0.85f)) {
+			// Aiming: once the sight/optic is lined up with the eye, its own reticle is the crosshair.
 			return true;
 		}
 
