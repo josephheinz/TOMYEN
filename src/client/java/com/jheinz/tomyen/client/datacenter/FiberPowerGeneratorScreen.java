@@ -79,24 +79,24 @@ public class FiberPowerGeneratorScreen extends AbstractContainerScreen<FiberPowe
 		int bufWh = menu.bufferWh();
 		int totalWh = menu.totalWh();
 
-		String loadStr = String.format(Locale.ROOT, "Load: %,d / %,d W", drawW, capW);
+		String loadStr = formatWatts(drawW) + " / " + formatWatts(capW);
 		graphics.text(font, Component.literal(loadStr), px + 6, py + 5, drawW > 0 ? MINT : TEXT, false);
 
 		String etaStr;
 		int etaColor;
 		int netFuelDraw = Math.max(0, drawW - passiveW);
 		if (drawW > 0 && netFuelDraw == 0) {
-			etaStr = "ETA: Unlimited";
+			etaStr = "Unlimited";
 			etaColor = PURPLE;
 		} else if (netFuelDraw > 0 && totalWh > 0) {
 			long secs = (totalWh * 3600L) / netFuelDraw;
-			etaStr = "ETA: " + TransmutationCosts.formatDuration(secs);
+			etaStr = "ETA " + TransmutationCosts.formatDuration(secs);
 			etaColor = MINT;
 		} else if (passiveW > 0) {
-			etaStr = String.format(Locale.ROOT, "+%,dW Core", passiveW);
+			etaStr = "+" + formatWatts(passiveW) + " Core";
 			etaColor = PURPLE;
 		} else {
-			etaStr = String.format(Locale.ROOT, "Pool: %,d Wh", totalWh);
+			etaStr = formatWh(totalWh);
 			etaColor = DIM;
 		}
 		graphics.text(font, Component.literal(etaStr), px + pw - font.width(etaStr) - 6, py + 5, etaColor, false);
@@ -105,21 +105,21 @@ public class FiberPowerGeneratorScreen extends AbstractContainerScreen<FiberPowe
 		int barX = px + 6;
 		int barY = py + 17;
 		int barW = pw - 12;
-		graphics.fill(barX, barY, barX + barW, barY + 9, 0xFF0A1117);
-		graphics.outline(barX, barY, barW, 9, 0xFF2A4A57);
+		graphics.fill(barX, barY, barX + barW, barY + 10, 0xFF0A1117);
+		graphics.outline(barX, barY, barW, 10, 0xFF2A4A57);
 		int fillW = (int) Math.min(barW - 2, ((long) (barW - 2) * bufWh) / FiberPowerGeneratorBlockEntity.MAX_BUFFER_WH);
 		if (fillW > 0) {
 			graphics.fill(barX + 1, barY + 1, barX + 1 + fillW, barY + 5, MINT);
-			graphics.fill(barX + 1, barY + 5, barX + 1 + fillW, barY + 8, 0xFF1E9B87);
+			graphics.fill(barX + 1, barY + 5, barX + 1 + fillW, barY + 9, 0xFF1E9B87);
 		}
 		String bufTxt = String.format(Locale.ROOT, "%,d / %,d Wh", bufWh, FiberPowerGeneratorBlockEntity.MAX_BUFFER_WH);
 		graphics.text(font, Component.literal(bufTxt), barX + (barW - font.width(bufTxt)) / 2, barY + 1, TEXT, true);
 
-		// Sub-caption
+		// Sub-caption (kept cleanly inside 150px panel width)
 		String hint = passiveW > 0
-				? String.format(Locale.ROOT, "Reactor Core active: %,d W fuel-free", passiveW)
-				: "1 Uranium Rod = 1,000 Wh  |  Hopper OK";
-		graphics.text(font, Component.literal(hint), px + 6, py + 32, passiveW > 0 ? PURPLE : DIM, false);
+				? "Core: +" + formatWatts(passiveW) + " fuel-free"
+				: "1 Rod = 1,000 Wh | Hopper";
+		graphics.text(font, Component.literal(hint), px + 6, py + 33, passiveW > 0 ? PURPLE : DIM, false);
 
 		// Machine Slots
 		drawSlot(graphics, x + FiberPowerGeneratorMenu.FUEL_X, y + FiberPowerGeneratorMenu.SLOT_Y, AMBER);
@@ -141,6 +141,20 @@ public class FiberPowerGeneratorScreen extends AbstractContainerScreen<FiberPowe
 			drawSlot(graphics, x + FiberPowerGeneratorMenu.INV_X + col * 18,
 					y + FiberPowerGeneratorMenu.INV_Y + 58, 0xFF2D404F);
 		}
+	}
+
+	private static String formatWatts(int watts) {
+		if (watts >= 10_000) {
+			return String.format(Locale.ROOT, "%.1fkW", watts / 1000.0);
+		}
+		return String.format(Locale.ROOT, "%,dW", watts);
+	}
+
+	private static String formatWh(int wh) {
+		if (wh >= 10_000) {
+			return String.format(Locale.ROOT, "%.1fkWh", wh / 1000.0);
+		}
+		return String.format(Locale.ROOT, "%,d Wh", wh);
 	}
 
 	private static void drawSlot(GuiGraphicsExtractor g, int sx, int sy, int border) {
