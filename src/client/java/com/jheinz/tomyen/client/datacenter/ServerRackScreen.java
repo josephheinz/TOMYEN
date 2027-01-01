@@ -45,12 +45,18 @@ public class ServerRackScreen extends AbstractContainerScreen<ServerRackMenu> {
 		graphics.text(font, Component.literal("RAM"), x + 114, y + 46, 0xFF55FF99, false);
 		graphics.text(font, Component.literal("Fuel"), x + 141, y + 46, 0xFFFFAA33, false);
 
-		// Fuel bar & stats
+		// Fuel / Fiber Grid power bar & stats
 		int barX = x + 26;
-		int barY = y + 60;
-		graphics.fill(barX, barY, barX + 128, barY + 6, 0xFF222E38);
-		int filled = (int) (menu.burnFraction() * 128.0f);
-		graphics.fill(barX, barY, barX + filled, barY + 6, 0xFFFFAA33);
+		int barY = y + 58;
+		graphics.fill(barX, barY, barX + 128, barY + 7, 0xFF222E38);
+		if (menu.isGridPowered()) {
+			graphics.fill(barX, barY, barX + 128, barY + 7, 0xFF26C9AE);
+			String gridTxt = "FIBER GRID (" + menu.gridWatts() + " W)";
+			graphics.text(font, Component.literal(gridTxt), barX + (128 - font.width(gridTxt)) / 2, barY, 0xFF0A171C, false);
+		} else {
+			int filled = (int) (menu.burnFraction() * 128.0f);
+			graphics.fill(barX, barY, barX + filled, barY + 7, 0xFFFFAA33);
+		}
 		graphics.text(font, Component.literal("Rack: " + menu.flops() + " FLOPS   Temp: " + menu.heat() + "C"),
 				x + 26, y + 70, 0xFFD8ECF5, false);
 	}

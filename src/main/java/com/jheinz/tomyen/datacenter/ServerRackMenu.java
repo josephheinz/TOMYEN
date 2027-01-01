@@ -87,6 +87,14 @@ public class ServerRackMenu extends AbstractContainerMenu {
 		return data.get(ServerRackBlockEntity.DATA_HEAT);
 	}
 
+	public int gridWatts() {
+		return data.get(ServerRackBlockEntity.DATA_GRID_WATTS);
+	}
+
+	public boolean isGridPowered() {
+		return gridWatts() > 0;
+	}
+
 	@Override
 	public boolean stillValid(Player player) {
 		return container.stillValid(player);

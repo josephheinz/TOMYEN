@@ -3000,6 +3000,8 @@
   "container.tomyen.world_controller": "AI World & Base Controller",
   "block.tomyen.transmutation_table": "AI Transmutation Table",
   "container.tomyen.transmutation_table": "AI Transmutation Table",
+  "block.tomyen.fiber_power_generator": "Fiber Power Generator",
+  "container.tomyen.fiber_power_generator": "Fiber Power Generator",
   "item.tomyen.alchemical_weights_drive": "Alchemical Weights Drive",
   "tooltip.tomyen.alchemical_weights_drive.use": "Stores neural matter-transmutation weights.",
   "tooltip.tomyen.alchemical_weights_drive.detail": "Used to craft the AI Transmutation Table.",

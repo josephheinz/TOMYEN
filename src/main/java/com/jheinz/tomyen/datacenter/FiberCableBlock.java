@@ -78,7 +78,9 @@ public class FiberCableBlock extends Block {
 				|| state.is(DataCenters.AI_TURRET)
 				|| state.is(DataCenters.AUTO_FABRICATOR)
 				|| state.is(DataCenters.ENCHANT_SYNTHESIZER)
-				|| state.is(DataCenters.WORLD_CONTROLLER);
+				|| state.is(DataCenters.WORLD_CONTROLLER)
+				|| state.is(DataCenters.TRANSMUTATION_TABLE)
+				|| state.is(DataCenters.FIBER_POWER_GENERATOR);
 	}
 
 	@Override

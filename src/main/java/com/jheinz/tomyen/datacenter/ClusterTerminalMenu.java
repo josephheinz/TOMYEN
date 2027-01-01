@@ -60,6 +60,33 @@ public class ClusterTerminalMenu extends AbstractContainerMenu {
 		return (flags() & 32) != 0;
 	}
 
+	public boolean isGridOverload() {
+		return (flags() & 64) != 0;
+	}
+
+	public boolean isGridInfinite() {
+		return (flags() & 128) != 0;
+	}
+
+	public boolean hasGridGenerator() {
+		return (flags() & 256) != 0;
+	}
+
+	public int gridDrawWatts() {
+		return (data.get(ClusterTerminalBlockEntity.DATA_GRID_DRAW_HI) << 15)
+				| (data.get(ClusterTerminalBlockEntity.DATA_GRID_DRAW_LO) & 0x7FFF);
+	}
+
+	public int gridCapWatts() {
+		return (data.get(ClusterTerminalBlockEntity.DATA_GRID_CAP_HI) << 15)
+				| (data.get(ClusterTerminalBlockEntity.DATA_GRID_CAP_LO) & 0x7FFF);
+	}
+
+	public int gridEtaSec() {
+		return (data.get(ClusterTerminalBlockEntity.DATA_GRID_ETA_HI) << 15)
+				| (data.get(ClusterTerminalBlockEntity.DATA_GRID_ETA_LO) & 0x7FFF);
+	}
+
 	public int modelTier() {
 		return Math.max(0, data.get(ClusterTerminalBlockEntity.DATA_MODEL_TIER));
 	}

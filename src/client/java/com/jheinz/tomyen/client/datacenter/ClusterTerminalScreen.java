@@ -17,6 +17,7 @@ import com.jheinz.tomyen.datacenter.ClusterStats;
 import com.jheinz.tomyen.datacenter.ClusterTerminalMenu;
 import com.jheinz.tomyen.datacenter.DataCenterNetworking;
 import com.jheinz.tomyen.datacenter.TechTree;
+import com.jheinz.tomyen.datacenter.TransmutationCosts;
 
 /**
  * Dual-tab dark-slate Data Center console:
@@ -268,6 +269,31 @@ public class ClusterTerminalScreen extends AbstractContainerScreen<ClusterTermin
 		rowY += 13;
 		String safety = menu.hasSafetyChip() ? "Safety Rails: INSTALLED" : "Safety Rails: NONE (Chaos / AGI Risk!)";
 		graphics.text(font, Component.literal(safety), x0 + 10, rowY, menu.hasSafetyChip() ? GREEN : RED, false);
+
+		rowY += 12;
+		String gridTxt;
+		int gridColor;
+		if (!menu.hasGridGenerator()) {
+			gridTxt = "Fiber Grid: No Generator linked (using local rack fuel)";
+			gridColor = DIM;
+		} else if (menu.isGridOverload()) {
+			gridTxt = String.format(Locale.ROOT, "GRID OVERLOAD: %,d W / %,d W  (Add Generator!)",
+					menu.gridDrawWatts(), menu.gridCapWatts());
+			gridColor = RED;
+		} else if (menu.isGridInfinite()) {
+			gridTxt = String.format(Locale.ROOT, "Fiber Grid: %,d / %,d W  [CORE UNLIMITED]",
+					menu.gridDrawWatts(), menu.gridCapWatts());
+			gridColor = PURPLE;
+		} else if (menu.gridCapWatts() <= 0) {
+			gridTxt = String.format(Locale.ROOT, "Fiber Grid: NO FUEL  (Demand: %,d W)", menu.gridDrawWatts());
+			gridColor = AMBER;
+		} else {
+			String eta = menu.gridEtaSec() > 0 ? "  ETA " + TransmutationCosts.formatDuration(menu.gridEtaSec()) : "  [STANDBY]";
+			gridTxt = String.format(Locale.ROOT, "Fiber Grid: %,d / %,d W%s",
+					menu.gridDrawWatts(), menu.gridCapWatts(), eta);
+			gridColor = CYAN;
+		}
+		graphics.text(font, Component.literal(gridTxt), x0 + 10, rowY, gridColor, false);
 	}
 
 	private void renderTechTreeTab(GuiGraphicsExtractor graphics, int x0, int y0, int mouseX, int mouseY) {

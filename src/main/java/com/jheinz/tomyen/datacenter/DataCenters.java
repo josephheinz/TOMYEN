@@ -186,6 +186,11 @@ public final class DataCenters {
 					.requiresCorrectToolForDrops().noOcclusion()
 					.lightLevel(s -> s.getValue(TransmutationTableBlock.WORKING) ? 14 : 5));
 
+	public static final Block FIBER_POWER_GENERATOR = block("fiber_power_generator", FiberPowerGeneratorBlock::new,
+			BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(4.0f, 8.0f).sound(SoundType.METAL)
+					.requiresCorrectToolForDrops().noOcclusion()
+					.lightLevel(s -> s.getValue(FiberPowerGeneratorBlock.ACTIVE) ? 12 : 2));
+
 	// --- Block Entities ----------------------------------------------------------------------------------------
 	public static final BlockEntityType<ServerRackBlockEntity> SERVER_RACK_ENTITY = Registry.register(
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, MyMod.id("server_rack"),
@@ -243,6 +248,10 @@ public final class DataCenters {
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, MyMod.id("transmutation_table"),
 			new BlockEntityType<>(TransmutationTableBlockEntity::new, Set.of(TRANSMUTATION_TABLE)));
 
+	public static final BlockEntityType<FiberPowerGeneratorBlockEntity> FIBER_POWER_GENERATOR_ENTITY = Registry.register(
+			BuiltInRegistries.BLOCK_ENTITY_TYPE, MyMod.id("fiber_power_generator"),
+			new BlockEntityType<>(FiberPowerGeneratorBlockEntity::new, Set.of(FIBER_POWER_GENERATOR)));
+
 	// --- Menus -------------------------------------------------------------------------------------------------
 	public static final MenuType<ServerRackMenu> SERVER_RACK_MENU = Registry.register(
 			BuiltInRegistries.MENU, MyMod.id("server_rack"),
@@ -275,6 +284,10 @@ public final class DataCenters {
 	public static final MenuType<TransmutationTableMenu> TRANSMUTATION_TABLE_MENU = Registry.register(
 			BuiltInRegistries.MENU, MyMod.id("transmutation_table"),
 			new MenuType<>(TransmutationTableMenu::new, FeatureFlags.VANILLA_SET));
+
+	public static final MenuType<FiberPowerGeneratorMenu> FIBER_POWER_GENERATOR_MENU = Registry.register(
+			BuiltInRegistries.MENU, MyMod.id("fiber_power_generator"),
+			new MenuType<>(FiberPowerGeneratorMenu::new, FeatureFlags.VANILLA_SET));
 
 	// --- Entities ----------------------------------------------------------------------------------------------
 	public static final EntityType<ComputeDroneEntity> COMPUTE_DRONE = entity("compute_drone",
@@ -424,6 +437,7 @@ public final class DataCenters {
 						out.accept(ENCHANT_SYNTHESIZER);
 						out.accept(WORLD_CONTROLLER);
 						out.accept(TRANSMUTATION_TABLE);
+						out.accept(FIBER_POWER_GENERATOR);
 						out.accept(SILICON_WAFER);
 						out.accept(CPU_NODE);
 						out.accept(GPU_256KB);

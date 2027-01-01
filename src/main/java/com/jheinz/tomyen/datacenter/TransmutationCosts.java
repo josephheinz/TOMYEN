@@ -119,6 +119,7 @@ public final class TransmutationCosts {
 		tomyenAnchor(1_200, "silver_ingot", "holy_silver_ingot", "cpu_node", "fiber_cable", "data_linker");
 		tomyenAnchor(2_500, "tungsten_ingot", "uranium_ingot", "ram_module", "overclock_switch");
 		tomyenAnchor(4_000, "safety_chip", "steel_block", "silver_block", "server_rack", "liquid_chiller");
+		tomyenAnchor(12_000, "fiber_power_generator");
 		tomyenAnchor(15_000, "gpu_256kb", "cluster_terminal", "storage_core");
 		tomyenAnchor(20_000, "gpu_16mb", "magmasteel_ingot", "froststeel_ingot", "soul_steel_ingot");
 		tomyenAnchor(30_000, "gpu_1gb", "voidsteel_ingot", "star_steel_ingot", "bloom_steel_ingot");

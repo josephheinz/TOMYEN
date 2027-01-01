@@ -15,6 +15,7 @@ import net.minecraft.world.item.Item;
 
 import com.jheinz.tomyen.datacenter.DataCenterNetworking;
 import com.jheinz.tomyen.datacenter.DataCenters;
+import com.jheinz.tomyen.datacenter.ServerRackBlockEntity;
 import com.jheinz.tomyen.datacenter.TechTree;
 
 /** Registers all Data Center & AI screens, HUDs, custom 3D entity models, renderers, networking, and tooltips. */
@@ -31,6 +32,7 @@ public final class DataCenterClient {
 		MenuScreens.register(DataCenters.ENCHANT_SYNTHESIZER_MENU, EnchantSynthesizerScreen::new);
 		MenuScreens.register(DataCenters.WORLD_CONTROLLER_MENU, WorldControllerScreen::new);
 		MenuScreens.register(DataCenters.TRANSMUTATION_TABLE_MENU, TransmutationTableScreen::new);
+		MenuScreens.register(DataCenters.FIBER_POWER_GENERATOR_MENU, FiberPowerGeneratorScreen::new);
 
 		BlockEntityRendererRegistry.register(DataCenters.TRANSMUTATION_TABLE_ENTITY, TransmutationTableRenderer::new);
 
@@ -54,20 +56,24 @@ public final class DataCenterClient {
 			Item item = stack.getItem();
 			int baseFlops = baseFlopsFor(item);
 			int heat = heatFor(item);
+			int watts = ServerRackBlockEntity.cardWatts(stack);
 			if (baseFlops > 0) {
 				int aiTier = TechTreeClientCache.highestAiTier();
 				if (aiTier > 0 && TechTree.isLegacyHardware(item)) {
 					int boosted = (int) Math.round(baseFlops * TechTree.legacyHardwareMultiplier(aiTier));
 					lines.add(Component.literal("• Compute: " + baseFlops + " -> " + boosted + " FLOPS")
 							.withStyle(ChatFormatting.AQUA));
-					lines.add(Component.literal("• AI Optimized  |  Heat: +" + heat)
+					lines.add(Component.literal("• AI Optimized  |  Heat: +" + heat + "  |  Power: " + watts + " W")
 							.withStyle(ChatFormatting.GRAY));
 				} else {
 					lines.add(Component.literal("• Compute: +" + baseFlops + " FLOPS")
 							.withStyle(ChatFormatting.AQUA));
-					lines.add(Component.literal("• Heat: +" + heat)
+					lines.add(Component.literal("• Heat: +" + heat + "  |  Power: " + watts + " W")
 							.withStyle(ChatFormatting.GRAY));
 				}
+			} else if (watts > 0) {
+				lines.add(Component.literal("• Rack Power Draw: +" + watts + " W")
+						.withStyle(ChatFormatting.GRAY));
 			}
 			TechTree.Node req = TechTree.requiredNode(item);
 			if (req != null) {
@@ -134,6 +140,15 @@ public final class DataCenterClient {
 						.withStyle(ChatFormatting.AQUA));
 				lines.add(Component.literal("• Needs AI Alchemy + cluster (32m)")
 						.withStyle(ChatFormatting.GRAY));
+			} else if (item == DataCenters.FIBER_POWER_GENERATOR.asItem()) {
+				lines.add(Component.literal("• Powers linked Server Racks over Fiber")
+						.withStyle(ChatFormatting.AQUA));
+				lines.add(Component.literal("• Output: 2,500 W peak (stackable)")
+						.withStyle(ChatFormatting.GREEN));
+				lines.add(Component.literal("• 1 Uranium Fuel Rod = 1,000 Wh (Hopper OK)")
+						.withStyle(ChatFormatting.GOLD));
+				lines.add(Component.literal("• Core Slot: Alien Reactor (+2kW) / Fusion (+10kW)")
+						.withStyle(ChatFormatting.LIGHT_PURPLE));
 			} else if (item == DataCenters.ORBITAL_SCANNER) {
 				lines.add(Component.literal("• Right-Click: 3D X-Ray & ESP Pulse")
 						.withStyle(ChatFormatting.AQUA));

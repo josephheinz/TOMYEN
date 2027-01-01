@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:copper_block",
+    "F": "tomyen:fiber_cable",
+    "S": "tomyen:steel_ingot",
+    "R": "minecraft:redstone_block",
+    "B": "tomyen:computer_chip"
+  },
+  "pattern": [
+    "CFC",
+    "SRS",
+    "SBS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:fiber_power_generator"
+  }
+}

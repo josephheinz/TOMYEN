@@ -44,13 +44,19 @@ public class ClusterTerminalBlockEntity extends BlockEntity implements MenuProvi
 	public static final int DATA_COOLING = 2;
 	public static final int DATA_MODEL_TIER = 3;
 	public static final int DATA_TRAIN_PCT = 4;
-	public static final int DATA_FLAGS = 5; // bit0=online, bit1=overclock, bit2=safety, bit3=training, bit4=rogue, bit5=superconducting
+	public static final int DATA_FLAGS = 5; // bit0=online, bit1=overclock, bit2=safety, bit3=training, bit4=rogue, bit5=superconducting, bit6=gridOverload, bit7=gridInfinite, bit8=hasGridGen
 	public static final int DATA_RACKS = 6;
 	public static final int DATA_GPUS = 7;
 	public static final int DATA_FLOPS_HIGH = 8;
 	public static final int DATA_COOLING_HIGH = 9;
 	public static final int DATA_UPLINKS = 10;
-	public static final int DATA_COUNT = 11;
+	public static final int DATA_GRID_DRAW_LO = 11;
+	public static final int DATA_GRID_DRAW_HI = 12;
+	public static final int DATA_GRID_CAP_LO = 13;
+	public static final int DATA_GRID_CAP_HI = 14;
+	public static final int DATA_GRID_ETA_LO = 15;
+	public static final int DATA_GRID_ETA_HI = 16;
+	public static final int DATA_COUNT = 17;
 
 	private static final int ROOM_SCAN_RADIUS = 14;
 	private static final int MAX_FIBER_NODES = 1024;
@@ -65,6 +71,12 @@ public class ClusterTerminalBlockEntity extends BlockEntity implements MenuProvi
 	private int singularityCooldown;
 	private int decryptComputeBuffer;
 	private int cachedUplinks;
+	private int cachedGridDrawWatts;
+	private int cachedGridCapWatts;
+	private int cachedGridEtaSec;
+	private boolean cachedGridOverload;
+	private boolean cachedGridInfinite;
+	private boolean cachedHasGridGen;
 	private ClusterStats cachedStats = ClusterStats.OFFLINE;
 
 	private final ContainerData data = new ContainerData() {
@@ -84,10 +96,19 @@ public class ClusterTerminalBlockEntity extends BlockEntity implements MenuProvi
 						| (s.hasSafetyChip() ? 4 : 0)
 						| (trainingActive ? 8 : 0)
 						| (s.rogueAlert() ? 16 : 0)
-						| (s.isOnline() && s.heat() < 0 ? 32 : 0);
+						| (s.isOnline() && s.heat() < 0 ? 32 : 0)
+						| (cachedGridOverload ? 64 : 0)
+						| (cachedGridInfinite ? 128 : 0)
+						| (cachedHasGridGen ? 256 : 0);
 				case DATA_RACKS -> s.rackCount();
 				case DATA_GPUS -> s.gpuCount();
 				case DATA_UPLINKS -> cachedUplinks;
+				case DATA_GRID_DRAW_LO -> cachedGridDrawWatts & 0x7FFF;
+				case DATA_GRID_DRAW_HI -> (cachedGridDrawWatts >>> 15) & 0x7FFF;
+				case DATA_GRID_CAP_LO -> cachedGridCapWatts & 0x7FFF;
+				case DATA_GRID_CAP_HI -> (cachedGridCapWatts >>> 15) & 0x7FFF;
+				case DATA_GRID_ETA_LO -> cachedGridEtaSec & 0x7FFF;
+				case DATA_GRID_ETA_HI -> (cachedGridEtaSec >>> 15) & 0x7FFF;
 				default -> 0;
 			};
 		}
@@ -248,6 +269,96 @@ public class ClusterTerminalBlockEntity extends BlockEntity implements MenuProvi
 		}
 
 		ScanResult scan = scanCluster(serverLevel, pos);
+		boolean overclocked = terminal.killSwitchTicks == 0 && !scan.activeOverclockSwitches.isEmpty();
+
+		// --- Fiber Power Grid distribution (card-specific Watts & Watt-hour energy physics) ---
+		terminal.cachedHasGridGen = !scan.generators.isEmpty();
+		int totalGridCapW = 0;
+		int totalPassiveW = 0;
+		for (FiberPowerGeneratorBlockEntity gen : scan.generators) {
+			totalGridCapW += gen.availableOutputWatts();
+			totalPassiveW += gen.passiveCoreWatts();
+		}
+
+		int totalDemandW = 0;
+		int deliveredW = 0;
+		boolean gridOverload = false;
+		if (terminal.killSwitchTicks == 0 && !scan.generators.isEmpty()) {
+			int remainingCap = totalGridCapW;
+			for (ServerRackBlockEntity rack : scan.racks) {
+				int rackW = rack.powerDrawWatts(overclocked);
+				if (rackW <= 0) {
+					rack.clearGridPower();
+					continue;
+				}
+				totalDemandW += rackW;
+				if (remainingCap >= rackW) {
+					rack.applyGridPower(rackW);
+					remainingCap -= rackW;
+					deliveredW += rackW;
+				} else {
+					rack.clearGridPower();
+					gridOverload = true;
+				}
+			}
+
+			// Pull exact delivered Watts across linked generators: free passive cores first, then fuel buffers!
+			int toPull = deliveredW;
+			int[] genRequests = new int[scan.generators.size()];
+			for (int i = 0; i < scan.generators.size() && toPull > 0; i++) {
+				int passive = Math.min(toPull, scan.generators.get(i).passiveCoreWatts());
+				genRequests[i] += passive;
+				toPull -= passive;
+			}
+			if (toPull > 0) {
+				int totalFuelCap = 0;
+				for (FiberPowerGeneratorBlockEntity gen : scan.generators) {
+					totalFuelCap += gen.availableFuelWatts();
+				}
+				if (totalFuelCap > 0) {
+					int fuelRemaining = toPull;
+					for (int i = 0; i < scan.generators.size() && fuelRemaining > 0; i++) {
+						int cap = scan.generators.get(i).availableFuelWatts();
+						if (cap <= 0) continue;
+						int share = (int) Math.min(cap, Math.min(fuelRemaining,
+								Math.ceil((double) toPull * cap / totalFuelCap)));
+						genRequests[i] += share;
+						fuelRemaining -= share;
+					}
+					for (int i = 0; i < scan.generators.size() && fuelRemaining > 0; i++) {
+						int cap = scan.generators.get(i).availableOutputWatts() - genRequests[i];
+						if (cap <= 0) continue;
+						int extra = Math.min(cap, fuelRemaining);
+						genRequests[i] += extra;
+						fuelRemaining -= extra;
+					}
+				}
+			}
+			for (int i = 0; i < scan.generators.size(); i++) {
+				scan.generators.get(i).supplyClusterSecond(serverLevel, genRequests[i]);
+			}
+		} else {
+			for (ServerRackBlockEntity rack : scan.racks) {
+				rack.clearGridPower();
+			}
+			for (FiberPowerGeneratorBlockEntity gen : scan.generators) {
+				gen.supplyClusterSecond(serverLevel, 0);
+			}
+		}
+
+		long totalPoolWs = 0L;
+		for (FiberPowerGeneratorBlockEntity gen : scan.generators) {
+			totalPoolWs += gen.totalAvailableWattSec();
+		}
+		int netFuelDrawW = Math.max(0, deliveredW - totalPassiveW);
+		terminal.cachedGridDrawWatts = totalDemandW;
+		terminal.cachedGridCapWatts = totalGridCapW;
+		terminal.cachedGridOverload = gridOverload;
+		terminal.cachedGridInfinite = deliveredW > 0 && netFuelDrawW == 0;
+		terminal.cachedGridEtaSec = (netFuelDrawW > 0 && totalPoolWs > 0L)
+				? (int) Math.min(Integer.MAX_VALUE, totalPoolWs / netFuelDrawW)
+				: 0;
+
 		int totalFlops = 0;
 		int totalHeatGen = 0;
 		int poweredRacks = 0;
@@ -273,7 +384,6 @@ public class ClusterTerminalBlockEntity extends BlockEntity implements MenuProvi
 			}
 		}
 
-		boolean overclocked = terminal.killSwitchTicks == 0 && !scan.activeOverclockSwitches.isEmpty();
 		if (overclocked) {
 			totalFlops *= 2;
 			totalHeatGen = (int) Math.round(totalHeatGen * 2.5);
@@ -449,6 +559,7 @@ public class ClusterTerminalBlockEntity extends BlockEntity implements MenuProvi
 	private record ScanResult(
 			List<ServerRackBlockEntity> racks,
 			List<LiquidChillerBlockEntity> chillers,
+			List<FiberPowerGeneratorBlockEntity> generators,
 			List<BlockPos> cryoTowers,
 			List<BlockPos> quantumCryos,
 			List<BlockPos> uplinks,
@@ -463,6 +574,7 @@ public class ClusterTerminalBlockEntity extends BlockEntity implements MenuProvi
 		Queue<BlockPos> queue = new ArrayDeque<>();
 		List<ServerRackBlockEntity> racks = new ArrayList<>();
 		List<LiquidChillerBlockEntity> chillers = new ArrayList<>();
+		List<FiberPowerGeneratorBlockEntity> generators = new ArrayList<>();
 		List<BlockPos> cryoTowers = new ArrayList<>();
 		List<BlockPos> quantumCryos = new ArrayList<>();
 		List<BlockPos> uplinks = new ArrayList<>();
@@ -494,6 +606,8 @@ public class ClusterTerminalBlockEntity extends BlockEntity implements MenuProvi
 				racks.add(rack);
 			} else if (state.is(DataCenters.LIQUID_CHILLER) && level.getBlockEntity(cur) instanceof LiquidChillerBlockEntity chiller) {
 				chillers.add(chiller);
+			} else if (state.is(DataCenters.FIBER_POWER_GENERATOR) && level.getBlockEntity(cur) instanceof FiberPowerGeneratorBlockEntity gen) {
+				generators.add(gen);
 			} else if (state.is(DataCenters.CRYO_TOWER)) {
 				cryoTowers.add(cur);
 			} else if (state.is(DataCenters.QUANTUM_CRYO_CORE)) {
@@ -522,12 +636,13 @@ public class ClusterTerminalBlockEntity extends BlockEntity implements MenuProvi
 			}
 		}
 
-		return new ScanResult(racks, chillers, cryoTowers, quantumCryos, uplinks, switches, activeSwitches, cables);
+		return new ScanResult(racks, chillers, generators, cryoTowers, quantumCryos, uplinks, switches, activeSwitches, cables);
 	}
 
 	private static boolean isClusterNode(BlockState state) {
 		return state.is(DataCenters.SERVER_RACK)
 				|| state.is(DataCenters.LIQUID_CHILLER)
+				|| state.is(DataCenters.FIBER_POWER_GENERATOR)
 				|| state.is(DataCenters.CRYO_TOWER)
 				|| state.is(DataCenters.QUANTUM_CRYO_CORE)
 				|| state.is(DataCenters.CLUSTER_UPLINK)

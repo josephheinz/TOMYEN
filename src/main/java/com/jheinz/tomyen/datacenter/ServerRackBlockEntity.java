@@ -38,7 +38,8 @@ public class ServerRackBlockEntity extends BaseContainerBlockEntity {
 	public static final int DATA_BURN_TOTAL = 1;
 	public static final int DATA_FLOPS = 2;
 	public static final int DATA_HEAT = 3;
-	public static final int DATA_COUNT = 4;
+	public static final int DATA_GRID_WATTS = 4;
+	public static final int DATA_COUNT = 5;
 
 	private static final Component TITLE = Component.translatable("container.tomyen.server_rack");
 
@@ -47,6 +48,8 @@ public class ServerRackBlockEntity extends BaseContainerBlockEntity {
 	private int burnTotal;
 	private int reportedStatus;
 	private int reportedHeat = 22;
+	private int gridPoweredTicks;
+	private int reportedGridWatts;
 
 	private final ContainerData data = new ContainerData() {
 		@Override
@@ -56,6 +59,7 @@ public class ServerRackBlockEntity extends BaseContainerBlockEntity {
 				case DATA_BURN_TOTAL -> burnTotal;
 				case DATA_FLOPS -> baseFlops();
 				case DATA_HEAT -> reportedHeat;
+				case DATA_GRID_WATTS -> gridPoweredTicks > 0 ? reportedGridWatts : 0;
 				default -> 0;
 			};
 		}
@@ -66,6 +70,7 @@ public class ServerRackBlockEntity extends BaseContainerBlockEntity {
 				case DATA_BURN -> burnTicks = value;
 				case DATA_BURN_TOTAL -> burnTotal = value;
 				case DATA_HEAT -> reportedHeat = value;
+				case DATA_GRID_WATTS -> reportedGridWatts = value;
 				default -> {
 				}
 			}
@@ -225,8 +230,64 @@ public class ServerRackBlockEntity extends BaseContainerBlockEntity {
 		return heat;
 	}
 
+	/** Watt draw of a single compute blade or utility chip installed in a Server Rack. */
+	public static int cardWatts(ItemStack s) {
+		if (s.isEmpty()) {
+			return 0;
+		}
+		if (s.is(DataCenters.GPU_256KB)) {
+			return 5;
+		} else if (s.is(DataCenters.CPU_NODE)) {
+			return 10;
+		} else if (s.is(DataCenters.GPU_16MB)) {
+			return 15;
+		} else if (s.is(DataCenters.GPU_1GB)) {
+			return 30;
+		} else if (s.is(DataCenters.GPU_8GB)) {
+			return 50;
+		} else if (s.is(DataCenters.GPU_BLADE)) {
+			return 100;
+		} else if (s.is(DataCenters.TPU_BLADE)) {
+			return 200;
+		} else if (s.is(DataCenters.FRONTIER_CORE)) {
+			return 400;
+		} else if (s.is(DataCenters.RAM_MODULE)) {
+			return 15;
+		} else if (s.is(DataCenters.SAFETY_CHIP)) {
+			return 10;
+		}
+		return 0;
+	}
+
+	/** Total active Watt draw of this rack's installed cards and chip (0 W if no compute blades are installed). */
+	public int powerDrawWatts(boolean overclocked) {
+		if (bladeCount() == 0) {
+			return 0;
+		}
+		int watts = 0;
+		for (int i = 0; i < BLADE_SLOTS; i++) {
+			watts += cardWatts(items.get(i));
+		}
+		watts += cardWatts(items.get(CHIP_SLOT));
+		return overclocked ? (int) Math.round(watts * 1.5) : watts;
+	}
+
+	public boolean isGridPowered() {
+		return gridPoweredTicks > 0;
+	}
+
+	public void applyGridPower(int watts) {
+		this.gridPoweredTicks = 45;
+		this.reportedGridWatts = watts;
+	}
+
+	public void clearGridPower() {
+		this.gridPoweredTicks = 0;
+		this.reportedGridWatts = 0;
+	}
+
 	public boolean isPowered() {
-		return burnTicks > 0 || (level != null && level.hasNeighborSignal(worldPosition));
+		return isGridPowered() || burnTicks > 0 || (level != null && level.hasNeighborSignal(worldPosition));
 	}
 
 	public void applyClusterTelemetry(int clusterHeat, int status) {
@@ -258,8 +319,15 @@ public class ServerRackBlockEntity extends BaseContainerBlockEntity {
 
 	public static void serverTick(Level level, BlockPos pos, BlockState state, ServerRackBlockEntity rack) {
 		boolean hasBlades = rack.bladeCount() > 0;
+		if (rack.gridPoweredTicks > 0) {
+			rack.gridPoweredTicks--;
+			if (rack.gridPoweredTicks == 0) {
+				rack.reportedGridWatts = 0;
+			}
+		}
+		boolean gridPowered = rack.gridPoweredTicks > 0;
 		boolean redstonePower = level.hasNeighborSignal(pos);
-		if (hasBlades && !redstonePower && rack.burnTicks == 0) {
+		if (hasBlades && !gridPowered && !redstonePower && rack.burnTicks == 0) {
 			ItemStack fuel = rack.items.get(FUEL_SLOT);
 			int power = fuelPower(fuel);
 			if (power > 0) {
@@ -280,7 +348,7 @@ public class ServerRackBlockEntity extends BaseContainerBlockEntity {
 				rack.setChanged();
 			}
 		}
-		if (rack.burnTicks > 0 && hasBlades) {
+		if (rack.burnTicks > 0 && hasBlades && !gridPowered) {
 			rack.burnTicks--;
 		}
 		if (level.getGameTime() % 20 == 0) {
