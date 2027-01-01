@@ -54,6 +54,7 @@ public final class NeuralHud {
 	private static final long BLINK_FLASH_MILLIS = 350;
 	private static final long OVERHEAT_FLASH_MILLIS = 900;
 	private static final long EMP_FLASH_MILLIS = 1200;
+	private static final long STIM_FLASH_MILLIS = 550;
 
 	private NeuralHud() {
 	}
@@ -99,6 +100,13 @@ public final class NeuralHud {
 		} else if (NeuralinkItem.isJammed(player) && !NeuralinkItem.installedModules(player).isEmpty()) {
 			// A light snow of static for as long as the implant's down.
 			noise(graphics, 0, 0, width, height, 140, now / 40, 0x30);
+		}
+		long stim = now - NeuralClient.stimMillis;
+		if (stim < STIM_FLASH_MILLIS) {
+			float fade = 1.0f - stim / (float) STIM_FLASH_MILLIS;
+			int stimCol = NeuralinkModule.COMBAT_STIM_CHIP.color();
+			graphics.fill(0, 0, width, height, argb((int) (0x34 * fade * fade), stimCol));
+			brackets(graphics, 10, 10, width - 10, height - 10, 26, 2, argb((int) (0xD0 * fade), stimCol));
 		}
 	}
 

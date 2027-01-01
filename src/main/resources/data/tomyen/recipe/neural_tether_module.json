@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "tomyen:computer_chip",
+    "minecraft:glass_pane",
+    "minecraft:fishing_rod",
+    "minecraft:prismarine_crystals"
+  ],
+  "result": {
+    "id": "tomyen:neural_tether_module"
+  }
+}

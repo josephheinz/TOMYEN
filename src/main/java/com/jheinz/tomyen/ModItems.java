@@ -349,6 +349,16 @@ public final class ModItems {
 	public static final Item BIO_MONITOR_MODULE = module("bio_monitor_module", NeuralinkModule.BIO_MONITOR);
 	public static final Item HIVE_MIND_MODULE = module("hive_mind_module", NeuralinkModule.HIVE_MIND);
 	public static final Item RECALL_MODULE = module("recall_module", NeuralinkModule.RECALL);
+	public static final Item TARGET_MARK_MODULE = module("target_mark_module", NeuralinkModule.TARGET_MARK);
+	public static final Item SONAR_PULSE_MODULE = module("sonar_pulse_module", NeuralinkModule.SONAR_PULSE);
+	public static final Item NEURAL_TETHER_MODULE = module("neural_tether_module", NeuralinkModule.NEURAL_TETHER);
+	public static final Item CORTEX_SHIELD_MODULE = module("cortex_shield_module", NeuralinkModule.CORTEX_SHIELD);
+	public static final Item CLOUD_EXEC_MODULE = module("cloud_exec_module", NeuralinkModule.CLOUD_EXEC);
+	public static final Item TRAJECTORY_HUD_MODULE = module("trajectory_hud_module", NeuralinkModule.TRAJECTORY_HUD);
+	public static final Item THERMAL_REGULATOR_MODULE = module("thermal_regulator_module", NeuralinkModule.THERMAL_REGULATOR);
+	public static final Item MOTOR_CORTEX_MODULE = module("motor_cortex_module", NeuralinkModule.MOTOR_CORTEX);
+	public static final Item MARKET_SCANNER_MODULE = module("market_scanner_module", NeuralinkModule.MARKET_SCANNER);
+	public static final Item COMBAT_STIM_CHIP_MODULE = module("combat_stim_chip_module", NeuralinkModule.COMBAT_STIM_CHIP);
 	/** A full-body frame worn in the chest slot that fills every armor slot; armor and an elytra go in its sockets. */
 	public static final Item EXOSKELETON = register("exoskeleton", ExoskeletonItem::new, ExoskeletonItem.properties());
 	/** Alloyed Mk II chassis: 8 base sockets (up to 10 with Aux Socket Rails), higher toughness, no speed penalty, +15% Power Armor core efficiency. */
@@ -497,8 +507,10 @@ public final class ModItems {
 					output.insertAfter(Items.TURTLE_HELMET, NEURALINK, NEURALINK_MK2, ESP_MODULE, NIGHT_VISION_MODULE,
 							XRAY_MODULE, OPTIC_LASERS_MODULE, TELEKINESIS_MODULE, BLINK_MODULE, NEURAL_HIJACK_MODULE,
 							EMP_PULSE_MODULE, OVERCLOCK_MODULE, SMART_LINK_MODULE, MIND_READER_MODULE, BIO_MONITOR_MODULE,
-							HIVE_MIND_MODULE, RECALL_MODULE);
-					output.insertAfter(RECALL_MODULE, EXOSKELETON, EXOSKELETON_MK2, EXO_SOCKET_EXPANDER,
+							HIVE_MIND_MODULE, RECALL_MODULE, TARGET_MARK_MODULE, SONAR_PULSE_MODULE, NEURAL_TETHER_MODULE,
+							CORTEX_SHIELD_MODULE, CLOUD_EXEC_MODULE, TRAJECTORY_HUD_MODULE, THERMAL_REGULATOR_MODULE,
+							MOTOR_CORTEX_MODULE, MARKET_SCANNER_MODULE, COMBAT_STIM_CHIP_MODULE);
+					output.insertAfter(COMBAT_STIM_CHIP_MODULE, EXOSKELETON, EXOSKELETON_MK2, EXO_SOCKET_EXPANDER,
 							REINFORCED_PLATING_MODULE, SERVO_LEGS_MODULE,
 							NEURALINK_INTERFACE_MODULE, SET_SYNERGY_MODULE, ABILITY_CONDUIT_MODULE, NUTRIENT_INJECTOR_MODULE,
 							GYRO_STABILIZER_MODULE, PNEUMATIC_PILEDRIVER_MODULE, CRYO_LOOP_MODULE,

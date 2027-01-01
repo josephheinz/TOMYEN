@@ -52,6 +52,8 @@ public final class NeuralinkEffects {
 
 	public static void initialize() {
 		ServerTickEvents.END_SERVER_TICK.register(NeuralinkEffects::tick);
+		MotorCortex.initialize();
+		CombatStim.initialize();
 		GearNightVision.source(player -> NeuralinkItem.isActive(player, NeuralinkModule.NIGHT_VISION), false);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> {
 			if (!blocked && source.getEntity() instanceof ServerPlayer shooter
@@ -78,6 +80,7 @@ public final class NeuralinkEffects {
 				recall(server, player);
 			}
 			MindReader.tick(player);
+			MotorCortex.tick(player);
 		}
 		HiveMind.tick(server);
 	}

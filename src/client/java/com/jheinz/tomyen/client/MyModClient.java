@@ -40,6 +40,7 @@ import com.jheinz.tomyen.client.holy.LightOrbRenderer;
 import com.jheinz.tomyen.client.vampire.VampireCloakModel;
 import com.jheinz.tomyen.client.vampire.VampireModel;
 import com.jheinz.tomyen.client.vampire.VampireRenderer;
+import com.jheinz.tomyen.client.neuralink.MarketScannerClient;
 import com.jheinz.tomyen.client.neuralink.NeuralBeams;
 import com.jheinz.tomyen.client.neuralink.NeuralClient;
 import com.jheinz.tomyen.client.neuralink.NeuralHud;
@@ -48,6 +49,8 @@ import com.jheinz.tomyen.client.neuralink.NeuralTrigger;
 import com.jheinz.tomyen.client.neuralink.NeuralinkScreen;
 import com.jheinz.tomyen.client.neuralink.NeuralinkVision;
 import com.jheinz.tomyen.client.neuralink.OreScanner;
+import com.jheinz.tomyen.client.neuralink.SonarVision;
+import com.jheinz.tomyen.client.neuralink.TrajectoryRenderer;
 import com.jheinz.tomyen.client.detector.DetectorClient;
 import com.jheinz.tomyen.client.dragonscale.DragonscaleClient;
 import com.jheinz.tomyen.client.drill.DrillClient;
@@ -129,6 +132,7 @@ public class MyModClient implements ClientModInitializer {
 			LaserSights.tick(client);
 			OreScanner.tick(client);
 			NeuralTrigger.tick(client);
+			MarketScannerClient.tickBeacons(client);
 			while (FIRE_MODE_KEY.consumeClick()) {
 				if (client.player != null && client.player.getMainHandItem().getItem() instanceof GunItem) {
 					ClientPlayNetworking.send(ModNetworking.CycleFireMode.INSTANCE);
@@ -158,6 +162,8 @@ public class MyModClient implements ClientModInitializer {
 		LevelRenderEvents.COLLECT_SUBMITS.register(LaserBeams::submit);
 		LevelRenderEvents.COLLECT_SUBMITS.register(NeuralinkVision::submit);
 		LevelRenderEvents.COLLECT_SUBMITS.register(NeuralBeams::submit);
+		LevelRenderEvents.COLLECT_SUBMITS.register(SonarVision::submit);
+		LevelRenderEvents.COLLECT_SUBMITS.register(TrajectoryRenderer::submit);
 		NeuralTrigger.initialize();
 		NeuralClient.register();
 		RangeSelectItemModelProperties.ID_MAPPER.put(MyMod.id("gun_animation"), GunAnimationProperty.MAP_CODEC);

@@ -37,7 +37,27 @@ public enum NeuralinkModule {
 	/** Shares ESP contacts and position between wearers, and lets them see through each other's eyes. See {@link HiveMind}. */
 	HIVE_MIND("hive_mind", 0xFFC23D),
 	/** Waypoints to your last death and your respawn point. */
-	RECALL("recall", 0x84FFFF);
+	RECALL("recall", 0x84FFFF),
+	/** Locks onto a mob's weakpoint for 8s: next 4 hits deal +35% damage (shared with Hive Mind allies). */
+	TARGET_MARK("target_mark", 0xFF3352, Kind.ONE_SHOT, 14.0f, 80),
+	/** Scans a 36-block radius for loot containers, spawners, vaults, and elite/boss mobs for 6s. */
+	SONAR_PULSE("sonar_pulse", 0x2CE6B8, Kind.ONE_SHOT, 22.0f, 120),
+	/** Channels a crackling hard-light tether up to 26 blocks to grapple toward blocks or entities. */
+	NEURAL_TETHER("neural_tether", 0x29D8FF, Kind.CHANNEL, 0.45f, 40),
+	/** Channels a frontal hard-light hex barrier that reflects projectiles and cuts frontal melee damage by 60%. */
+	CORTEX_SHIELD("cortex_shield", 0x478BFF, Kind.CHANNEL, 1.1f, 140),
+	/** Calls down a Data Center orbital compute strike (and uplifts ammo from linked Storage Core; misfires if cluster overheats). */
+	CLOUD_EXEC("cloud_exec", 0xFFBD2E, Kind.ONE_SHOT, 40.0f, 300),
+	/** Projects a 30-step parabolic ballistics arc and landing ring for bows, launchers, and throwables. */
+	TRAJECTORY_HUD("trajectory_hud", 0xFF8C1A),
+	/** Cuts active heat generation by 25%, boosts passive cooling by 40%, and halves overheat damage and nausea. */
+	THERMAL_REGULATOR("thermal_regulator", 0x54C7FF),
+	/** Auto-reloads empty guns/energy weapons and refills empty hotbar block stacks from main inventory. */
+	MOTOR_CORTEX("motor_cortex", 0x6BE838),
+	/** Tactical crosshair readout of mob HP, armor, and weaknesses plus beacons on rare/reforged/drive drops. */
+	MARKET_SCANNER("market_scanner", 0x36E076),
+	/** Adrenaline surge on kill or heavy hit (>=35% HP): Speed II (3s), -15 Neural Heat, and purges debilitating effects. */
+	COMBAT_STIM_CHIP("combat_stim_chip", 0xFF421A);
 
 	public static final double ESP_RANGE = 50.0;
 	public static final double XRAY_RANGE = 50.0;

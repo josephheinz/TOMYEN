@@ -54,6 +54,7 @@
 		"ItemStackInfusionMixin",
 		"CraftingMenuTechTreeMixin",
 		"LivingEntityAiCopilotMixin",
+		"LivingEntityNeuralinkMixin",
 		"ItemEntityShaleCauldronMixin",
 		"InventoryMenuEquipmentMixin",
 		"ServerGamePacketListenerEquipmentMixin",

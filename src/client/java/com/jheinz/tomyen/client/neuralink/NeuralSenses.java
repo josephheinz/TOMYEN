@@ -98,6 +98,9 @@ public final class NeuralSenses {
 			vitals(graphics, minecraft, player);
 			threats(graphics, minecraft, partialTick);
 		}
+		if (active.contains(NeuralinkModule.MARKET_SCANNER)) {
+			MarketScannerClient.extractHud(graphics, minecraft, player);
+		}
 	}
 
 	// ------------------------------------------------------------------------------------------------ projection

@@ -24,6 +24,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 
 import com.jheinz.tomyen.ModDamageTypes;
+import com.jheinz.tomyen.exoskeleton.ExoModule;
+import com.jheinz.tomyen.exoskeleton.ExoskeletonItem;
 
 /**
  * The server side of the active modules and the Neural Heat they share. The client reports presses and releases
@@ -77,13 +79,18 @@ public final class NeuralCore {
 		private NeuralNetworking.Status lastSent;
 	}
 
-	private static final Map<NeuralinkModule, Ability> ABILITIES = new EnumMap<>(Map.of(
-			NeuralinkModule.OPTIC_LASERS, new OpticLasers(),
-			NeuralinkModule.TELEKINESIS, new Telekinesis(),
-			NeuralinkModule.BLINK, new Blink(),
-			NeuralinkModule.NEURAL_HIJACK, new NeuralHijack(),
-			NeuralinkModule.EMP_PULSE, new EmpPulse(),
-			NeuralinkModule.OVERCLOCK, new Overclock()));
+	private static final Map<NeuralinkModule, Ability> ABILITIES = new EnumMap<>(Map.ofEntries(
+			Map.entry(NeuralinkModule.OPTIC_LASERS, new OpticLasers()),
+			Map.entry(NeuralinkModule.TELEKINESIS, new Telekinesis()),
+			Map.entry(NeuralinkModule.BLINK, new Blink()),
+			Map.entry(NeuralinkModule.NEURAL_HIJACK, new NeuralHijack()),
+			Map.entry(NeuralinkModule.EMP_PULSE, new EmpPulse()),
+			Map.entry(NeuralinkModule.OVERCLOCK, new Overclock()),
+			Map.entry(NeuralinkModule.TARGET_MARK, new TargetMark()),
+			Map.entry(NeuralinkModule.SONAR_PULSE, new SonarPulse()),
+			Map.entry(NeuralinkModule.NEURAL_TETHER, new NeuralTether()),
+			Map.entry(NeuralinkModule.CORTEX_SHIELD, new CortexShield()),
+			Map.entry(NeuralinkModule.CLOUD_EXEC, new CloudExec())));
 
 	private static final Map<UUID, State> STATES = new HashMap<>();
 
@@ -142,8 +149,29 @@ public final class NeuralCore {
 		return state == null ? null : state.channel;
 	}
 
+	/** Immediately vents {@code amount} Neural Heat (e.g. from {@link NeuralinkModule#COMBAT_STIM_CHIP}). */
+	public static void ventHeat(ServerPlayer player, float amount) {
+		State state = STATES.get(player.getUUID());
+		if (state == null || amount <= 0.0f) {
+			return;
+		}
+		state.heat = Math.max(0.0f, state.heat - amount);
+		if (state.overheated && state.heat <= RECOVERED_HEAT) {
+			state.overheated = false;
+		}
+	}
+
 	static void addHeat(ServerPlayer player, State state, float amount) {
-		state.heat += amount * com.jheinz.tomyen.datacenter.DataCenterSystems.neuralinkHeatMultiplier(player);
+		float heatMult = com.jheinz.tomyen.datacenter.DataCenterSystems.neuralinkHeatMultiplier(player);
+		if (NeuralinkItem.isActive(player, NeuralinkModule.THERMAL_REGULATOR)) {
+			heatMult *= 0.75f;
+		}
+		if (ExoskeletonItem.hasCryoLoop(player)
+				&& ExoskeletonItem.activeModules(player).contains(ExoModule.NEURALINK_INTERFACE)) {
+			boolean inHeat = player.isOnFire() || player.isInLava();
+			heatMult *= inHeat ? 0.90f : 0.80f;
+		}
+		state.heat += amount * heatMult;
 		state.ticksSinceHeated = 0;
 		if (state.heat >= MAX_HEAT && !state.overheated) {
 			overheat(player, state);
@@ -166,8 +194,11 @@ public final class NeuralCore {
 			endChannel(player, state, true);
 		}
 		ServerLevel level = (ServerLevel) player.level();
-		player.hurtServer(level, player.damageSources().source(ModDamageTypes.NEURAL_OVERLOAD), OVERHEAT_DAMAGE);
-		player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, OVERHEAT_NAUSEA_TICKS, 0, false, false, true));
+		boolean regulated = NeuralinkItem.isActive(player, NeuralinkModule.THERMAL_REGULATOR);
+		float overheatDamage = regulated ? OVERHEAT_DAMAGE * 0.5f : OVERHEAT_DAMAGE;
+		int nauseaTicks = regulated ? OVERHEAT_NAUSEA_TICKS / 2 : OVERHEAT_NAUSEA_TICKS;
+		player.hurtServer(level, player.damageSources().source(ModDamageTypes.NEURAL_OVERLOAD), overheatDamage);
+		player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, nauseaTicks, 0, false, false, true));
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 1.0f, 0.6f);
 		level.sendParticles(ParticleTypes.SMOKE, player.getX(), player.getEyeY() + 0.2, player.getZ(), 20, 0.25, 0.15, 0.25, 0.02);
 		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getEyeY() + 0.1, player.getZ(), 12, 0.3, 0.2, 0.3, 0.4);
@@ -207,6 +238,14 @@ public final class NeuralCore {
 
 			state.ticksSinceHeated++;
 			float coolMult = com.jheinz.tomyen.datacenter.DataCenterSystems.neuralinkCoolingMultiplier(player);
+			if (modules.contains(NeuralinkModule.THERMAL_REGULATOR)) {
+				coolMult *= 1.40f;
+			}
+			if (ExoskeletonItem.hasCryoLoop(player)
+					&& ExoskeletonItem.activeModules(player).contains(ExoModule.NEURALINK_INTERFACE)) {
+				boolean inHeat = player.isOnFire() || player.isInLava();
+				coolMult *= inHeat ? 1.125f : 1.25f;
+			}
 			if (state.overheated) {
 				state.heat -= OVERHEATED_COOL_RATE * coolMult;
 				if (state.heat <= RECOVERED_HEAT) {
@@ -225,6 +264,8 @@ public final class NeuralCore {
 		Telekinesis.tickThrown(server);
 		NeuralHijack.tickAllies(server);
 		Overclock.tickBulletTime(server);
+		TargetMark.tick(server);
+		SonarPulse.tick(server);
 	}
 
 	private static boolean coolingDown(State state) {
