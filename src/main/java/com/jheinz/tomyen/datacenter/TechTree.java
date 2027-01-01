@@ -22,14 +22,21 @@ public final class TechTree {
 			int col,
 			int row,
 			@Nullable String requires,
+			int minAiTier,
 			List<Supplier<Item>> unlocks
 	) {
+		public Node(int index, String id, String title, String subtitle, int cost, int col, int row,
+				@Nullable String requires, List<Supplier<Item>> unlocks) {
+			this(index, id, title, subtitle, cost, col, row, requires, 0, unlocks);
+		}
+
 		public int bit() {
 			return 1 << index;
 		}
 	}
 
 	public static final String AI_TRAINING_NODE = "ai_foundations";
+	public static final String AI_ALCHEMY_NODE = "ai_alchemy";
 
 	public static final List<Node> NODES = List.of(
 			new Node(0, "voodoo_16mb", "16 MB Voodoo 3D", "+12 FLOPS retro GPU", 120, 0, 0, null,
@@ -63,7 +70,9 @@ public final class TechTree {
 			new Node(12, "cryo_cooling", "Cryo Cooling Tower", "+400-600 Cryo cooling", 3600, 4, 0, "tensor_24gb",
 					List.of(() -> DataCenters.CRYO_TOWER.asItem())),
 			new Node(13, "quantum_cryo", "Quantum Exascale", "4000+ Cool, 2x Sub-0, Uplink", 25000, 4, 2, "cryo_cooling",
-					List.of(() -> DataCenters.QUANTUM_CRYO_CORE.asItem(), () -> DataCenters.CLUSTER_UPLINK.asItem()))
+					List.of(() -> DataCenters.QUANTUM_CRYO_CORE.asItem(), () -> DataCenters.CLUSTER_UPLINK.asItem())),
+			new Node(14, AI_ALCHEMY_NODE, "AI Alchemy", "Transmute any item via FLOPS!", 40000, 5, 1, "frontier_agi", 4,
+					List.of(() -> DataCenters.ALCHEMICAL_WEIGHTS_DRIVE, () -> DataCenters.TRANSMUTATION_TABLE.asItem()))
 	);
 
 	private TechTree() {
@@ -100,7 +109,14 @@ public final class TechTree {
 	}
 
 	public static boolean canResearch(int mask, Node node) {
+		return canResearch(mask, node, ClusterStats.MAX_MODEL_TIER);
+	}
+
+	public static boolean canResearch(int mask, Node node, int aiTier) {
 		if ((mask & node.bit()) != 0) {
+			return false;
+		}
+		if (aiTier < node.minAiTier()) {
 			return false;
 		}
 		if (node.requires() == null) {

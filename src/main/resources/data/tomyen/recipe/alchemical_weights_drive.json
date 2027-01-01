@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "tomyen:singularity_silicon",
+    "G": "minecraft:gold_ingot",
+    "D": "tomyen:encrypted_data_drive",
+    "E": "minecraft:ender_eye"
+  },
+  "pattern": [
+    "SGS",
+    "GDG",
+    "SES"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:alchemical_weights_drive"
+  }
+}

@@ -3,6 +3,7 @@ package com.jheinz.tomyen.client.datacenter;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
@@ -29,6 +30,9 @@ public final class DataCenterClient {
 		MenuScreens.register(DataCenters.AUTO_FABRICATOR_MENU, AutoFabricatorScreen::new);
 		MenuScreens.register(DataCenters.ENCHANT_SYNTHESIZER_MENU, EnchantSynthesizerScreen::new);
 		MenuScreens.register(DataCenters.WORLD_CONTROLLER_MENU, WorldControllerScreen::new);
+		MenuScreens.register(DataCenters.TRANSMUTATION_TABLE_MENU, TransmutationTableScreen::new);
+
+		BlockEntityRendererRegistry.register(DataCenters.TRANSMUTATION_TABLE_ENTITY, TransmutationTableRenderer::new);
 
 		ScannerHud.initialize();
 		LevelRenderEvents.COLLECT_SUBMITS.register(ScannerVision::submit);
@@ -122,6 +126,13 @@ public final class DataCenterClient {
 				lines.add(Component.literal("• Overclock crops/furnaces (12x)")
 						.withStyle(ChatFormatting.AQUA));
 				lines.add(Component.literal("• Weather Lock (T2) & Time (T3)")
+						.withStyle(ChatFormatting.GRAY));
+			} else if (item == DataCenters.TRANSMUTATION_TABLE.asItem()) {
+				lines.add(Component.literal("• Transmute ANY item from cluster FLOPS")
+						.withStyle(ChatFormatting.GOLD));
+				lines.add(Component.literal("• Sample Scan: -25% compute cost")
+						.withStyle(ChatFormatting.AQUA));
+				lines.add(Component.literal("• Needs AI Alchemy + cluster (32m)")
 						.withStyle(ChatFormatting.GRAY));
 			} else if (item == DataCenters.ORBITAL_SCANNER) {
 				lines.add(Component.literal("• Right-Click: 3D X-Ray & ESP Pulse")
