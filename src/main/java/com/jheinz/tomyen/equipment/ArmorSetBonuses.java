@@ -55,6 +55,8 @@ import com.jheinz.tomyen.meteorite.StarSteel;
 import com.jheinz.tomyen.soul.SoulSteel;
 import com.jheinz.tomyen.voidsteel.Voidsteel;
 import com.jheinz.tomyen.worldevents.cheese.MoonCheeseGear;
+import com.jheinz.tomyen.wyvern.WyvernElement;
+import com.jheinz.tomyen.wyvern.Wyverns;
 
 /**
  * All 6 Full Armor Set Bonuses:
@@ -75,7 +77,11 @@ public final class ArmorSetBonuses {
 		SOUL_STEEL("soul_steel", ChatFormatting.DARK_AQUA),
 		VOIDSTEEL("voidsteel", ChatFormatting.LIGHT_PURPLE),
 		STAR_STEEL("star_steel", ChatFormatting.YELLOW),
-		MOON_CHEESE("moon_cheese", ChatFormatting.YELLOW);
+		MOON_CHEESE("moon_cheese", ChatFormatting.YELLOW),
+		QUAKESCALE("quakescale", ChatFormatting.GOLD),
+		EMBERSCALE("emberscale", ChatFormatting.RED),
+		GLACIERSCALE("glacierscale", ChatFormatting.AQUA),
+		STORMSCALE("stormscale", ChatFormatting.YELLOW);
 
 		private final String id;
 		private final ChatFormatting color;
@@ -167,6 +173,15 @@ public final class ArmorSetBonuses {
 			return ArmorSet.STAR_STEEL;
 		}
 		if (MoonCheeseGear.isMoonCheeseArmor(item)) return ArmorSet.MOON_CHEESE;
+		WyvernElement wyvern = Wyverns.armorElement(item);
+		if (wyvern != null) {
+			return switch (wyvern) {
+				case EARTH -> ArmorSet.QUAKESCALE;
+				case FIRE -> ArmorSet.EMBERSCALE;
+				case ICE -> ArmorSet.GLACIERSCALE;
+				case LIGHTNING -> ArmorSet.STORMSCALE;
+			};
+		}
 		return null;
 	}
 
@@ -179,6 +194,10 @@ public final class ArmorSetBonuses {
 			case VOIDSTEEL -> Voidsteel.SET.piecesWorn(entity);
 			case STAR_STEEL -> countStarSteel(entity);
 			case MOON_CHEESE -> MoonCheeseGear.piecesWorn(entity);
+			case QUAKESCALE -> Wyverns.piecesWorn(entity, WyvernElement.EARTH);
+			case EMBERSCALE -> Wyverns.piecesWorn(entity, WyvernElement.FIRE);
+			case GLACIERSCALE -> Wyverns.piecesWorn(entity, WyvernElement.ICE);
+			case STORMSCALE -> Wyverns.piecesWorn(entity, WyvernElement.LIGHTNING);
 		};
 	}
 

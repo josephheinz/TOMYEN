@@ -20,6 +20,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 import com.jheinz.tomyen.dragonscale.Dragonscales;
+import com.jheinz.tomyen.wyvern.Wyverns;
 
 /**
  * The dragonscale chestplate's wings are vanilla's elytra, drawn from its equipment asset's wings layer (a dragon-wing
@@ -43,7 +44,8 @@ public abstract class WingsLayerDragonscaleMixin {
 	private void tomyen$wingNubs(EquipmentLayerRenderer renderer, EquipmentClientInfo.LayerType layer, ResourceKey<EquipmentAsset> asset,
 			Model<?> model, Object state, ItemStack stack, PoseStack poseStack, SubmitNodeCollector collector, int light,
 			Identifier playerTexture, int outlineColor, int order, Operation<Void> original) {
-		boolean folded = stack.is(Dragonscales.CHESTPLATE) && state instanceof HumanoidRenderState humanoid && !humanoid.isFallFlying;
+		boolean folded = (stack.is(Dragonscales.CHESTPLATE) || Wyverns.isWyvernChestplate(stack))
+				&& state instanceof HumanoidRenderState humanoid && !humanoid.isFallFlying;
 		if (folded) {
 			poseStack.pushPose();
 			poseStack.translate(0.0f, NUB_DROP, NUB_BACK);

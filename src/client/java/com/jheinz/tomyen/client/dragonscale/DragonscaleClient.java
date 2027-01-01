@@ -47,7 +47,7 @@ public final class DragonscaleClient {
 		if (player != null) {
 			// The press that starts a glide isn't a flap: gliding only shows up once the server has agreed to it.
 			if (jump && !jumpWasDown && player.isFallFlying() && player.tickCount - lastFlap >= DragonscaleArmor.FLAP_COOLDOWN
-					&& DragonscaleArmor.hasFullSet(player)) {
+					&& DragonscaleArmor.canFlap(player)) {
 				lastFlap = player.tickCount;
 				ClientPlayNetworking.send(DragonscaleArmor.Flap.INSTANCE);
 			}

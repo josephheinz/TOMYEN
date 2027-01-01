@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "N": "minecraft:netherite_scrap",
+    "S": "tomyen:earth_wyvern_scale"
+  },
+  "pattern": [
+    "SSS",
+    "SNS",
+    "S S"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tomyen:quakescale_leggings"
+  }
+}

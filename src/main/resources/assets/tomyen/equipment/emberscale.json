@@ -1,0 +1,24 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "tomyen:emberscale"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "tomyen:emberscale"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "tomyen:emberscale"
+      }
+    ],
+    "wings": [
+      {
+        "texture": "tomyen:emberscale"
+      }
+    ]
+  }
+}

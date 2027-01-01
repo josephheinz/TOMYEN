@@ -1,0 +1,24 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "tomyen:stormscale"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "tomyen:stormscale"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "tomyen:stormscale"
+      }
+    ],
+    "wings": [
+      {
+        "texture": "tomyen:stormscale"
+      }
+    ]
+  }
+}
