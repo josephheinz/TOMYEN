@@ -10,17 +10,8 @@
           "fixed"
         ],
         "model": {
-          "type": "minecraft:composite",
-          "models": [
-            {
-              "type": "minecraft:model",
-              "model": "tomyen:item/steel_drill"
-            },
-            {
-              "type": "minecraft:model",
-              "model": "tomyen:item/steel_drill_spin_0"
-            }
-          ]
+          "type": "minecraft:model",
+          "model": "tomyen:item/steel_drill_gui"
         }
       }
     ],

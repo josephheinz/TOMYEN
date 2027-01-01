@@ -10,17 +10,8 @@
           "fixed"
         ],
         "model": {
-          "type": "minecraft:composite",
-          "models": [
-            {
-              "type": "minecraft:model",
-              "model": "tomyen:item/trombone"
-            },
-            {
-              "type": "minecraft:model",
-              "model": "tomyen:item/trombone_slide_4"
-            }
-          ]
+          "type": "minecraft:model",
+          "model": "tomyen:item/trombone_gui"
         }
       }
     ],

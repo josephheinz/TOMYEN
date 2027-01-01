@@ -5,6 +5,17 @@
     "cases": [
       {
         "when": [
+          "gui",
+          "ground",
+          "fixed"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "tomyen:item/hogfire_gun_mount_gui"
+        }
+      },
+      {
+        "when": [
           "none"
         ],
         "model": {

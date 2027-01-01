@@ -11,7 +11,7 @@
         ],
         "model": {
           "type": "minecraft:model",
-          "model": "tomyen:item/flamethrower_icon"
+          "model": "tomyen:item/flamethrower_gui"
         }
       }
     ],

@@ -11,7 +11,7 @@
         ],
         "model": {
           "type": "minecraft:model",
-          "model": "tomyen:item/barbel_lash"
+          "model": "tomyen:item/barbel_lash_gui"
         }
       }
     ],
